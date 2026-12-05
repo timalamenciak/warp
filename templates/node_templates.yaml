@@ -17,6 +17,7 @@ prefixes:
   - {prefix: ENVO, expansion: "http://purl.obolibrary.org/obo/ENVO_"}
   - {prefix: NCBITaxon, expansion: "http://purl.obolibrary.org/obo/NCBITaxon_"}
   - {prefix: ELMO, expansion: "https://w3id.org/elmo/elmo_"}
+  - {prefix: ecoskos, expansion: "https://w3id.org/ecoskos/ECOSKOS_"}
   - {prefix: OBA, expansion: "http://purl.obolibrary.org/obo/OBA_"}
   - {prefix: UBERON, expansion: "http://purl.obolibrary.org/obo/UBERON_"}
   - {prefix: PO, expansion: "http://purl.obolibrary.org/obo/PO_"}
@@ -73,7 +74,7 @@ templates:
     vars:
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon]
+        allowed_prefixes: [NCBITaxon, ecoskos]
         description: >-
           The taxon whose members make up the population. NCBITaxon for OWL
           output; keep the Wikidata QID on the CAMO node's entity_term and
@@ -104,17 +105,17 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ecoskos]
         description: "Usually PATO:0000161 rate; also magnitude or duration terms."
       - name: process
         range: "BFO:0000015"
-        allowed_prefixes: [PCO, ECOCORE, GO, ENVO]
+        allowed_prefixes: [PCO, ECOCORE, GO, ENVO, ecoskos]
         description: >-
           A population-level process, e.g. PCO:0000011 population growth.
           Avoid organism-level GO processes unless that is what was measured.
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon]
+        allowed_prefixes: [NCBITaxon, ecoskos]
         description: "The taxon whose population takes part in the process."
     name: "{quality} of {process} of {taxon} population"
     definition: >-
@@ -148,11 +149,11 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, ecoskos]
         description: "An ELMO conservation action term."
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon]
+        allowed_prefixes: [NCBITaxon, ecoskos]
         description: "The taxon planted, seeded, removed or released."
     name: "{action} of {taxon}"
     definition: "A {action} process in which organisms of {taxon} participate."
@@ -192,11 +193,11 @@ templates:
     vars:
       - name: attribute
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, OBA]
+        allowed_prefixes: [PATO, OBA, ecoskos]
         description: "The measured attribute. OBA attributes sit under PATO quality."
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon]
+        allowed_prefixes: [NCBITaxon, ecoskos]
         description: "The taxon whose population bears the attribute."
     name: "{attribute} of {taxon} population"
     definition: "The {attribute} of a population of organisms whose members are {taxon}."
@@ -225,13 +226,13 @@ templates:
     vars:
       - name: attribute
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, OBA]
+        allowed_prefixes: [PATO, OBA, ecoskos]
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon]
+        allowed_prefixes: [NCBITaxon, ecoskos]
       - name: life_stage
         range: "BFO:0000003"
-        allowed_prefixes: [PO, UBERON]
+        allowed_prefixes: [PO, UBERON, ecoskos]
         description: "PO development stage for plants, UBERON life cycle stage for animals."
     name: "{attribute} of {taxon} population at {life_stage}"
     definition: >-
@@ -272,11 +273,11 @@ templates:
     vars:
       - name: attribute
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, OBA, node]
+        allowed_prefixes: [PATO, OBA, node, ecoskos]
         description: "Attribute including its metric. Mint under node: if no ontology term exists."
       - name: membership
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, node]
+        allowed_prefixes: [NCBITaxon, node, ecoskos]
         description: "The class every member falls under (the membership definition)."
     name: "{attribute} of {membership} assemblage"
     definition: "The {attribute} of a collection of organisms whose members are {membership}."
@@ -307,10 +308,10 @@ templates:
     vars:
       - name: attribute
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, ENVO, node]
+        allowed_prefixes: [PATO, ENVO, node, ecoskos]
       - name: material
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
         description: "ENVO material (sediment, soil) or feature (riffle, water table)."
     name: "{attribute} of {material}"
     definition: "The {attribute} of {material}."
@@ -334,13 +335,13 @@ templates:
     vars:
       - name: attribute
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, ENVO, node]
+        allowed_prefixes: [PATO, ENVO, node, ecoskos]
       - name: material
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
       - name: layer
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO, node]
+        allowed_prefixes: [ENVO, node, ecoskos]
         description: "Soil horizon, sediment layer, or a minted depth-interval class."
     name: "{attribute} of {material} in {layer}"
     definition: "The {attribute} of {material} that is part of {layer}."
@@ -374,14 +375,14 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ecoskos]
         description: "Usually PATO:0000161 rate."
       - name: process
         range: "BFO:0000015"
-        allowed_prefixes: [ENVO, GO, ECOCORE, PCO]
+        allowed_prefixes: [ENVO, GO, ECOCORE, PCO, ecoskos]
       - name: system
         range: "ENVO:01000254"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
         description: "The system the process is measured over (stand, marsh, catchment)."
     name: "{quality} of {process} in {system}"
     definition: "The {quality} of {process} occurring in {system}, measured at system level."
@@ -414,10 +415,10 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
         description: "The taxon, environment or system acted on."
     name: "{action} of {target}"
     definition: "A {action} process acting on {target}."
@@ -443,13 +444,13 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
       - name: level
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, OBA, node]
+        allowed_prefixes: [PATO, OBA, node, ecoskos]
     name: "{action} of {target} to {level}"
     definition: "A {action} process acting on {target}, with level {level}."
     equivalent_to:
@@ -475,13 +476,13 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
       - name: method
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO, CHEBI, NCBITaxon, node]
+        allowed_prefixes: [ENVO, CHEBI, NCBITaxon, node, ecoskos]
         description: "The material, agent or seed mix applied (an input of the action)."
     name: "{action} of {target} with {method}"
     definition: "A {action} process acting on {target} that has {method} as input."
@@ -505,13 +506,13 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
       - name: timing
         range: "BFO:0000003"
-        allowed_prefixes: [ENVO, PO, node]
+        allowed_prefixes: [ENVO, PO, node, ecoskos]
     name: "{action} of {target} during {timing}"
     definition: "A {action} process acting on {target} that happens during {timing}."
     equivalent_to:
@@ -539,10 +540,10 @@ templates:
     vars:
       - name: process
         range: "BFO:0000015"
-        allowed_prefixes: [ENVO, ECOCORE, GO, ELMO]
+        allowed_prefixes: [ENVO, ECOCORE, GO, ELMO, ecoskos]
       - name: system
         range: "ENVO:01000254"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
     name: "{process} in {system}"
     definition: "A {process} process occurring in {system}."
     equivalent_to:
@@ -564,13 +565,13 @@ templates:
     vars:
       - name: process
         range: "BFO:0000015"
-        allowed_prefixes: [ENVO, ECOCORE, GO, ELMO]
+        allowed_prefixes: [ENVO, ECOCORE, GO, ELMO, ecoskos]
       - name: system
         range: "ENVO:01000254"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
       - name: intensity
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, node]
+        allowed_prefixes: [PATO, node, ecoskos]
     name: "{intensity} {process} in {system}"
     definition: "A {process} process occurring in {system}, with intensity {intensity}."
     equivalent_to:
@@ -597,7 +598,7 @@ templates:
     vars:
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon]
+        allowed_prefixes: [NCBITaxon, ecoskos]
     name: "{taxon}"
     definition: "An organism of {taxon}."
     equivalent_to: {var: taxon}
@@ -614,10 +615,10 @@ templates:
     vars:
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon]
+        allowed_prefixes: [NCBITaxon, ecoskos]
       - name: life_stage
         range: "BFO:0000003"
-        allowed_prefixes: [PO, UBERON]
+        allowed_prefixes: [PO, UBERON, ecoskos]
     name: "{taxon} at {life_stage}"
     definition: "An organism of {taxon} whose existence starts and ends during the {life_stage}."
     equivalent_to:
@@ -642,7 +643,7 @@ templates:
     vars:
       - name: environment
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
     name: "{environment}"
     definition: "A {environment}."
     equivalent_to: {var: environment}
@@ -660,10 +661,10 @@ templates:
     vars:
       - name: environment
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
       - name: setting
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO, node]
+        allowed_prefixes: [ENVO, node, ecoskos]
     name: "{environment} in {setting}"
     definition: "A {environment} located in a {setting}."
     equivalent_to:
@@ -688,7 +689,7 @@ templates:
     vars:
       - name: trait
         range: "PATO:0000001"
-        allowed_prefixes: [TO, FLOPO, PATO, OBA]
+        allowed_prefixes: [TO, FLOPO, PATO, OBA, ecoskos]
     name: "{trait}"
     definition: "The trait {trait}."
     equivalent_to: {var: trait}
@@ -707,10 +708,10 @@ templates:
     vars:
       - name: trait
         range: "PATO:0000001"
-        allowed_prefixes: [TO, FLOPO, PATO, OBA]
+        allowed_prefixes: [TO, FLOPO, PATO, OBA, ecoskos]
       - name: value
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ecoskos]
     name: "{value} {trait}"
     definition: "The trait {trait} with value {value}."
     equivalent_to:
@@ -741,11 +742,11 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ecoskos]
         description: "pH, temperature, salinity, wetness, water potential, velocity."
       - name: material
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO]
+        allowed_prefixes: [ENVO, ecoskos]
         description: "An ENVO material or medium: soil, liquid water, air."
     name: "{quality} of {material}"
     definition: "The {quality} of {material}."

@@ -59,6 +59,8 @@ First public release. Schema version 0.7.0; examples' `profile_version`
 
 ### Nodes
 
+- Every node template variable accepts `ecoskos:` fillers, which become OWL
+  classes in the node expressions.
 - Node templates in LinkML (`templates/node_templates.yaml`), compiled to
   DOSDP patterns and to OWL classes. Three kinds: class expressions,
   composites (`management_strategy`) and particulars (`site`). Refinements
