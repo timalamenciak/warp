@@ -9,6 +9,7 @@ First public release. Schema version 0.7.0; examples' `profile_version`
 
 ### Schema
 
+- Declare the `ecoskos:` prefix (`https://w3id.org/ecoskos/ECOSKOS_`).
 - Re-vendor CAMO **0.10.0** unchanged from release tag `v0.10.0`, commit
   `9a89dcbaa393c21828e5c74137201b2c1d8b5f71`; keep SEPIO pinned unchanged.
   Imported node classes now support life stages, intervention components,
@@ -58,6 +59,9 @@ First public release. Schema version 0.7.0; examples' `profile_version`
 
 ### Nodes
 
+- Every node template variable except taxa and assemblage membership accepts
+  `ecoskos:` fillers, which become OWL classes in the node expressions. Taxa
+  use NCBITaxon, never ECOSKOS.
 - Node templates in LinkML (`templates/node_templates.yaml`), compiled to
   DOSDP patterns and to OWL classes. Three kinds: class expressions,
   composites (`management_strategy`) and particulars (`site`). Refinements
