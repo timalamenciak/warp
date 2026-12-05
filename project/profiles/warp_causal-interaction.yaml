@@ -37,6 +37,7 @@ prefixes:
   GO: http://purl.obolibrary.org/obo/GO_
   CHEBI: http://purl.obolibrary.org/obo/CHEBI_
   ELMO: https://w3id.org/elmo/elmo_
+  ecoskos: https://w3id.org/ecoskos/ECOSKOS_
   UO: http://purl.obolibrary.org/obo/UO_
   unit: http://qudt.org/vocab/unit/
   ISO3166-2: 'https://www.iso.org/obp/ui/#iso:code:3166:'

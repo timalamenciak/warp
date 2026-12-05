@@ -67,6 +67,7 @@ prefixes:
   GO: http://purl.obolibrary.org/obo/GO_
   CHEBI: http://purl.obolibrary.org/obo/CHEBI_
   ELMO: https://w3id.org/elmo/elmo_
+  ecoskos: https://w3id.org/ecoskos/ECOSKOS_
   # Units (decision D18): UO first, QUDT where UO has no term.
   UO: http://purl.obolibrary.org/obo/UO_
   unit: http://qudt.org/vocab/unit/
