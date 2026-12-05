@@ -74,7 +74,7 @@ templates:
     vars:
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon, ecoskos]
+        allowed_prefixes: [NCBITaxon]
         description: >-
           The taxon whose members make up the population. NCBITaxon for OWL
           output; keep the Wikidata QID on the CAMO node's entity_term and
@@ -115,7 +115,7 @@ templates:
           Avoid organism-level GO processes unless that is what was measured.
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon, ecoskos]
+        allowed_prefixes: [NCBITaxon]
         description: "The taxon whose population takes part in the process."
     name: "{quality} of {process} of {taxon} population"
     definition: >-
@@ -153,7 +153,7 @@ templates:
         description: "An ELMO conservation action term."
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon, ecoskos]
+        allowed_prefixes: [NCBITaxon]
         description: "The taxon planted, seeded, removed or released."
     name: "{action} of {taxon}"
     definition: "A {action} process in which organisms of {taxon} participate."
@@ -197,7 +197,7 @@ templates:
         description: "The measured attribute. OBA attributes sit under PATO quality."
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon, ecoskos]
+        allowed_prefixes: [NCBITaxon]
         description: "The taxon whose population bears the attribute."
     name: "{attribute} of {taxon} population"
     definition: "The {attribute} of a population of organisms whose members are {taxon}."
@@ -229,7 +229,7 @@ templates:
         allowed_prefixes: [PATO, OBA, ecoskos]
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon, ecoskos]
+        allowed_prefixes: [NCBITaxon]
       - name: life_stage
         range: "BFO:0000003"
         allowed_prefixes: [PO, UBERON, ecoskos]
@@ -277,7 +277,7 @@ templates:
         description: "Attribute including its metric. Mint under node: if no ontology term exists."
       - name: membership
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, node, ecoskos]
+        allowed_prefixes: [NCBITaxon, node]
         description: "The class every member falls under (the membership definition)."
     name: "{attribute} of {membership} assemblage"
     definition: "The {attribute} of a collection of organisms whose members are {membership}."
@@ -598,7 +598,7 @@ templates:
     vars:
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon, ecoskos]
+        allowed_prefixes: [NCBITaxon]
     name: "{taxon}"
     definition: "An organism of {taxon}."
     equivalent_to: {var: taxon}
@@ -615,7 +615,7 @@ templates:
     vars:
       - name: taxon
         range: "NCBITaxon:131567"
-        allowed_prefixes: [NCBITaxon, ecoskos]
+        allowed_prefixes: [NCBITaxon]
       - name: life_stage
         range: "BFO:0000003"
         allowed_prefixes: [PO, UBERON, ecoskos]
