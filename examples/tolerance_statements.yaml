@@ -11,7 +11,7 @@
 # until their IDs are verified; units are the TODO: units of docs/values.md.
 
 id: warp:statementset/tolerance-example
-profile_version: 0.7.0
+profile_version: 0.8.0
 
 agents:
   - {id: org:usda-nrcs, type: EcoAgent, name: "TODO: USDA NRCS PLANTS (placeholder record)", subtype: organization, agent_kind: organization}

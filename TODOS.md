@@ -172,10 +172,12 @@ ECO already distinguishes assertions made by a person from those made by a
 pipeline. EcoWeaver needs the same distinction between Loom-curated statements
 and LLM-extracted ones.
 
+- [x] For appraisals (0.8.0): `StudyAppraisal.assertion_method`
+      (`AssertionMethodEnum`: manual = `ECO:0000218`, automatic =
+      `ECO:0000203`). A model's suggestion a person confirms is manual, with
+      the model as a contributor (docs/appraisal.md).
 - [ ] Add an `assertion_method` slot to `EcoEvidenceLine` (and probably
-      `EcoStatement`), constrained to:
-  - `ECO:0000218` manual assertion
-  - `ECO:0000203` automatic assertion
+      `EcoStatement`), using the same `AssertionMethodEnum`.
 - [ ] Have Loom fill it automatically (human-confirmed → manual;
       extraction pipeline output not yet reviewed → automatic).
 - [ ] Decide what a human-reviewed LLM extraction counts as, and write it
@@ -185,26 +187,59 @@ and LLM-extracted ones.
 
 ### 1.2 Record study quality separately from evidence strength
 
-SEPIO's `informationQuality` slot exists on every information entity but
-the profile does not constrain it.
+Built in 0.8.0 (docs/appraisal.md, docs/proposals/warp-0.8-appraisal.md):
 
-- [ ] Choose the appraisal scheme (align with the grassland systematic map's
-      critical appraisal, so quality is recorded once).
-- [ ] Constrain `informationQuality` on `EcoStudyResult` / `EcoDocument` to
-      that scheme's values.
-- [ ] Document the rule: quality describes the study; `strengthOfEvidenceProvided`
-      describes how strongly an evidence line bears on a proposition. Do not
-      fold one into the other.
+- [x] Adopt CEECAT v0.3 as the first appraisal scheme, stored as a versioned
+      scheme record (`vocab/appraisal/ceecat-0.3.yaml`), so the grassland map
+      and WARP can share one appraisal per study.
+- [x] Record appraisals as `StudyAppraisal` records, one judgement per
+      criterion, about an `EcoStudy`. `informationQuality` is filled only at
+      export, from the consensus overall rating.
+- [x] Document the rule: quality describes the study;
+      `strengthOfEvidenceProvided` describes how strongly an evidence line
+      bears on a proposition. A line's strength draws on the study's
+      appraisal (and, later, its applicability) and cites them
+      (`appraisal_refs`).
+
+Open (plan "Critical appraisal in WARP", December 2026; question numbers are
+the plan's):
+
+- [ ] Ask CEECAT's authors (Ko Konno) whether Unclear on 2.6 and 5.4 should
+      count as yes (A11); the rule follows the workbook until then. If it
+      changes, bump `warp-ceecat-0.3/1`.
+- [ ] Compare CEE's July 2024 v0.3 package with the 24 October 2021 workbook
+      the CSVs come from, and confirm with CEE which is authoritative (A12).
+- [ ] Confirm with CEE that Level 1 (criterion ratings with the questions as
+      guidance) is acceptable, before a published review uses it (A4).
+- [ ] Verify SEVCO codes for each criterion and add them as `close_mappings`
+      on `AppraisalCriterionEnum` (e.g. detection bias, attrition bias,
+      analysis bias); none is used until verified.
+- [ ] Criterion definitions from Konno et al. 2024 (types of bias in
+      environmental causal estimates) for `AppraisalCriterionEnum`.
+- [ ] Indigenous knowledge: agree the wording of docs/appraisal.md §5 with
+      knowledge holders, in the same process as the ECO term request (A9, §2).
+- [ ] Phase 3: `applicability` on evidence lines of a SynthesisAssessment
+      (CEE's external-validity items), GRADE `certainty_domains` on
+      SynthesisAssessment, CEESAT v2.1 for reviews and meta-analyses, and
+      `includes_studies` so a review's studies are not counted twice.
+- [ ] `report_study_candidates.py`: candidate same-study pairs from strong
+      signals (a shared dataset DOI, a stated re-use of data, the same site
+      and overlapping period) and weak ones listed for review only.
+- [ ] A "case report transparency" checklist for practitioner reports,
+      written with practitioners (no risk-of-bias scheme applies to them).
+- [ ] Check the design-fact proposals (`warp-design-prefill/1`) on the
+      calibration set; change or drop any that appraisers often depart from
+      (A13).
 
 ### 1.3 Decide where CAMO's `certainty_grade` lives
 
-- [ ] CAMO 0.10.0 retains per-claim `certainty_grade`. Decide how to import
-      it: an evidence-line judgement and a synthesis judgement have different
-      targets, and the evidence-strength enum differs from certainty grades.
-      Preserve the source grade for review until the target, assessor and
-      value mapping are established; never copy it automatically to either
-      field. WARP's renderer already says evidence-line strength and keeps
-      ordinary statements in Assertion Mode.
+- [x] Decided in 0.8.0: CAMO's per-claim `certainty_grade` is the
+      source's own grade. When imported it is kept as source-reported,
+      for review, and never copied to an evidence-line strength, a synthesis
+      grade or an appraisal: risk of bias, evidence strength and synthesis
+      certainty have their own records (docs/appraisal.md §1).
+- [ ] Add the slot that holds the source-reported grade on import (none
+      exists yet; the CAMO 0.8 migration in §5 is the first user).
 
 ---
 
@@ -337,6 +372,12 @@ See README section 10 for the questions. Decisions needed:
 - [ ] Intake forms and consent capture for non-literature sources.
 - [ ] When derivation runs, and who reviews ungrouped statements.
 - [ ] Migration of CAMO 0.8 edges via `camo_edge_id`.
+- [ ] Appraisal (docs/appraisal.md): approve the 0.8.0 release in Loom, run
+      `manage.py warp contract`, and confirm `studies`, `study_links` and
+      `study_appraisals` appear as supporting records. Then pilot Level 1 on
+      10 to 20 restoration papers, starting with Murphy 2005. Phase 2: an
+      appraise task type, blinding, the ORCID/Crossref conflict-of-interest
+      check, reconciliation and a Studies page for study links.
 
 ---
 

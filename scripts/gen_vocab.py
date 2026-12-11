@@ -3,7 +3,9 @@
 
     python scripts/gen_vocab.py vocab/scales.yaml --out project/scales.ttl \
         [--local vocab/local --local-out project/local_terms.ttl \
-         --classes-out project/local_classes.ttl]
+         --classes-out project/local_classes.ttl] \
+        [--appraisal vocab/appraisal/ceecat-0.3.yaml ... \
+         --appraisal-out project/appraisal_schemes.ttl]
 
 Scales. Each scale in vocab/scales.yaml becomes a skos:ConceptScheme, and
 each of its values a skos:Concept with skos:inScheme, skos:prefLabel,
@@ -18,6 +20,15 @@ A `concept` scheme (prefix concept: or place:) is written as SKOS to
 so a local term used as a template filler is a class and never a punned
 concept. A term whose upstream status is `accepted` is written as
 owl:deprecated, replaced by (IAO:0100001) its upstream term.
+
+Appraisal schemes (docs/appraisal.md). Each AppraisalScheme in the files
+given to --appraisal becomes a skos:ConceptScheme at the scheme's own IRI
+(warp:scheme/ceecat/0.3); each criterion a top concept
+(<scheme>/criterion/<key>, with rdfs:seeAlso to its AppraisalCriterionEnum
+individual) and each signalling question a concept under it
+(<scheme>/question/<number>), with its short wording as prefLabel, its full
+wording as definition, and when to ask it as a scope note: the help text
+for appraisal forms.
 
 Exits non-zero on a malformed file: duplicate ids, a scale with fewer than
 two values, an id that cannot be part of an IRI, or a local term without a
@@ -39,6 +50,7 @@ OBO = Namespace("http://purl.obolibrary.org/obo/")
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 VOCAB_VERSION = "warp-scales/1"
 LOCAL_VERSION = "warp-local-terms/1"
+APPRAISAL_VOCAB_VERSION = "warp-appraisal-skos/1"
 DEFINITION = OBO.IAO_0000115
 TERM_REPLACED_BY = OBO.IAO_0100001
 
@@ -337,6 +349,54 @@ def _add_classes(g, sch, pm):
             g.add((parent, RDF.type, OWL.Class))   # declared, so the file is OWL 2 DL on its own
 
 
+def build_appraisal_graph(paths, pm):
+    """SKOS for every appraisal scheme in the given StatementSet files."""
+    g = Graph()
+    g.bind("skos", SKOS)
+    g.bind("warp", WARP)
+    n = 0
+    for path in paths:
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+        for sch in data.get("appraisal_schemes") or []:
+            n += 1
+            s_iri = URIRef(_expand(sch["id"], pm, sch["id"]))
+            g.add((s_iri, RDF.type, SKOS.ConceptScheme))
+            g.add((s_iri, SKOS.prefLabel, Literal(f"{sch['name']} v{sch['version']}", lang="en")))
+            g.add((s_iri, DCTERMS.bibliographicCitation, Literal(sch["source_citation"])))
+            g.add((s_iri, OWL.versionInfo, Literal(APPRAISAL_VOCAB_VERSION)))
+            seen = set()
+            for c in sch.get("criteria") or []:
+                c_iri = URIRef(f"{s_iri}/criterion/{c['criterion']}")
+                if c_iri in seen:
+                    raise VocabError(f"{sch['id']}: duplicate criterion {c['criterion']!r}")
+                seen.add(c_iri)
+                g.add((c_iri, RDF.type, SKOS.Concept))
+                g.add((c_iri, SKOS.inScheme, s_iri))
+                g.add((c_iri, SKOS.topConceptOf, s_iri))
+                g.add((s_iri, SKOS.hasTopConcept, c_iri))
+                g.add((c_iri, SKOS.prefLabel, Literal(c["name"], lang="en")))
+                g.add((c_iri, SKOS.notation, Literal(str(c["number"]))))
+                g.add((c_iri, SKOS.scopeNote, Literal(f"Applies to: {c['applies_to']}. "
+                                                       f"Rating rule: {c['rating_rule']}", lang="en")))
+                g.add((c_iri, RDFS.seeAlso, URIRef(f"{WARP}AppraisalCriterionEnum#{c['criterion']}")))
+                for q in c.get("questions") or []:
+                    num = str(q["question"])
+                    if not SAFE_ID.match(num):
+                        raise VocabError(f"{sch['id']}: question number {num!r} is not IRI-safe")
+                    q_iri = URIRef(f"{s_iri}/question/{num}")
+                    if q_iri in seen:
+                        raise VocabError(f"{sch['id']}: duplicate question {num!r}")
+                    seen.add(q_iri)
+                    g.add((q_iri, RDF.type, SKOS.Concept))
+                    g.add((q_iri, SKOS.inScheme, s_iri))
+                    g.add((q_iri, SKOS.broader, c_iri))
+                    g.add((q_iri, SKOS.notation, Literal(num)))
+                    g.add((q_iri, SKOS.prefLabel, Literal(q["short_text"], lang="en")))
+                    g.add((q_iri, SKOS.definition, Literal(q["question_text"], lang="en")))
+                    g.add((q_iri, SKOS.scopeNote, Literal(f"Ask: {q['ask_when']}.", lang="en")))
+    return g, n
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("scales", type=Path)
@@ -344,6 +404,9 @@ def main(argv=None):
     parser.add_argument("--local", type=Path, help="vocab/local (the local term register)")
     parser.add_argument("--local-out", type=Path, help="project/local_terms.ttl")
     parser.add_argument("--classes-out", type=Path, help="project/local_classes.ttl")
+    parser.add_argument("--appraisal", type=Path, nargs="*", default=[],
+                        help="appraisal scheme files (vocab/appraisal/*.yaml)")
+    parser.add_argument("--appraisal-out", type=Path, help="project/appraisal_schemes.ttl")
     args = parser.parse_args(argv)
     try:
         scales = load_scales(args.scales)
@@ -374,6 +437,16 @@ def main(argv=None):
         elif cout.exists():
             cout.unlink()     # generated output from a class scheme since removed
             print(f"removed {cout}: no class schemes")
+    if args.appraisal:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import warp_schema as ws
+        try:
+            ag, n_schemes = build_appraisal_graph(args.appraisal, ws.prefix_map(ws.load()))
+        except VocabError as err:
+            sys.exit(f"ERROR {err}")
+        aout = args.appraisal_out or args.out.with_name("appraisal_schemes.ttl")
+        ag.serialize(aout, format="turtle")
+        print(f"wrote {aout}: {n_schemes} appraisal scheme(s), {len(ag)} triples")
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ description: >-
   syntheses across statements. Causal statements reuse the Causal Mosaic (CAMO) node
   shapes, predicates and causal features.
 license: CC0
-version: 0.7.0
+version: 0.8.0
 status: Draft
 
 prefixes:
@@ -253,6 +253,10 @@ enums:
           of the knowledge.
       reviewer:
         description: "Checked an annotation or assessment made by someone else."
+      appraiser:
+        description: >-
+          Appraised a study's risk of bias. Use on StudyAppraisal.contributions.
+          Never someone who contributed to the study's documents.
 
   AccessLevelEnum:
     implements: [owl:NamedIndividual]
@@ -742,6 +746,186 @@ enums:
       expert_judgement:
       self_reported:
 
+  # ---------------------------------------------------------------------------
+  # Critical appraisal (docs/appraisal.md). Risk of bias describes a study;
+  # it is recorded on StudyAppraisal records, never on statements.
+  # ---------------------------------------------------------------------------
+
+  YesNoUnclearEnum:
+    implements: [owl:NamedIndividual]
+    description: "The answer to a study design fact (Level 0 appraisal)."
+    permissible_values:
+      "yes":
+      "no":
+      unclear:
+        description: "The source does not say, or says it ambiguously."
+
+  StudyDesignEnum:
+    implements: [owl:NamedIndividual]
+    description: >-
+      A comparative study design, after Christie et al. (2019). Derived from
+      the design facts has_comparator, has_before_period and randomised by
+      scripts/derive_studies.py (warp-study-design/1); annotators never choose
+      it. Each value's evidence_type annotation is the WarpEvidenceTypeEnum
+      value it usually falls under, and the values are candidates for the ECO
+      term request (TODOS §2).
+    comments:
+      - "TODO: request ECO terms for the designs (TODOS §2)."
+    permissible_values:
+      after_only:
+        title: After
+        description: "No comparator and no data from before the intervention or exposure."
+        annotations: {evidence_type: observational_cross_sectional}
+      before_after:
+        title: BA
+        description: "Data before and after the intervention or exposure, with no comparator."
+        annotations: {evidence_type: observational_longitudinal}
+      control_impact:
+        title: CI
+        description: "A comparator, not assigned at random, with no data from before."
+        annotations: {evidence_type: quasi_experiment}
+      before_after_control_impact:
+        title: BACI
+        description: "A comparator, not assigned at random, with data before and after."
+        annotations: {evidence_type: quasi_experiment}
+      randomised_control_impact:
+        title: R-CI
+        description: "Treatments assigned at random, with no data from before."
+        annotations: {evidence_type: randomized_experiment}
+      randomised_before_after_control_impact:
+        title: R-BACI
+        description: "Treatments assigned at random, with data before and after."
+        annotations: {evidence_type: randomized_experiment}
+      other:
+        description: "The facts contradict each other (randomised with no comparator)."
+
+  AppraisalLevelEnum:
+    implements: [owl:NamedIndividual]
+    description: >-
+      How a StudyAppraisal was made. Level 0 (the design facts) lives on
+      EcoStudy and has no appraisal record.
+    permissible_values:
+      criterion_ratings:
+        title: Level 1
+        description: "A rating and a one-line reason for each criterion, with the scheme's questions as guidance."
+      full:
+        title: Level 2
+        description: "The scheme's signalling questions answered for each criterion; the scheme's rule gives the proposed rating."
+
+  AppraisalCriterionEnum:
+    implements: [owl:NamedIndividual]
+    description: >-
+      The criteria of the appraisal schemes WARP supports: today the seven of
+      CEECAT v0.3 (Konno, Livoreil and Pullin 2021). A later scheme adds its
+      own values here, not new slots.
+    comments:
+      - "TODO: close_mappings to SEVCO bias codes once verified (TODOS §1.2)."
+      - "TODO: definitions from Konno et al. 2024 (TODOS §1.2)."
+    permissible_values:
+      confounding:
+        title: Confounding
+        description: "CEECAT criterion 1: confounding biases."
+      post_selection:
+        title: Post-intervention/exposure selection
+        description: "CEECAT criterion 2: selection of subjects or areas into the study or analysis after the intervention or exposure."
+      misclassified_comparison:
+        title: Misclassified comparison
+        description: "CEECAT criterion 3: misclassified or mismeasured intervention, exposure or comparator. Observational studies only."
+      performance:
+        title: Performance
+        description: "CEECAT criterion 4: altered or unbalanced treatments. Experimental studies (treatments applied) only."
+      detection:
+        title: Detection
+        description: "CEECAT criterion 5: systematic differences in how outcomes were measured."
+      outcome_reporting:
+        title: Outcome reporting
+        description: "CEECAT criterion 6: selective reporting of findings."
+      outcome_assessment:
+        title: Outcome assessment
+        description: "CEECAT criterion 7: errors in the statistical analyses."
+
+  RiskOfBiasRatingEnum:
+    implements: [owl:NamedIndividual]
+    description: >-
+      A risk-of-bias rating for one criterion, or overall. No numeric scores
+      (CEE Guidelines Section 7).
+    permissible_values:
+      low:
+      medium:
+      high:
+      not_applicable:
+        description: "The criterion does not apply to this design (CEECAT criteria 3 and 4)."
+
+  SignallingResponseEnum:
+    implements: [owl:NamedIndividual]
+    description: >-
+      An answer to a signalling question (Level 2). Unclear is stored as
+      unclear: which branch it follows belongs to the question in the scheme,
+      so a later rule version can treat it differently.
+    permissible_values:
+      "yes":
+      seemingly_yes:
+      seemingly_no:
+      "no":
+      unclear:
+      not_applicable:
+
+  PredictedBiasEnum:
+    implements: [owl:NamedIndividual]
+    description: "The predicted direction and size of a bias (CEECAT's optional question on each criterion)."
+    permissible_values:
+      intervention_intolerably_favoured:
+        description: "Intervention or exposure intolerably favoured."
+      intervention_tolerably_favoured:
+        description: "Intervention or exposure tolerably favoured."
+      comparator_intolerably_favoured:
+      comparator_tolerably_favoured:
+      intolerably_towards_no_effect:
+      tolerably_towards_no_effect:
+      intolerably_away_from_no_effect:
+      tolerably_away_from_no_effect:
+      unpredictable:
+
+  AppraisalStatusEnum:
+    implements: [owl:NamedIndividual]
+    description: "Where an appraisal stands in dual appraisal and reconciliation."
+    permissible_values:
+      independent:
+        description: "One appraiser's own appraisal, made blind to the other."
+      consensus:
+        description: "Agreed by the appraisers from two or more independent appraisals."
+      adjudicated:
+        description: "Settled by a third person where the appraisers could not agree."
+      superseded:
+        description: "Replaced by a later appraisal of the same study; kept for the record."
+
+  StudyLinkRelationEnum:
+    implements: [owl:NamedIndividual]
+    description: "How two local studies are related: a recorded decision, never a computed merge."
+    permissible_values:
+      same_study:
+        description: "Same data, reported more than once. Merged into one canonical study and appraised once."
+      overlapping_data:
+        description: "Part of the data is shared (a subset, a re-analysis). Kept apart; synthesis must not count the shared data twice."
+      continuation:
+        description: "Same site and design, later years. Separate studies, linked."
+      distinct:
+        description: "Checked and found to be different. Suppresses the candidate pair."
+
+  AssertionMethodEnum:
+    implements: [owl:NamedIndividual]
+    description: >-
+      Whether a person or a pipeline made a record (TODOS §1.1). A model's
+      suggestion a person has confirmed is a manual assertion, with the model
+      listed as a contributor.
+    permissible_values:
+      manual:
+        meaning: ECO:0000218
+        description: "Manual assertion: made or confirmed by a person."
+      automatic:
+        meaning: ECO:0000203
+        description: "Automatic assertion: made by a pipeline and not yet confirmed by a person."
+
 
 ## =============================================================================
 ## SLOTS shared across classes
@@ -853,7 +1037,7 @@ classes:
         required: true
       profile_version:
         description: "Version of this profile the set conforms to."
-        ifabsent: string(0.7.0)
+        ifabsent: string(0.8.0)
       agents:
         description: >-
           People, organizations, communities and software that make, record
@@ -992,6 +1176,38 @@ classes:
       documents:
         description: "Sources referenced by statements and evidence lines."
         range: EcoDocument
+        multivalued: true
+        inlined_as_list: true
+
+      # Critical appraisal (docs/appraisal.md): information records, not a
+      # predicate group. They derive no propositions and are never OWL axioms.
+      studies:
+        description: >-
+          Studies, each grouping the documents that report it, with their
+          design facts (Level 0 appraisal). Canonical studies are derived from
+          study_links by scripts/derive_studies.py (warp-study-identity/1).
+        range: EcoStudy
+        multivalued: true
+        inlined_as_list: true
+      study_links:
+        description: "Recorded decisions on how two local studies relate (same study, overlapping data, ...)."
+        range: StudyLink
+        multivalued: true
+        inlined_as_list: true
+      study_appraisals:
+        description: >-
+          Risk-of-bias appraisals of studies (Levels 1 and 2): independent,
+          consensus or adjudicated. Proposed ratings are derived by
+          scripts/derive_appraisals.py.
+        range: StudyAppraisal
+        multivalued: true
+        inlined_as_list: true
+      appraisal_schemes:
+        description: >-
+          Appraisal tools and their versions (CEECAT v0.3), with criteria,
+          questions and rule names. Kept in vocab/appraisal/ and cited by
+          every appraisal.
+        range: AppraisalScheme
         multivalued: true
         inlined_as_list: true
 
@@ -2498,6 +2714,16 @@ classes:
           an id in the files checked together (scripts/check_statements.py).
         range: uriorcurie
         multivalued: true
+      appraisal_refs:
+        description: >-
+          The study appraisals this line's evidence items rest on, normally
+          the consensus appraisal of each study behind them. The line's
+          strength draws on them and cites them; it is not copied from them.
+          scripts/report_appraisals.py lists lines whose items reach an
+          appraised study but that cite none.
+        range: StudyAppraisal
+        multivalued: true
+        inlined: false
 
   # ---------------------------------------------------------------------------
   # Agents and contributions (SEPIO provenance)
@@ -2627,6 +2853,410 @@ classes:
         slot_uri: warp:urls
       license:
         slot_uri: warp:license
+
+  # ---------------------------------------------------------------------------
+  # Critical appraisal (docs/appraisal.md). Three judgements are kept apart:
+  # risk of bias describes a study (StudyAppraisal), applicability a
+  # finding's fit to a proposition (an evidence line, later), and certainty a
+  # body of evidence (SynthesisAssessment.strength). None is copied into
+  # another, and none becomes an OWL axiom.
+  # ---------------------------------------------------------------------------
+
+  EcoStudy:
+    is_a: InformationEntity
+    class_uri: warp:EcoStudy
+    description: >-
+      One study, however many documents report it: the unit CEE appraises
+      (all publications of one study are appraised together). Holds the six
+      design facts (Level 0 appraisal), recorded by the annotator for every
+      study. A local study is minted per document (warp:study/<doc>/s1, more
+      when one paper reports separate experiments); local studies that are
+      the same study are merged by StudyLink decisions, never by hand.
+    slot_usage:
+      id:
+        identifier: true
+        description: "warp:study/<document>/s<n>."
+      reportedIn:
+        slot_uri: warp:reportedIn
+        description: "The documents that report the study, by id."
+        range: EcoDocument
+        inlined: false
+        multivalued: true
+        required: true
+      description:
+        slot_uri: warp:description
+      informationQuality:
+        slot_uri: warp:informationQuality
+        range: EcoCoding
+        description: >-
+          Never written in data. scripts/export_rdf.py fills it in RDF from
+          the consensus overall rating, as a coding whose system is the
+          scheme IRI, so SEPIO consumers see a quality without anyone
+          recording it twice.
+    slots:
+      - place
+      - temporal_extent
+    attributes:
+      label:
+        slot_uri: warp:label
+        description: "A short name for the study, e.g. \"Murphy 2005 bloodroot plots\"."
+      has_comparator:
+        description: "Was there a control or comparison group?"
+        range: YesNoUnclearEnum
+      has_before_period:
+        description: "Were data collected before the intervention or exposure?"
+        range: YesNoUnclearEnum
+      randomised:
+        description: "Were treatments assigned to sites, plots or subjects at random?"
+        range: YesNoUnclearEnum
+      treatments_applied:
+        description: >-
+          Did the researchers or managers apply the treatment, rather than
+          observe it? Yes: an experimental study (CEECAT criterion 3 does not
+          apply). No: an observational study (criterion 4 does not apply).
+        range: YesNoUnclearEnum
+      units_lost:
+        description: "Were any sites, plots or subjects dropped or lost after the start?"
+        range: YesNoUnclearEnum
+      inferential_statistics:
+        description: "Were statistical tests or models used to estimate the effect?"
+        range: YesNoUnclearEnum
+      study_results:
+        description: "The study results (arms, plot groups) the study produced, by id."
+        range: EcoStudyResult
+        multivalued: true
+        inlined: false
+      study_design:
+        description: "Derived from the design facts (warp-study-design/1). Never written by annotators."
+        range: StudyDesignEnum
+      canonical_study:
+        description: >-
+          Derived (warp-study-identity/1): the study this local study is
+          merged into by same_study links. Equals the id for a study merged
+          with no other.
+        range: EcoStudy
+        inlined: false
+      merged_studies:
+        description: "Derived: on a canonical study, the local studies merged into it."
+        range: EcoStudy
+        multivalued: true
+        inlined: false
+      derived_by:
+        description: "Derived: the rule versions that wrote this record's derived fields."
+        multivalued: true
+
+  StudyLink:
+    class_uri: warp:StudyLink
+    description: >-
+      A recorded decision on how two local studies relate, its basis, and who
+      made it. Candidates come from signals (a shared dataset DOI, a stated
+      re-use of data, the same site and period); a link is only ever made by
+      a person. same_study links merge studies; the others are kept for
+      synthesis checks.
+    attributes:
+      id:
+        identifier: true
+        description: "warp:studylink/<n>."
+      study:
+        description: "One local study."
+        range: EcoStudy
+        inlined: false
+        required: true
+      other_study:
+        description: "The other local study."
+        range: EcoStudy
+        inlined: false
+        required: true
+      relation:
+        slot_uri: warp:study_relation
+        range: StudyLinkRelationEnum
+        required: true
+      basis:
+        slot_uri: warp:link_basis
+        description: >-
+          Why: the signal or statement behind the decision ("shared dataset
+          DOI", "data previously reported in ...", "same site and years").
+        required: true
+      contributions:
+        slot_uri: warp:contributions
+        description: "Who decided, and when: a contribution with role author."
+        range: EcoContribution
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  AppraisalScheme:
+    class_uri: warp:AppraisalScheme
+    description: >-
+      An appraisal tool at one version (CEECAT v0.3): its criteria, signalling
+      questions, the evidence types it applies to, and the names of the rules
+      that turn answers into proposed ratings. A versioned information record,
+      like CriteriaSet: a new tool or version adds a record, enum values and
+      rules, and never changes an existing appraisal. Kept in vocab/appraisal/.
+    attributes:
+      id:
+        identifier: true
+        description: "warp:scheme/<tool>/<version>, e.g. warp:scheme/ceecat/0.3."
+      name:
+        slot_uri: warp:name
+        required: true
+      version:
+        required: true
+      source_citation:
+        description: "The tool as published, cited by its date (the 24 October 2021 workbook for CEECAT v0.3)."
+        required: true
+      source_url:
+        range: uri
+      applies_to_evidence_types:
+        description: >-
+          The evidence types the scheme may be used on. An appraisal of a
+          study whose evidence lines have any other type is rejected
+          (scripts/check_appraisals.py): no risk-of-bias tool is used on
+          Indigenous knowledge or practitioner reports.
+        range: WarpEvidenceTypeEnum
+        multivalued: true
+        required: true
+      rules:
+        description: "The rule versions that derive proposed ratings under this scheme (warp-ceecat-0.3/1)."
+        multivalued: true
+        required: true
+      overall_rule:
+        description: "How criterion ratings combine into the suggested overall rating, in words."
+        required: true
+      reading_answers:
+        description: "How answers are read by the rules, in words (which answers count as yes, which as no)."
+      criteria:
+        range: SchemeCriterion
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  SchemeCriterion:
+    class_uri: warp:SchemeCriterion
+    description: "One criterion of an appraisal scheme, with its signalling questions and rating rule."
+    attributes:
+      criterion:
+        slot_uri: warp:appraisal_criterion
+        range: AppraisalCriterionEnum
+        required: true
+      number:
+        slot_uri: warp:criterion_number
+        range: integer
+        required: true
+      name:
+        slot_uri: warp:name
+        required: true
+      applies_to:
+        description: "Which studies the criterion applies to, as the scheme says it (all; observational studies only; ...)."
+        required: true
+      rating_rule:
+        description: "The scheme's rule from answers to a suggested rating, in one or two sentences."
+        required: true
+      notes:
+        slot_uri: warp:criterion_notes
+      questions:
+        range: SchemeQuestion
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  SchemeQuestion:
+    class_uri: warp:SchemeQuestion
+    description: "One signalling question, with when to ask it and which answer signals a concern."
+    attributes:
+      question:
+        slot_uri: warp:appraisal_question
+        description: "The question's number in the scheme, e.g. 1.2."
+        required: true
+      short_text:
+        description: "The question in short, plain wording (help text in Loom)."
+        required: true
+      question_text:
+        description: "The question as the tool words it."
+        required: true
+      ask_when:
+        description: "When to ask it: always, optional, or a condition on earlier answers or the design."
+        required: true
+      concern_if:
+        description: "The answer (yes or no) that signals a concern."
+      changes_rating:
+        description: "False for questions that never change the suggested rating (context only)."
+        range: boolean
+        required: true
+      unclear_counts_as:
+        description: "Which branch an unclear answer follows (yes or no); absent when unclear is not offered."
+      responses:
+        description: "The response options as the tool words them."
+        multivalued: true
+        required: true
+
+  StudyAppraisal:
+    is_a: InformationEntity
+    class_uri: warp:StudyAppraisal
+    description: >-
+      One appraiser's (or the consensus) risk-of-bias appraisal of one study
+      under one scheme: a rating and a reason for each criterion, finding
+      ratings where an outcome differs, and the overall rating. An
+      information record, not a statement in Proposition Assessment Mode: it
+      derives no proposition, never edits or hides the statements it bears
+      on, and is never an OWL axiom.
+    slot_usage:
+      id:
+        identifier: true
+        description: "warp:appraisal/<study>/<appraiser or consensus>."
+      contributions:
+        slot_uri: warp:contributions
+        description: "The appraisers: contributions with role appraiser (and any model, with its own role)."
+        range: EcoContribution
+        multivalued: true
+        inlined_as_list: true
+        required: true
+      description:
+        slot_uri: warp:description
+    attributes:
+      appraises:
+        description: "The study appraised."
+        range: EcoStudy
+        inlined: false
+        required: true
+      scheme:
+        slot_uri: warp:appraisal_scheme
+        range: AppraisalScheme
+        inlined: false
+        required: true
+      level:
+        slot_uri: warp:appraisal_level
+        range: AppraisalLevelEnum
+        required: true
+      appraisal_status:
+        range: AppraisalStatusEnum
+        required: true
+      assertion_method:
+        range: AssertionMethodEnum
+        required: true
+      calibration:
+        description: "Part of the project's calibration set (pilot studies appraised at both levels)."
+        range: boolean
+      reconciles:
+        description: "For a consensus or adjudicated appraisal: the independent appraisals it settles."
+        range: StudyAppraisal
+        multivalued: true
+        inlined: false
+      documents_considered:
+        description: >-
+          The documents read for this appraisal. When the study's documents
+          change, the appraisal is reported stale, not deleted.
+        range: EcoDocument
+        multivalued: true
+        inlined: false
+        required: true
+      criterion_judgements:
+        range: CriterionJudgement
+        multivalued: true
+        inlined_as_list: true
+        required: true
+      finding_overrides:
+        description: "Ratings for one finding where detection, reporting or statistics differ from the study's (criteria 5 to 7 only)."
+        range: FindingOverride
+        multivalued: true
+        inlined_as_list: true
+      suggested_overall:
+        description: "Derived (warp-appraisal-overall/1): any high gives high, then any medium gives medium, else low."
+        range: RiskOfBiasRatingEnum
+      overall_rating:
+        description: "The appraiser's overall rating. May depart from the suggestion, with a reason."
+        range: RiskOfBiasRatingEnum
+        required: true
+      deviation_reason:
+        description: "Why a rating departs from its proposal. Required whenever it does."
+      derived_by:
+        description: "Derived: the rule versions that wrote this record's derived fields."
+        multivalued: true
+
+  CriterionJudgement:
+    class_uri: warp:CriterionJudgement
+    description: >-
+      One criterion's rating with its reason. The proposed rating is derived
+      (from the design facts at Level 1, from the answers at Level 2); the
+      rating is the appraiser's, and departs from the proposal in either
+      direction only with a written reason.
+    attributes:
+      criterion:
+        slot_uri: warp:appraisal_criterion
+        range: AppraisalCriterionEnum
+        required: true
+      rating:
+        slot_uri: warp:bias_rating
+        range: RiskOfBiasRatingEnum
+        required: true
+      justification:
+        slot_uri: warp:appraisal_justification
+        description: "Why, in a line or more. Required for every criterion."
+        required: true
+      proposed_rating:
+        description: "Derived: the rating the rule proposes, if any."
+        range: RiskOfBiasRatingEnum
+      proposed_by:
+        description: "Derived: the rule version that proposed it (warp-design-prefill/1, warp-ceecat-0.3/1)."
+      proposal_basis:
+        description: "Derived: what the proposal rests on, e.g. \"has_comparator = no\" or \"answers 1.1, 1.2, 1.5\"."
+      deviation_reason:
+        description: "Why the rating differs from the proposal. Required whenever it does."
+      answers:
+        description: "Level 2 only: the criterion's signalling questions answered."
+        range: QuestionAnswer
+        multivalued: true
+        inlined_as_list: true
+      predicted_bias:
+        range: PredictedBiasEnum
+      source_spans:
+        description: "Passages of the study's documents the judgement rests on."
+        range: TextSpan           # CAMO
+        multivalued: true
+        inlined_as_list: true
+
+  FindingOverride:
+    class_uri: warp:FindingOverride
+    description: >-
+      Ratings for one finding where they differ from the study's: criteria 5,
+      6 or 7 only. The finding's effective rating for any other criterion is
+      the study's.
+    attributes:
+      findings:
+        description: "The finding: one statement annotated from the study, or the pair of study results it compares, by id."
+        range: uriorcurie
+        multivalued: true
+        required: true
+      criterion_judgements:
+        range: CriterionJudgement
+        multivalued: true
+        inlined_as_list: true
+        required: true
+      suggested_overall:
+        description: "Derived: the finding's overall rating from its own ratings and the study's for the other criteria."
+        range: RiskOfBiasRatingEnum
+
+  QuestionAnswer:
+    class_uri: warp:QuestionAnswer
+    description: "One signalling question answered (Level 2)."
+    attributes:
+      question:
+        slot_uri: warp:appraisal_question
+        description: "The question's number in the scheme, e.g. 1.2."
+        required: true
+      response:
+        slot_uri: warp:signalling_response
+        range: SignallingResponseEnum
+        required: true
+      variant:
+        description: "Which alternative of a two-part question was answered (CEECAT 2.1: a or b)."
+      note:
+        slot_uri: warp:answer_note
+      source_spans:
+        description: "Passages the answer rests on."
+        range: TextSpan           # CAMO
+        multivalued: true
+        inlined_as_list: true
 
   # ---------------------------------------------------------------------------
   # SEPIO value classes used directly by WARP data. Subclassed only to give

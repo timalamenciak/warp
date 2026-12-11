@@ -23,6 +23,11 @@ CAMO's predicates and features. **interaction** (biotic interactions) is a
 small worked example of adding a group; every step below points at it in
 `src/warp/schema/warp.yaml`.
 
+Not everything is a group. Records that derive no propositions, such as
+criteria sets and study appraisals ([appraisal.md](appraisal.md)), are
+information records: they have their own StatementSet list and no `warp_*`
+registry annotations.
+
 All edits go in `warp.yaml`. Never edit `upstream/`.
 
 ---

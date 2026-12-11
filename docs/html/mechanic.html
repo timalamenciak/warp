@@ -55,8 +55,8 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Path</th><th>What</th><th>Edit?</th></tr></thead>
       <tbody>
-        <tr><td><code>src/warp/schema/warp.yaml</code></td><td>The WARP LinkML profile (v0.7.0)</td><td><strong>Yes</strong></td></tr>
-        <tr><td><code>src/warp/schema/warp_templates.yaml</code></td><td>LinkML schema that node templates must conform to (v0.7.0)</td><td><strong>Yes</strong></td></tr>
+        <tr><td><code>src/warp/schema/warp.yaml</code></td><td>The WARP LinkML profile (v0.8.0)</td><td><strong>Yes</strong></td></tr>
+        <tr><td><code>src/warp/schema/warp_templates.yaml</code></td><td>LinkML schema that node templates must conform to (v0.8.0)</td><td><strong>Yes</strong></td></tr>
         <tr><td><code>src/warp/schema/upstream/</code></td><td>Vendored SEPIO (<code>sepio_classes.yaml</code>) and CAMO (<code>causalmosaic.yaml</code>, 0.8.0), pinned in <code>UPSTREAM.md</code></td><td><strong>Never</strong>; re-vendor</td></tr>
         <tr><td><code>src/warp/owl/warp-relations.ttl</code></td><td>Every predicate WARP mints, declared once as an object property, and the reification layer's annotation properties</td><td><strong>Yes</strong>, by hand</td></tr>
         <tr><td><code>src/warp/owl/catalog-v001.xml</code></td><td>Resolves <code>owl:imports</code> to local files for ROBOT</td><td>Yes</td></tr>
@@ -115,12 +115,12 @@ pip install pytest                 <span class="c"># for make test</span></pre>
     <div class="flow">
       <div class="box hl"><b>vocab/</b>scales, local term register</div>
       <div class="arrow">→</div>
-      <div class="box gen"><b>vocab</b>project/scales.ttl, local_terms.ttl (SKOS), local_classes.ttl (OWL)</div>
+      <div class="box gen"><b>vocab</b>project/scales.ttl, local_terms.ttl, appraisal_schemes.ttl (SKOS), local_classes.ttl (OWL); vocab/appraisal/*.yaml from the CEECAT CSVs</div>
     </div>
     <div class="flow">
       <div class="box hl"><b>StatementSet</b>statements, definitions, open questions</div>
       <div class="arrow">→</div>
-      <div class="box gen"><b>derive</b>strategies → propositions → projects; *.derived.yaml; cost transfers</div>
+      <div class="box gen"><b>derive</b>strategies → projects → propositions → studies → appraisals; *.derived.yaml; cost transfers</div>
       <div class="arrow">→</div>
       <div class="box gen"><b>nodes</b>project/nodes.ttl, sites.ttl, patterns/data/*.tsv</div>
     </div>
@@ -276,7 +276,7 @@ default_range: string</pre>
     <div class="table-wrap"><table>
       <thead><tr><th>Class</th><th>Builds on</th><th>Key changes</th></tr></thead>
       <tbody>
-        <tr><td><code>StatementSet</code></td><td>(new, <code>tree_root</code>)</td><td class="wrap">Container: <code>id</code>, <code>profile_version</code> (ifabsent <code>0.7.0</code>), and one <code>inlined_as_list</code> list per kind: <code>agents</code>, <code>nodes</code>, <code>node_definitions</code>, <code>strategy_definitions</code>, <code>site_definitions</code>, a statements and a propositions list for each of the seven groups, <code>criteria_sets</code>, <code>assessments</code>, <code>study_results</code>, <code>documents</code>.</td></tr>
+        <tr><td><code>StatementSet</code></td><td>(new, <code>tree_root</code>)</td><td class="wrap">Container: <code>id</code>, <code>profile_version</code> (ifabsent <code>0.8.0</code>), and one <code>inlined_as_list</code> list per kind: <code>agents</code>, <code>nodes</code>, <code>node_definitions</code>, <code>strategy_definitions</code>, <code>site_definitions</code>, a statements and a propositions list for each of the seven groups, <code>criteria_sets</code>, <code>assessments</code>, <code>study_results</code>, <code>documents</code>.</td></tr>
         <tr><td><code>EcoStatement</code> (abstract)</td><td>SEPIO <code>Statement</code></td><td class="wrap"><code>id</code> identifier; <code>proposition</code> → <code>EcoProposition</code> by reference, annotated <code>loom_role: calculated</code>; <code>direction</code> → <code>EvidenceDirectionEnum</code>; <code>hasEvidenceLines</code> → <code>EcoEvidenceLine</code>; <code>contributions</code> → <code>EcoContribution</code> (recommended); <code>recordMetadata</code> → <code>EcoRecordMetadata</code>; <code>reportedIn</code> → <code>EcoDocument</code>. Adds <code>scope</code>, the shared slots, <code>original_text</code>, <code>source_spans</code>, <code>care</code>. Broad mapping IAO:0000030.</td></tr>
         <tr><td><code>CausalStatement</code></td><td><code>EcoStatement</code></td><td class="wrap">Group <code>causal</code>. subject/object → <code>CausalNode</code> (required), predicate → <code>CausalPredicateEnum</code> (required). Adds <code>negated</code> (ifabsent false), <code>causal_language</code>, <code>predicate_qualifiers</code>, <code>comparator</code>, <code>camo_edge_id</code>.</td></tr>
         <tr><td><code>CausalPredicateQualifiers</code></td><td>(new)</td><td class="wrap">CAMO Layers 2–3 grouped; <code>direction</code>→<code>causal_direction</code>, <code>strength</code>→<code>effect_strength</code>.</td></tr>
@@ -296,6 +296,7 @@ default_range: string</pre>
         <tr><td><code>Quantity</code>, <code>QuantityRange</code>, <code>ScaledValue</code>, <code>CurvePoint</code>, <code>Count</code>, <code>Period</code></td><td>(new)</td><td class="wrap">Shared value types. Units are CURIEs; scales are SKOS schemes; dates are ISO 8601 strings.</td></tr>
         <tr><td><code>EcoEvidenceLine</code></td><td>SEPIO <code>EvidenceLine</code></td><td class="wrap"><code>targetProposition</code> → <code>EcoProposition</code> by reference; <code>directionOfEvidenceProvided</code> required enum; <code>strengthOfEvidenceProvided</code> enum; <code>contributions</code>. Adds <code>evidence_type</code> (required), <code>evidence_object</code>, <code>evidence_item_refs</code> (uriorcurie, multivalued).</td></tr>
         <tr><td><code>EcoAgent</code>, <code>EcoContribution</code>, <code>EcoRecordMetadata</code></td><td>SEPIO <code>Agent</code>, <code>Contribution</code>, <code>RecordMetadata</code></td><td class="wrap">Agent: identifier id, <code>agent_kind</code>. Contribution: <code>contributor</code> → <code>EcoAgent</code> by reference (required), <code>role</code> (required). RecordMetadata: <code>contributions</code> typed.</td></tr>
+        <tr><td><code>EcoStudy</code>, <code>StudyLink</code>, <code>StudyAppraisal</code>, <code>CriterionJudgement</code>, <code>FindingOverride</code>, <code>QuestionAnswer</code>, <code>AppraisalScheme</code>, <code>SchemeCriterion</code>, <code>SchemeQuestion</code></td><td>SEPIO <code>InformationEntity</code> (study, appraisal), (new)</td><td class="wrap">Critical appraisal (<code>docs/appraisal.md</code>): information records, not a predicate group, in every profile's core. Studies hold six design facts and derived <code>study_design</code>, <code>canonical_study</code>; appraisals a rating, reason and derived proposal per criterion, finding ratings for criteria 5 to 7, <code>overall_rating</code> and <code>suggested_overall</code>. <code>informationQuality</code> only at export. Slots with clashing names have their own <code>slot_uri</code> (<code>warp:bias_rating</code>, <code>warp:appraisal_criterion</code>, ...).</td></tr>
         <tr><td><code>EcoStudyResult</code>, <code>EcoDocument</code>, <code>EcoDataItem</code>, <code>EcoDataSet</code>, <code>EcoCoding</code></td><td>SEPIO <code>StudyResult</code>, <code>Document</code>, <code>DataItem</code>, <code>DataSet</code>, <code>Coding</code></td><td class="wrap">Identifier ids so evidence lines can point at them, and WARP IRIs for SEPIO's slots. StudyResult: <code>focus</code> → <code>CausalNode</code>, <code>stated_goal</code>.</td></tr>
       </tbody>
     </table></div>
@@ -347,11 +348,13 @@ default_range: string</pre>
 
   <section id="derive">
     <h2>Derivation algorithm</h2>
-    <p><code>make derive</code> runs three scripts per set, each <code>IN OUT</code>, then one across sets:</p>
+    <p><code>make derive</code> runs five scripts per set, each <code>IN OUT</code>, then one across sets. The two appraisal passes come last and depend on no proposition:</p>
     <ol>
       <li><code>derive_strategies.py</code> (<code>warp-strategy-identity/1</code>): flattens one level of nesting, keys each strategy on the sorted (step, action) pairs of its required parts, mints <code>node:strategy-&lt;hash&gt;</code>, records it as the definition's <code>canonical_node</code>, and rewrites references to local strategy ids. A canonical id that moves is kept in <code>replaces</code>.</li>
       <li><code>derive_propositions.py</code> (<code>warp-prop-identity/4</code>): propositions for every registered group not derived by another script. Below.</li>
       <li><code>derive_projects.py</code> (<code>warp-impl-identity/1</code>): clusters implementation statements by shared external id, or same subject, same site and overlapping periods (union-find), and writes one project record per cluster.</li>
+      <li><code>derive_studies.py</code> (<code>warp-study-design/1</code>, <code>warp-study-identity/1</code>): each study's design from three facts; canonical studies from <code>same_study</code> links (the group formed first keeps its id; <code>canonical_study</code>, <code>merged_studies</code>).</li>
+      <li><code>derive_appraisals.py --schemes</code> (<code>warp-design-prefill/1</code>, <code>warp-ceecat-0.3/1</code>, <code>warp-appraisal-overall/1</code>): <code>proposed_rating</code>, <code>proposed_by</code> and <code>proposal_basis</code> beside each rating, from Level 2 answers or else the design facts; <code>suggested_overall</code> for the study and each finding. Never changes a rating. Rules in <code>appraisal_lib.py</code>.</li>
       <li><code>transfer_costs.py</code>: explicit cost transfers under a versioned rule in <code>config/cost_transfer/</code>, to <code>examples/cost_statements.transferred.yaml</code>.</li>
     </ol>
     <h3>Identity key and id</h3>
@@ -424,6 +427,7 @@ text = prefix + lowercase_first_char(text)  + "."</pre>
         <tr><td><code>check_tolerance.py</code></td><td>validate</td><td>The object's kind per tolerance predicate; response curves (x increasing, suitability in [0, 1]).</td></tr>
         <tr><td><code>check_cost.py</code></td><td>validate</td><td>Per-predicate cost rules: amount or effort, scale and phase; totals list their categories; price years; transfers; <code>covers_roles</code>.</td></tr>
         <tr><td><code>check_sites.py</code></td><td>validate</td><td class="wrap">Site ids under <code>site:</code>; withheld precision means no geometry; GeoJSON parses; implementation objects are sites; criteria statements' subject, concept and criteria set agree.</td></tr>
+        <tr><td><code>check_appraisals.py</code></td><td>validate</td><td class="wrap">Scheme applies to the study's evidence types (never Indigenous knowledge, practitioner or expert evidence); every criterion rated once with a reason; a reason for every departure from a proposal; Level 2 answers follow the question conditions; finding ratings for criteria 5 to 7 only; consensus reconciles two independent appraisals; appraiser not an author; canonical studies only; no written <code>informationQuality</code>. Warns on stale appraisals and possible double counting. <code>build_scheme.py --check</code> runs beside it.</td></tr>
         <tr><td><code>check_owl.py</code></td><td>validate</td><td class="wrap">One kind per IRI across every generated Turtle file; no <code>xsd:date</code>; no relative IRIs, placeholders or SEPIO placeholder IRIs in data; no exported sentinels; every predicate declared; no abstract predicate asserted.</td></tr>
       </tbody>
     </table></div>
@@ -518,7 +522,7 @@ make validate check lint gen</pre>
     </ul>
     <h3>Profiles</h3>
     <p>A profile is WARP restricted to some predicate groups, declared in <code>config/profiles.yaml</code> (groups, optional lists, example sets) and generated by <code>subset_schema.py</code> into <code>project/profiles/warp_&lt;name&gt;.yaml</code> plus a relations file without the other groups' predicates. The closure keeps the shared core and anything a kept element refers to (ranges, including inside <code>any_of</code> and rules; <code>is_a</code>; mixins; class slots; <code>slot_usage</code> keys). Imports are rewritten to the vendored upstreams; no IRI changes, so a profile is a strict subset of <code>warp.yaml</code>. <code>build_profile.py</code> runs the core pipeline with <code>--schema</code> and fails if a set's derived records differ from the full build's. Group-specific checks and reports are not part of a profile build.</p>
-    <p>Reports are findings, not validation errors: <code>projection.md</code>, <code>guidance.md</code>/<code>.csv</code>, <code>tolerance.md</code>, <code>cost_completeness.md</code>/<code>.csv</code> and <code>target2.md</code>, all in <code>project/reports/</code>.</p>
+    <p>Reports are findings, not validation errors: <code>projection.md</code>, <code>guidance.md</code>/<code>.csv</code>, <code>tolerance.md</code>, <code>cost_completeness.md</code>/<code>.csv</code>, <code>appraisals.md</code> (work queue, ratings, Cohen's kappa, departures, calibration) and <code>target2.md</code>, all in <code>project/reports/</code>.</p>
   </section>
 
   <section id="extend">
@@ -558,7 +562,7 @@ make validate check lint gen</pre>
     <p>The profile version appears in several places that must move together:</p>
     <ul class="checklist">
       <li><code>version:</code> in <code>warp.yaml</code> and <code>warp_templates.yaml</code></li>
-      <li><code>StatementSet.profile_version</code> <code>ifabsent: string(0.7.0)</code> in <code>warp.yaml</code></li>
+      <li><code>StatementSet.profile_version</code> <code>ifabsent: string(0.8.0)</code> in <code>warp.yaml</code></li>
       <li><code>profile_version</code> in each example file</li>
       <li><code>owl:versionIRI</code> and <code>owl:versionInfo</code> in <code>warp-relations.ttl</code></li>
       <li>README status line and <code>CHANGELOG.md</code></li>
@@ -628,9 +632,9 @@ make validate check lint gen</pre>
     </ul>
     <h3>Profile</h3>
     <ul>
-      <li><code>assertion_method</code> (ECO:0000218 manual / ECO:0000203 automatic) on evidence lines and probably statements.</li>
-      <li>Constrain <code>informationQuality</code> on <code>EcoStudyResult</code>/<code>EcoDocument</code> to a chosen appraisal scheme.</li>
-      <li>Decide where CAMO's <code>certainty_grade</code> lives; update the Rosetta renderer.</li>
+      <li><code>assertion_method</code> (<code>AssertionMethodEnum</code>, on appraisals since 0.8.0) on evidence lines and probably statements.</li>
+      <li>Appraisal open items (<code>TODOS.md</code> §1.2): questions for CEECAT's authors and CEE, SEVCO mappings, criterion definitions, the Indigenous knowledge wording, phase 3 (applicability, certainty domains, CEESAT), candidate study pairs.</li>
+      <li>A slot for CAMO's source-reported <code>certainty_grade</code> on import (never converted).</li>
       <li>Map <code>ContributionRoleEnum</code> to CRO; confirm scope definitions against Vogt; SSSOM crosswalk Wikidata ↔ NCBITaxon.</li>
       <li>ECO term requests for ecological study designs (draft list in <code>TODOS.md</code> §2; the Indigenous knowledge entry must be framed with knowledge holders first).</li>
       <li>Prototype exporters (evidence gap map, fuzzy cognitive map, Bayesian network, TREK); versioned evidence-type weighting config.</li>
@@ -638,6 +642,6 @@ make validate check lint gen</pre>
   </section>
 </main>
 </div>
-<footer>WARP 0.7.0 · <a href="camo.html">CAMO annotators</a> · Mechanic guide · <a href="basic.html">Contributor</a> · <a href="advanced.html">Advanced</a></footer>
+<footer>WARP 0.8.0 · <a href="camo.html">CAMO annotators</a> · Mechanic guide · <a href="basic.html">Contributor</a> · <a href="advanced.html">Advanced</a></footer>
 </body>
 </html>

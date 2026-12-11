@@ -16,9 +16,14 @@ STATEMENTS  := examples/bloodroot_statements.yaml \
                examples/strategy_statements.yaml \
                examples/tolerance_statements.yaml \
                examples/cost_statements.yaml \
-               examples/implementation_statements.yaml
+               examples/implementation_statements.yaml \
+               examples/murphy2005_appraisal.yaml
 DERIVED     := $(STATEMENTS:.yaml=.derived.yaml)
 ASSESSMENTS := examples/bloodroot_assessment.yaml examples/kramer1995_assessment.yaml
+
+# Appraisal schemes (docs/appraisal.md): generated from the tool's CSVs in
+# vocab/appraisal/source/ by scripts/build_scheme.py, cited by appraisals.
+SCHEMES     := vocab/appraisal/ceecat-0.3.yaml
 
 # Explicit cost transfers (transfer_costs.py): a versioned rule and a
 # selection of source statements, giving a generated set of derived costs.
@@ -45,6 +50,7 @@ ROBOT     ?= robot
 # are picked up by wildcard once they exist.
 OWL_FILES = project/nodes.ttl project/axioms.ttl project/statements.ttl \
             project/warp.owl.ttl project/scales.ttl project/local_terms.ttl \
+            project/appraisal_schemes.ttl \
             $(wildcard project/sites.ttl project/projects.ttl project/local_classes.ttl) \
             $(RELATIONS)
 LOGICAL   = project/nodes.ttl project/axioms.ttl \
@@ -75,9 +81,12 @@ patterns: templates
 # Source scales as SKOS, and the local term register (vocab/local/,
 # docs/terminology.md): concepts as SKOS, local classes as OWL.
 vocab:
+	$(PY) scripts/build_scheme.py vocab/appraisal/source --tool ceecat --version 0.3 \
+	  --out vocab/appraisal/ceecat-0.3.yaml
 	$(PY) scripts/gen_vocab.py vocab/scales.yaml --out project/scales.ttl \
 	  --local vocab/local --local-out project/local_terms.ttl \
-	  --classes-out project/local_classes.ttl
+	  --classes-out project/local_classes.ttl \
+	  --appraisal $(SCHEMES) --appraisal-out project/appraisal_schemes.ttl
 
 # Expand node definitions: OWL (Turtle) + DOSDP fill tables. Reads the
 # derived sets, where canonical strategy nodes live.
@@ -96,12 +105,14 @@ owl-dosdp: patterns nodes
 
 # --- Statements ------------------------------------------------------------------
 
-# Derive in three passes over every set: canonical strategies first
+# Derive in five passes over every set: canonical strategies first
 # (references to local strategy IDs are rewritten), then projects, then
 # propositions for every registered predicate group, so statements about one
-# strategy meet in one proposition. Each pass finishes every set before the
-# next starts, so when text is written every node it names exists: --names
-# lets a set name a strategy, site or project defined in another file.
+# strategy meet in one proposition; then study designs and canonical studies,
+# then proposed and suggested appraisal ratings (docs/appraisal.md), which
+# depend on no proposition. Each pass finishes every set before the next
+# starts, so when text is written every node it names exists: --names lets a
+# set name a strategy, site, project or study defined in another file.
 derive:
 	for f in $(STATEMENTS); do \
 	  $(PY) scripts/derive_strategies.py $$f $${f%.yaml}.derived.yaml || exit 1; \
@@ -112,18 +123,27 @@ derive:
 	for d in $(DERIVED); do \
 	  $(PY) scripts/derive_propositions.py $$d $$d --names $(DERIVED) || exit 1; \
 	done
+	for d in $(DERIVED); do \
+	  $(PY) scripts/derive_studies.py $$d $$d --names $(DERIVED) || exit 1; \
+	done
+	for d in $(DERIVED); do \
+	  $(PY) scripts/derive_appraisals.py $$d $$d --schemes $(SCHEMES) --names $(DERIVED) || exit 1; \
+	done
 	$(PY) scripts/transfer_costs.py $(DERIVED) --select $(TRANSFER_SELECTION) --out $(TRANSFERRED)
 
 # Shapes and enums (LinkML), every reference resolving (check_refs.py), the
 # OWL lint over every generated Turtle file (check_owl.py), and the groups'
 # own rules (check_tolerance.py, check_cost.py).
 validate: derive gen rdf owl
-	linkml-validate -s $(SCHEMA) -C StatementSet $(STATEMENTS) $(ALL_DERIVED) $(ASSESSMENTS)
-	$(PY) scripts/check_refs.py $(STATEMENTS) $(ALL_DERIVED) $(ASSESSMENTS)
+	linkml-validate -s $(SCHEMA) -C StatementSet $(STATEMENTS) $(ALL_DERIVED) $(ASSESSMENTS) $(SCHEMES)
+	$(PY) scripts/check_refs.py $(STATEMENTS) $(ALL_DERIVED) $(ASSESSMENTS) $(SCHEMES)
 	$(PY) scripts/check_owl.py $(OWL_FILES)
 	$(PY) scripts/check_tolerance.py $(ALL_DERIVED)
 	$(PY) scripts/check_cost.py $(ALL_DERIVED)
 	$(PY) scripts/check_sites.py $(ALL_DERIVED)
+	$(PY) scripts/build_scheme.py vocab/appraisal/source --tool ceecat --version 0.3 \
+	  --out vocab/appraisal/ceecat-0.3.yaml --check
+	$(PY) scripts/check_appraisals.py $(ALL_DERIVED) $(ASSESSMENTS) --schemes $(SCHEMES)
 
 # What the schema cannot express: Assertion Mode, negation, contribution
 # roles, CARE, references resolving across files (check_statements.py); and
@@ -155,7 +175,7 @@ gen:
 
 # The reification layer: every statement, proposition, evidence line, ...
 rdf: derive
-	$(PY) scripts/export_rdf.py $(ALL_DERIVED) $(ASSESSMENTS) --out project/statements.ttl
+	$(PY) scripts/export_rdf.py $(ALL_DERIVED) $(ASSESSMENTS) $(SCHEMES) --out project/statements.ttl
 
 # The logical layer: class axioms for propositions that pass the gate (D15).
 owl: derive
@@ -192,6 +212,8 @@ reports: derive
 	$(PY) scripts/report_target2.py $(ALL_DERIVED) --jurisdiction CA-SK --year 2026 \
 	  --degraded crit:degraded-area/fed-draft-1 --degraded crit:degraded-area/ref-ecosystem-1 \
 	  --effective crit:effective-restoration/fed-draft-1 --out project/reports/target2.md
+	$(PY) scripts/report_appraisals.py $(ALL_DERIVED) $(ASSESSMENTS) --schemes $(SCHEMES) \
+	  --out project/reports/appraisals.md
 
 # --- Predicate-group profiles (config/profiles.yaml) -----------------------------
 

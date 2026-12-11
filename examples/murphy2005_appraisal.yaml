@@ -1,0 +1,142 @@
+# Worked example, critical appraisal (docs/appraisal.md): the study behind
+# warp:statement/murphy2005-c1 in bloodroot_statements.yaml, its design
+# facts (Level 0), two blind Level 1 appraisals, and their consensus, which
+# settles the one criterion they rated differently with CEECAT's questions
+# (Level 2). make derive writes the design, the canonical study and every
+# proposed and suggested rating into murphy2005_appraisal.derived.yaml.
+#
+# ILLUSTRATIVE ONLY. No one has appraised Murphy 2005: the facts, ratings,
+# reasons and the second document are placeholders (TODO) until a real dual
+# appraisal is done. They are chosen to show each rule at work.
+
+id: warp:statementset/murphy2005-appraisal
+profile_version: 0.8.0
+
+agents:
+  - id: warp:agent/appraiser-1
+    type: EcoAgent
+    name: "TODO: first appraiser"
+    subtype: person
+    agent_kind: researcher
+  - id: warp:agent/appraiser-2
+    type: EcoAgent
+    name: "TODO: second appraiser"
+    subtype: person
+    agent_kind: researcher
+
+documents:
+  # A second report of the same plots, to show how studies are merged.
+  - id: warp:doc/murphy-thesis
+    type: EcoDocument
+    title: "TODO: a second report of the Murphy 2005 plots (placeholder)"
+
+studies:
+  # Level 0: the six design facts, recorded by the annotator for every study.
+  # TODO: read from the methods section; these are placeholders.
+  - id: warp:study/murphy2005/s1
+    type: EcoStudy
+    label: "TODO: Murphy 2005 bloodroot planting plots"
+    reportedIn: [warp:doc/murphy2005]
+    study_results: [warp:result/murphy2005-planted, warp:result/murphy2005-control]
+    has_comparator: "yes"
+    has_before_period: "no"
+    randomised: "yes"
+    treatments_applied: "yes"
+    units_lost: unclear
+    inferential_statistics: "yes"
+  - id: warp:study/murphy-thesis/s1
+    type: EcoStudy
+    label: "TODO: the same plots, second report"
+    reportedIn: [warp:doc/murphy-thesis]
+    has_comparator: "yes"
+    has_before_period: "no"
+    randomised: "yes"
+    treatments_applied: "yes"
+    units_lost: unclear
+    inferential_statistics: "yes"
+
+study_links:
+  # A recorded decision, never a computed merge. Both studies are alone, so
+  # the link's `study` becomes the canonical study.
+  - id: warp:studylink/murphy2005-1
+    study: warp:study/murphy2005/s1
+    other_study: warp:study/murphy-thesis/s1
+    relation: same_study
+    basis: "TODO: the thesis states its data were previously reported in Murphy 2005 (placeholder)"
+    contributions:
+      - {id: warp:contrib/murphy2005-link-1, type: EcoContribution, role: author, contributor: warp:agent/appraiser-1, date: "2026-12-01"}
+
+study_appraisals:
+  - id: warp:appraisal/murphy2005/appraiser-1
+    type: StudyAppraisal
+    appraises: warp:study/murphy2005/s1
+    scheme: warp:scheme/ceecat/0.3
+    level: criterion_ratings
+    appraisal_status: independent
+    assertion_method: manual
+    documents_considered: [warp:doc/murphy2005, warp:doc/murphy-thesis]
+    contributions:
+      - {id: warp:contrib/murphy2005-appraisal-1, type: EcoContribution, role: appraiser, contributor: warp:agent/appraiser-1, date: "2026-12-02"}
+    criterion_judgements:
+      - {criterion: confounding, rating: low, justification: "TODO: plots assigned to treatments at random (placeholder)."}
+      - {criterion: post_selection, rating: medium, justification: "TODO: unclear whether any plots were lost (placeholder)."}
+      - {criterion: misclassified_comparison, rating: not_applicable, justification: "Experimental study: treatments were applied."}
+      - {criterion: performance, rating: low, justification: "TODO: planting carried out as described in every plot (placeholder)."}
+      - {criterion: detection, rating: low, justification: "TODO: the same counts in every plot (placeholder)."}
+      - {criterion: outcome_reporting, rating: low, justification: "TODO: every planned outcome reported (placeholder)."}
+      - {criterion: outcome_assessment, rating: medium, justification: "TODO: analysts knew the treatments (placeholder)."}
+    overall_rating: medium
+
+  - id: warp:appraisal/murphy2005/appraiser-2
+    type: StudyAppraisal
+    appraises: warp:study/murphy2005/s1
+    scheme: warp:scheme/ceecat/0.3
+    level: criterion_ratings
+    appraisal_status: independent
+    assertion_method: manual
+    documents_considered: [warp:doc/murphy2005, warp:doc/murphy-thesis]
+    contributions:
+      - {id: warp:contrib/murphy2005-appraisal-2, type: EcoContribution, role: appraiser, contributor: warp:agent/appraiser-2, date: "2026-12-03"}
+    criterion_judgements:
+      - {criterion: confounding, rating: low, justification: "TODO: random assignment (placeholder)."}
+      - {criterion: post_selection, rating: medium, justification: "TODO: losses not reported (placeholder)."}
+      - {criterion: misclassified_comparison, rating: not_applicable, justification: "Experimental study."}
+      - {criterion: performance, rating: low, justification: "TODO: no deviations reported (placeholder)."}
+      - {criterion: detection, rating: medium, justification: "TODO: observers may have known which plots were planted (placeholder)."}
+      - {criterion: outcome_reporting, rating: low, justification: "TODO: no sign of selective reporting (placeholder)."}
+      - {criterion: outcome_assessment, rating: medium, justification: "TODO: analysts not blinded (placeholder)."}
+    overall_rating: medium
+
+  - id: warp:appraisal/murphy2005/consensus
+    type: StudyAppraisal
+    appraises: warp:study/murphy2005/s1
+    scheme: warp:scheme/ceecat/0.3
+    level: criterion_ratings
+    appraisal_status: consensus
+    assertion_method: manual
+    reconciles: [warp:appraisal/murphy2005/appraiser-1, warp:appraisal/murphy2005/appraiser-2]
+    documents_considered: [warp:doc/murphy2005, warp:doc/murphy-thesis]
+    contributions:
+      - {id: warp:contrib/murphy2005-consensus-1, type: EcoContribution, role: appraiser, contributor: warp:agent/appraiser-1, date: "2026-12-05"}
+      - {id: warp:contrib/murphy2005-consensus-2, type: EcoContribution, role: appraiser, contributor: warp:agent/appraiser-2, date: "2026-12-05"}
+    criterion_judgements:
+      - {criterion: confounding, rating: low, justification: "TODO: random assignment (placeholder)."}
+      - {criterion: post_selection, rating: medium, justification: "TODO: losses not reported (placeholder)."}
+      - {criterion: misclassified_comparison, rating: not_applicable, justification: "Experimental study."}
+      - {criterion: performance, rating: low, justification: "TODO: no deviations reported (placeholder)."}
+      # Rated differently above, so settled with CEECAT's questions (Level 2).
+      - criterion: detection
+        rating: low
+        justification: "TODO: counts made the same way in every plot, by a protocol that left no room for judgement (placeholder)."
+        answers:
+          - {question: "5.1", response: seemingly_no, note: "TODO (placeholder)"}
+          - {question: "5.2", response: "yes"}
+          - {question: "5.3", response: "yes"}
+      - {criterion: outcome_reporting, rating: low, justification: "TODO: no sign of selective reporting (placeholder)."}
+      - {criterion: outcome_assessment, rating: medium, justification: "TODO: analysts not blinded (placeholder)."}
+    # One finding whose reporting differs from the rest of the study.
+    finding_overrides:
+      - findings: [warp:statement/murphy2005-c1]
+        criterion_judgements:
+          - {criterion: outcome_reporting, rating: medium, justification: "TODO: only the final year is reported for this outcome (placeholder)."}
+    overall_rating: medium

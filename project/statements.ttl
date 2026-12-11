@@ -1,3 +1,4 @@
+@prefix ECO: <http://purl.obolibrary.org/obo/ECO_> .
 @prefix IAO: <http://purl.obolibrary.org/obo/IAO_> .
 @prefix RO: <http://purl.obolibrary.org/obo/RO_> .
 @prefix TODO: <https://w3id.org/ecoweaver/warp/TODO/> .
@@ -199,11 +200,22 @@ warp:start_upper_bound a owl:AnnotationProperty ;
 
 <https://w3id.org/ecoweaver/warp/statementset/kramer1995-example> a warp:StatementSet .
 
+<https://w3id.org/ecoweaver/warp/statementset/murphy2005-appraisal> a warp:StatementSet .
+
 <https://w3id.org/ecoweaver/warp/statementset/recommendation-example> a warp:StatementSet .
+
+<https://w3id.org/ecoweaver/warp/statementset/scheme-ceecat-0.3> a warp:StatementSet .
 
 <https://w3id.org/ecoweaver/warp/statementset/strategy-example> a warp:StatementSet .
 
 <https://w3id.org/ecoweaver/warp/statementset/tolerance-example> a warp:StatementSet .
+
+<https://w3id.org/ecoweaver/warp/studylink/murphy2005-1> a warp:StudyLink ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/murphy2005-link-1> ;
+    warp:link_basis "TODO: the thesis states its data were previously reported in Murphy 2005 (placeholder)" ;
+    warp:other_study <https://w3id.org/ecoweaver/warp/study/murphy-thesis/s1> ;
+    warp:study <https://w3id.org/ecoweaver/warp/study/murphy2005/s1> ;
+    warp:study_relation <https://w3id.org/ecoweaver/warp/StudyLinkRelationEnum#same_study> .
 
 <https://w3id.org/ecoweaver/warp/agent/burn-study-authors> a warp:EcoAgent ;
     warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#researcher> ;
@@ -269,6 +281,226 @@ warp:start_upper_bound a owl:AnnotationProperty ;
     warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#organization> ;
     warp:agent_subtype "organization" ;
     warp:name "TODO: USDA NRCS PLANTS (placeholder record)" .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1> a warp:StudyAppraisal ;
+    warp:appraisal_level <https://w3id.org/ecoweaver/warp/AppraisalLevelEnum#criterion_ratings> ;
+    warp:appraisal_scheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    warp:appraisal_status <https://w3id.org/ecoweaver/warp/AppraisalStatusEnum#independent> ;
+    warp:appraises <https://w3id.org/ecoweaver/warp/study/murphy2005/s1> ;
+    warp:assertion_method ECO:0000218 ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/murphy2005-appraisal-1> ;
+    warp:criterion_judgements <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/0>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/1>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/2>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/3>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/4>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/5>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/6> ;
+    warp:derived_by "warp-appraisal-overall/1",
+        "warp-design-prefill/1" ;
+    warp:documents_considered doc:murphy-thesis,
+        doc:murphy2005 ;
+    warp:overall_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> ;
+    warp:suggested_overall <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/0> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#confounding> ;
+    warp:appraisal_justification "TODO: plots assigned to treatments at random (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> ;
+    warp:proposal_basis "randomised = yes" ;
+    warp:proposed_by "warp-design-prefill/1" ;
+    warp:proposed_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/1> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#post_selection> ;
+    warp:appraisal_justification "TODO: unclear whether any plots were lost (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/2> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#misclassified_comparison> ;
+    warp:appraisal_justification "Experimental study: treatments were applied." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#not_applicable> ;
+    warp:proposal_basis "treatments_applied = yes" ;
+    warp:proposed_by "warp-design-prefill/1" ;
+    warp:proposed_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#not_applicable> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/3> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#performance> ;
+    warp:appraisal_justification "TODO: planting carried out as described in every plot (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/4> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#detection> ;
+    warp:appraisal_justification "TODO: the same counts in every plot (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/5> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_reporting> ;
+    warp:appraisal_justification "TODO: every planned outcome reported (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1/criterion_judgements/6> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_assessment> ;
+    warp:appraisal_justification "TODO: analysts knew the treatments (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2> a warp:StudyAppraisal ;
+    warp:appraisal_level <https://w3id.org/ecoweaver/warp/AppraisalLevelEnum#criterion_ratings> ;
+    warp:appraisal_scheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    warp:appraisal_status <https://w3id.org/ecoweaver/warp/AppraisalStatusEnum#independent> ;
+    warp:appraises <https://w3id.org/ecoweaver/warp/study/murphy2005/s1> ;
+    warp:assertion_method ECO:0000218 ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/murphy2005-appraisal-2> ;
+    warp:criterion_judgements <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/0>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/1>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/2>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/3>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/4>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/5>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/6> ;
+    warp:derived_by "warp-appraisal-overall/1",
+        "warp-design-prefill/1" ;
+    warp:documents_considered doc:murphy-thesis,
+        doc:murphy2005 ;
+    warp:overall_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> ;
+    warp:suggested_overall <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/0> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#confounding> ;
+    warp:appraisal_justification "TODO: random assignment (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> ;
+    warp:proposal_basis "randomised = yes" ;
+    warp:proposed_by "warp-design-prefill/1" ;
+    warp:proposed_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/1> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#post_selection> ;
+    warp:appraisal_justification "TODO: losses not reported (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/2> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#misclassified_comparison> ;
+    warp:appraisal_justification "Experimental study." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#not_applicable> ;
+    warp:proposal_basis "treatments_applied = yes" ;
+    warp:proposed_by "warp-design-prefill/1" ;
+    warp:proposed_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#not_applicable> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/3> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#performance> ;
+    warp:appraisal_justification "TODO: no deviations reported (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/4> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#detection> ;
+    warp:appraisal_justification "TODO: observers may have known which plots were planted (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/5> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_reporting> ;
+    warp:appraisal_justification "TODO: no sign of selective reporting (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2/criterion_judgements/6> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_assessment> ;
+    warp:appraisal_justification "TODO: analysts not blinded (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus> a warp:StudyAppraisal ;
+    warp:appraisal_level <https://w3id.org/ecoweaver/warp/AppraisalLevelEnum#criterion_ratings> ;
+    warp:appraisal_scheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    warp:appraisal_status <https://w3id.org/ecoweaver/warp/AppraisalStatusEnum#consensus> ;
+    warp:appraises <https://w3id.org/ecoweaver/warp/study/murphy2005/s1> ;
+    warp:assertion_method ECO:0000218 ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/murphy2005-consensus-1>,
+        <https://w3id.org/ecoweaver/warp/contrib/murphy2005-consensus-2> ;
+    warp:criterion_judgements <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/0>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/1>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/2>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/3>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/5>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/6> ;
+    warp:derived_by "warp-appraisal-overall/1",
+        "warp-ceecat-0.3/1",
+        "warp-design-prefill/1" ;
+    warp:documents_considered doc:murphy-thesis,
+        doc:murphy2005 ;
+    warp:finding_overrides <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/finding_overrides/0> ;
+    warp:overall_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> ;
+    warp:reconciles <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-1>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/appraiser-2> ;
+    warp:suggested_overall <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/0> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#confounding> ;
+    warp:appraisal_justification "TODO: random assignment (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> ;
+    warp:proposal_basis "randomised = yes" ;
+    warp:proposed_by "warp-design-prefill/1" ;
+    warp:proposed_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/1> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#post_selection> ;
+    warp:appraisal_justification "TODO: losses not reported (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/2> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#misclassified_comparison> ;
+    warp:appraisal_justification "Experimental study." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#not_applicable> ;
+    warp:proposal_basis "treatments_applied = yes" ;
+    warp:proposed_by "warp-design-prefill/1" ;
+    warp:proposed_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#not_applicable> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/3> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#performance> ;
+    warp:appraisal_justification "TODO: no deviations reported (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4> a warp:CriterionJudgement ;
+    warp:answers <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4/answers/0>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4/answers/1>,
+        <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4/answers/2> ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#detection> ;
+    warp:appraisal_justification "TODO: counts made the same way in every plot, by a protocol that left no room for judgement (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> ;
+    warp:proposal_basis "answers 5.1, 5.2, 5.3" ;
+    warp:proposed_by "warp-ceecat-0.3/1" ;
+    warp:proposed_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4/answers/0> a warp:QuestionAnswer ;
+    warp:answer_note "TODO (placeholder)" ;
+    warp:appraisal_question "5.1" ;
+    warp:signalling_response <https://w3id.org/ecoweaver/warp/SignallingResponseEnum#seemingly_no> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4/answers/1> a warp:QuestionAnswer ;
+    warp:appraisal_question "5.2" ;
+    warp:signalling_response <https://w3id.org/ecoweaver/warp/SignallingResponseEnum#yes> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/4/answers/2> a warp:QuestionAnswer ;
+    warp:appraisal_question "5.3" ;
+    warp:signalling_response <https://w3id.org/ecoweaver/warp/SignallingResponseEnum#yes> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/5> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_reporting> ;
+    warp:appraisal_justification "TODO: no sign of selective reporting (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#low> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/criterion_judgements/6> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_assessment> ;
+    warp:appraisal_justification "TODO: analysts not blinded (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/finding_overrides/0> a warp:FindingOverride ;
+    warp:criterion_judgements <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/finding_overrides/0/criterion_judgements/0> ;
+    warp:findings stmt:murphy2005-c1 ;
+    warp:suggested_overall <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
+
+<https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus/finding_overrides/0/criterion_judgements/0> a warp:CriterionJudgement ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_reporting> ;
+    warp:appraisal_justification "TODO: only the final year is reported for this outcome (placeholder)." ;
+    warp:bias_rating <https://w3id.org/ecoweaver/warp/RiskOfBiasRatingEnum#medium> .
 
 <https://w3id.org/ecoweaver/warp/component/earthworks-seed-mow/3/repeat> a warp:Recurrence ;
     warp:every "P1Y" ;
@@ -564,6 +796,20 @@ warp:start_upper_bound a owl:AnnotationProperty ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/org/dfo> ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#author> .
 
+<https://w3id.org/ecoweaver/warp/contrib/murphy2005-appraisal-1> a warp:EcoContribution ;
+    warp:contributor <https://w3id.org/ecoweaver/warp/agent/appraiser-1> ;
+    warp:date "2026-12-02" ;
+    warp:date_lower_bound "2026-12-02T00:00:00Z"^^xsd:dateTime ;
+    warp:date_upper_bound "2026-12-03T00:00:00Z"^^xsd:dateTime ;
+    warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#appraiser> .
+
+<https://w3id.org/ecoweaver/warp/contrib/murphy2005-appraisal-2> a warp:EcoContribution ;
+    warp:contributor <https://w3id.org/ecoweaver/warp/agent/appraiser-2> ;
+    warp:date "2026-12-03" ;
+    warp:date_lower_bound "2026-12-03T00:00:00Z"^^xsd:dateTime ;
+    warp:date_upper_bound "2026-12-04T00:00:00Z"^^xsd:dateTime ;
+    warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#appraiser> .
+
 <https://w3id.org/ecoweaver/warp/contrib/murphy2005-c1-annotation> a warp:EcoContribution ;
     warp:contributor orcid:0000-0000-0000-0000 ;
     warp:date "2026-10-10" ;
@@ -573,6 +819,27 @@ warp:start_upper_bound a owl:AnnotationProperty ;
 
 <https://w3id.org/ecoweaver/warp/contrib/murphy2005-c1-author> a warp:EcoContribution ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/murphy2005-authors> ;
+    warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#author> .
+
+<https://w3id.org/ecoweaver/warp/contrib/murphy2005-consensus-1> a warp:EcoContribution ;
+    warp:contributor <https://w3id.org/ecoweaver/warp/agent/appraiser-1> ;
+    warp:date "2026-12-05" ;
+    warp:date_lower_bound "2026-12-05T00:00:00Z"^^xsd:dateTime ;
+    warp:date_upper_bound "2026-12-06T00:00:00Z"^^xsd:dateTime ;
+    warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#appraiser> .
+
+<https://w3id.org/ecoweaver/warp/contrib/murphy2005-consensus-2> a warp:EcoContribution ;
+    warp:contributor <https://w3id.org/ecoweaver/warp/agent/appraiser-2> ;
+    warp:date "2026-12-05" ;
+    warp:date_lower_bound "2026-12-05T00:00:00Z"^^xsd:dateTime ;
+    warp:date_upper_bound "2026-12-06T00:00:00Z"^^xsd:dateTime ;
+    warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#appraiser> .
+
+<https://w3id.org/ecoweaver/warp/contrib/murphy2005-link-1> a warp:EcoContribution ;
+    warp:contributor <https://w3id.org/ecoweaver/warp/agent/appraiser-1> ;
+    warp:date "2026-12-01" ;
+    warp:date_lower_bound "2026-12-01T00:00:00Z"^^xsd:dateTime ;
+    warp:date_upper_bound "2026-12-02T00:00:00Z"^^xsd:dateTime ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#author> .
 
 <https://w3id.org/ecoweaver/warp/contrib/notebook-c1-1-assessment> a warp:EcoContribution ;
@@ -858,10 +1125,6 @@ doc:grassland-plan a warp:EcoDocument ;
 doc:hsi-model a warp:EcoDocument ;
     warp:title "TODO: a habitat suitability index model" .
 
-doc:murphy2005 a warp:EcoDocument ;
-    warp:doi "TODO" ;
-    warp:title "TODO: Murphy 2005" .
-
 <https://w3id.org/ecoweaver/warp/doc/notebook-entry-1/subtype> a warp:EcoCoding ;
     warp:label "field notebook" .
 
@@ -920,6 +1183,7 @@ doc:provincial-definition a warp:EcoDocument ;
     warp:targetProposition prop:e17519ff723f .
 
 <https://w3id.org/ecoweaver/warp/el/bloodroot-gm-1-experimental> a warp:EcoEvidenceLine ;
+    warp:appraisal_refs <https://w3id.org/ecoweaver/warp/appraisal/murphy2005/consensus> ;
     warp:directionOfEvidenceProvided <https://w3id.org/ecoweaver/warp/EvidenceDirectionEnum#supports> ;
     warp:evidence_item_refs stmt:murphy2005-c1 ;
     warp:evidence_object <https://w3id.org/ecoweaver/warp/EvidenceObjectEnum#correlation> ;
@@ -1490,17 +1754,655 @@ prop:e4c87fd740d3 a warp:CostProposition ;
     warp:description "Project site one season after tidal enhancement (1992)." ;
     warp:focus node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage .
 
-<https://w3id.org/ecoweaver/warp/result/murphy2005-control> a warp:EcoStudyResult ;
-    warp:dataItems <https://w3id.org/ecoweaver/warp/data/murphy2005-control-mean> ;
-    warp:focus node:rate_of_population_growth_of_alliaria_petiolata ;
-    warp:sourceDataSet <https://w3id.org/ecoweaver/warp/dataset/murphy2005> .
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0> a warp:SchemeCriterion ;
+    warp:applies_to "all" ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#confounding> ;
+    warp:criterion_number 1 ;
+    warp:name "Confounding biases" ;
+    warp:questions <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/3>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/4>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/5> ;
+    warp:rating_rule "If 1.1 = no: Low. If 1.2 = yes: Low when 1.5 = yes, else Medium. If 1.2 = no: High when 1.3 = no; otherwise Low when 1.5 = yes, else High." .
 
-<https://w3id.org/ecoweaver/warp/result/murphy2005-planted> a warp:EcoStudyResult ;
-    warp:dataItems <https://w3id.org/ecoweaver/warp/data/murphy2005-planted-mean>,
-        <https://w3id.org/ecoweaver/warp/data/murphy2005-planted-n>,
-        <https://w3id.org/ecoweaver/warp/data/murphy2005-planted-sd> ;
-    warp:focus node:rate_of_population_growth_of_alliaria_petiolata ;
-    warp:sourceDataSet <https://w3id.org/ecoweaver/warp/dataset/murphy2005> .
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/0> a warp:SchemeQuestion ;
+    warp:appraisal_question "1.1" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "1.1. Is it possible for the impact of the exposure or the effectiveness of the intervention to be confounded in this study?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Yes" ;
+    warp:short_text "Could confounding affect the result?" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/1> a warp:SchemeQuestion ;
+    warp:appraisal_question "1.2" ;
+    warp:ask_when "1.1 = yes" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "1.2. Did the author(s) control for all the potential confounders?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Did the authors control for all potential confounders?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/2> a warp:SchemeQuestion ;
+    warp:appraisal_question "1.3" ;
+    warp:ask_when "1.2 = no or unclear" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "1.3. Is there any justifiable reason for not controlling for all the potential confounders (so that omission of some of the potential confounders is unlikely to influence the assessment of the effectiveness or impact)?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Yes" ;
+    warp:short_text "Is there a good reason some confounders were not controlled?" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/3> a warp:SchemeQuestion ;
+    warp:appraisal_question "1.4" ;
+    warp:ask_when "1.2 = yes or 1.3 = yes" ;
+    warp:changes_rating false ;
+    warp:concern_if "no" ;
+    warp:question_text "1.4. Were the potential confounders, that were controlled for, (and/or the instrumental variable used if applicable) likely to be measured accurately and precisely enough?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Were the controlled confounders measured accurately enough?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/4> a warp:SchemeQuestion ;
+    warp:appraisal_question "1.5" ;
+    warp:ask_when "1.4 was answered" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "1.5. Did the author(s) analyse the effect appropriately by taking into account the potential confounders, as well as the issue of accuracy and precision of the measurements of the potential confounders (and the instrumental variable if applicable)?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Did the analysis handle the confounders properly?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0/questions/5> a warp:SchemeQuestion ;
+    warp:appraisal_question "1.6" ;
+    warp:ask_when "optional" ;
+    warp:changes_rating false ;
+    warp:question_text "1.6. What are the predicted magnitude and the direction of bias due to confounding?" ;
+    warp:responses "Comparator intolerably favoured",
+        "Comparator tolerably favoured",
+        "Intervention or exposure intolerably favoured",
+        "Intervention or exposure tolerably favoured",
+        "Intolerably away from no effect",
+        "Intolerably towards no effect",
+        "Skip",
+        "Tolerably away from no effect",
+        "Tolerably towards no effect",
+        "Unpredictable" ;
+    warp:short_text "Predicted size and direction of confounding bias" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1> a warp:SchemeCriterion ;
+    warp:applies_to "all" ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#post_selection> ;
+    warp:criterion_notes "Best possible rating is Medium unless selection was random/systematic and nothing was lost." ;
+    warp:criterion_number 2 ;
+    warp:name "Post-intervention/exposure selection biases" ;
+    warp:questions <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/3>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/4>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/5>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/6> ;
+    warp:rating_rule "If 2.1 = yes and 2.3 = no: Low. Otherwise Medium when 2.4 = yes, or 2.5 = no, or 2.6 = yes; else High." .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/0> a warp:SchemeQuestion ;
+    warp:appraisal_question "2.1" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "2.1.a. Was the selection of subjects or areas after intervention or exposure random or systematic (i.e., based on random or systematic sampling), and exchangeability between groups could be assumed based on the selection approach? OR 2.1.b. Was the entire (or nearly entire) population of inference followed-up after intervention or exposure, and exchangeability between before and after groups could be assumed?" ;
+    warp:responses "No (2.1.a)",
+        "No (2.1.b)",
+        "Seemingly no (2.1.a)",
+        "Seemingly no (2.1.b)",
+        "Seemingly yes (2.1.a)",
+        "Seemingly yes (2.1.b)",
+        "Unclear (No) (2.1.a)",
+        "Unclear (No) (2.1.b)",
+        "Yes (2.1.a)",
+        "Yes (2.1.b)" ;
+    warp:short_text "Were sites or subjects chosen randomly or systematically (2.1a), or was (nearly) the whole population followed (2.1b), so groups are comparable?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/1> a warp:SchemeQuestion ;
+    warp:appraisal_question "2.2" ;
+    warp:ask_when "always" ;
+    warp:changes_rating false ;
+    warp:concern_if "no" ;
+    warp:question_text "2.2. Was/were the researcher(s) unaware (or blinded) of the selection of subjects or areas?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Were the researchers blind to which sites or subjects were selected?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/2> a warp:SchemeQuestion ;
+    warp:appraisal_question "2.3" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "2.3. After the start of the intervention/exposure or during the analysis, were any subjects or areas excluded or lost from the study or analysis?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Were any sites or subjects dropped or lost after the start?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/3> a warp:SchemeQuestion ;
+    warp:appraisal_question "2.4" ;
+    warp:ask_when "2.1 = no or unclear, or 2.3 = yes or unclear" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "2.4. Were the subjects or areas included in the study (or analysis) comparable between groups and so they allowed a valid comparison to be made (i.e., exchangeability or conditional exchangeability between groups could be assumed)?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Were the groups still comparable?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/4> a warp:SchemeQuestion ;
+    warp:appraisal_question "2.5" ;
+    warp:ask_when "2.4 = no or unclear" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "2.5. Were the difference(s) between groups likely to be explained by the intervention/exposure or a variable influenced by the intervention/exposure (including the outcome)?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Could the differences between groups be caused by the intervention or exposure itself?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/5> a warp:SchemeQuestion ;
+    warp:appraisal_question "2.6" ;
+    warp:ask_when "2.5 = yes or unclear" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "2.6. Did the author(s) adjust for the potential post-intervention/exposure selection bias in an appropriate way?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Did the authors adjust for this selection bias properly?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1/questions/6> a warp:SchemeQuestion ;
+    warp:appraisal_question "2.7" ;
+    warp:ask_when "optional" ;
+    warp:changes_rating false ;
+    warp:question_text "2.7. What are the predicted magnitude and the direction of bias arising from systematic differences in the selection of subjects or areas into the study or analysis after intervention or exposure?" ;
+    warp:responses "Comparator intolerably favoured",
+        "Comparator tolerably favoured",
+        "Intervention or exposure intolerably favoured",
+        "Intervention or exposure tolerably favoured",
+        "Intolerably away from no effect",
+        "Intolerably towards no effect",
+        "Skip",
+        "Tolerably away from no effect",
+        "Tolerably towards no effect",
+        "Unpredictable" ;
+    warp:short_text "Predicted size and direction of selection bias" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2> a warp:SchemeCriterion ;
+    warp:applies_to "observational studies only" ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#misclassified_comparison> ;
+    warp:criterion_notes "Not applicable unless the study is observational." ;
+    warp:criterion_number 3 ;
+    warp:name "Misclassified comparison biases" ;
+    warp:questions <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/3> ;
+    warp:rating_rule "If 3.3 = yes: Medium when 3.1 = yes and 3.2 = yes, else High. If 3.3 = no: Low when 3.1 = yes and 3.2 = yes, else Medium." .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/0> a warp:SchemeQuestion ;
+    warp:appraisal_question "3.1" ;
+    warp:ask_when "observational study" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "3.1. Were the intervention or exposure (group) and the comparator (group) of interest sufficiently well-defined so that no meaningful vagueness remains for the intended assessment of causal effect of interest?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Were the intervention/exposure and comparator clearly defined?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/1> a warp:SchemeQuestion ;
+    warp:appraisal_question "3.2" ;
+    warp:ask_when "observational study" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "3.2. Were the observed intervention or exposure (group) and the comparator (group) appropriate for the intended assessment of causal effect (i.e., causal effect of interest)?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Were the observed groups the right ones for the question?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/2> a warp:SchemeQuestion ;
+    warp:appraisal_question "3.3" ;
+    warp:ask_when "observational study" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "3.3. Might measure or classification of the observed exposure, intervention or comparator (group) have been incorrect due to error or influence of some knowledge, experience or desire?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Could the groups have been misclassified or mismeasured?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2/questions/3> a warp:SchemeQuestion ;
+    warp:appraisal_question "3.4" ;
+    warp:ask_when "optional" ;
+    warp:changes_rating false ;
+    warp:question_text "3.4. What are the predicted magnitude and the direction of bias arising from misclassification or measurement of intervention, exposure and/or comparator?" ;
+    warp:responses "Comparator intolerably favoured",
+        "Comparator tolerably favoured",
+        "Intervention or exposure intolerably favoured",
+        "Intervention or exposure tolerably favoured",
+        "Intolerably away from no effect",
+        "Intolerably towards no effect",
+        "Not applicable",
+        "Skip",
+        "Tolerably away from no effect",
+        "Tolerably towards no effect",
+        "Unpredictable" ;
+    warp:short_text "Predicted size and direction of misclassification bias" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3> a warp:SchemeCriterion ;
+    warp:applies_to "experimental studies only (treatments applied)" ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#performance> ;
+    warp:criterion_notes "Not applicable unless experimental treatments were applied." ;
+    warp:criterion_number 4 ;
+    warp:name "Performance biases" ;
+    warp:questions <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/3>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/4>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/5> ;
+    warp:rating_rule "If 4.2 = no and 4.4 = yes: Low. Otherwise Medium when 4.5 = yes, else High." .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/0> a warp:SchemeQuestion ;
+    warp:appraisal_question "4.1" ;
+    warp:ask_when "experimental treatments applied" ;
+    warp:changes_rating false ;
+    warp:concern_if "yes" ;
+    warp:question_text "4.1. Were any of the persons, who applied or received treatments (intervention, exposure, alternative intervention, alternative exposure, or control), aware of the hypothesis that was being tested or the comparison that was being made?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Did the people applying or receiving treatments know the hypothesis?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/1> a warp:SchemeQuestion ;
+    warp:appraisal_question "4.2" ;
+    warp:ask_when "experimental treatments applied" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "4.2. Were there any alterations of intervention/exposure or control treatments of interest that might have an impact on the effectiveness of the intervention or the impact of the exposure?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Were treatments altered in ways that could change the result?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/2> a warp:SchemeQuestion ;
+    warp:appraisal_question "4.3" ;
+    warp:ask_when "4.2 = yes or unclear" ;
+    warp:changes_rating false ;
+    warp:concern_if "yes" ;
+    warp:question_text "4.3. Were these deviated treatments unbalanced between intervention or exposure groups (when comparing two interventions or exposures), or inaccurately taken into account (when comparing intervention or exposure vs. control, and thus it might have influenced the estimate of impact or effectiveness?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Were those alterations unbalanced between groups or poorly accounted for?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/3> a warp:SchemeQuestion ;
+    warp:appraisal_question "4.4" ;
+    warp:ask_when "experimental treatments applied" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "4.4. Were both exposure/intervention and comparator treatments initiated and implemented as intended (or occurred as recorded) for all, or nearly all, subjects or areas?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Were treatments carried out as intended for (nearly) all sites or subjects?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/4> a warp:SchemeQuestion ;
+    warp:appraisal_question "4.5" ;
+    warp:ask_when "4.2 = yes or unclear, or 4.4 = no or unclear" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "4.5. Are the used analysis methods of the impact of the exposure or the effectiveness of the intervention appropriate in relation to bias due to altered treatment procedure of interest?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Does the analysis deal properly with the altered treatments?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3/questions/5> a warp:SchemeQuestion ;
+    warp:appraisal_question "4.6" ;
+    warp:ask_when "optional" ;
+    warp:changes_rating false ;
+    warp:question_text "4.6. What are the predicted magnitude and the direction of bias due to altered treatment procedure of interest?" ;
+    warp:responses "Comparator intolerably favoured",
+        "Comparator tolerably favoured",
+        "Intervention or exposure intolerably favoured",
+        "Intervention or exposure tolerably favoured",
+        "Intolerably away from no effect",
+        "Intolerably towards no effect",
+        "Not applicable",
+        "Skip",
+        "Tolerably away from no effect",
+        "Tolerably towards no effect",
+        "Unpredictable" ;
+    warp:short_text "Predicted size and direction of performance bias" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4> a warp:SchemeCriterion ;
+    warp:applies_to "all" ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#detection> ;
+    warp:criterion_number 5 ;
+    warp:name "Detection biases" ;
+    warp:questions <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/3>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/4> ;
+    warp:rating_rule "If 5.3 = yes: Low when 5.1 = no and 5.2 = yes, else Medium. If 5.3 = no: Medium when 5.4 = yes, else High." .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/0> a warp:SchemeQuestion ;
+    warp:appraisal_question "5.1" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "5.1. Was there any way for the outcome measure to be affected by knowledge of the exposure, intervention, subjects or areas, or desire for certain outcome?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Could knowledge or expectations have affected how the outcome was measured?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/1> a warp:SchemeQuestion ;
+    warp:appraisal_question "5.2" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "5.2. Was the measured outcome appropriate for the intended assessment of causal effect (i.e., causal effect of interest)?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Was the measured outcome the right one for the question?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/2> a warp:SchemeQuestion ;
+    warp:appraisal_question "5.3" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "5.3. Were the methods for measuring the outcome data the same across the groups?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (No)",
+        "Yes" ;
+    warp:short_text "Was the outcome measured the same way in every group?" ;
+    warp:unclear_counts_as "no" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/3> a warp:SchemeQuestion ;
+    warp:appraisal_question "5.4" ;
+    warp:ask_when "5.3 = no or unclear" ;
+    warp:changes_rating true ;
+    warp:concern_if "no" ;
+    warp:question_text "5.4. Were the potential differences in measured outcomes between groups investigated and adjusted/corrected if necessary?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Were measurement differences between groups checked and corrected?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4/questions/4> a warp:SchemeQuestion ;
+    warp:appraisal_question "5.5" ;
+    warp:ask_when "optional" ;
+    warp:changes_rating false ;
+    warp:question_text "5.5. What are the predicted magnitude and the direction of bias arising from systematic differences in measurement of outcomes? [numbered 5.4 in the workbook]" ;
+    warp:responses "Comparator intolerably favoured",
+        "Comparator tolerably favoured",
+        "Intervention or exposure intolerably favoured",
+        "Intervention or exposure tolerably favoured",
+        "Intolerably away from no effect",
+        "Intolerably towards no effect",
+        "Skip",
+        "Tolerably away from no effect",
+        "Tolerably towards no effect",
+        "Unpredictable" ;
+    warp:short_text "Predicted size and direction of detection bias" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5> a warp:SchemeCriterion ;
+    warp:applies_to "all" ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_reporting> ;
+    warp:criterion_number 6 ;
+    warp:name "Outcome reporting biases" ;
+    warp:questions <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/3> ;
+    warp:rating_rule "Count the yes answers to 6.1, 6.2 and 6.3: none = Low, one = Medium, two or three = High." .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/0> a warp:SchemeQuestion ;
+    warp:appraisal_question "6.1" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "6.1. Are the reported relevant outcome data (or effect estimate) likely to be of (or based on) selected measurements of the outcome?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Were the reported results likely picked from several measurements?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/1> a warp:SchemeQuestion ;
+    warp:appraisal_question "6.2" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "6.2. Are relevant outcome data likely to be unreported for some subgroup(s)?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Are results likely missing for some subgroups?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/2> a warp:SchemeQuestion ;
+    warp:appraisal_question "6.3" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "6.3. Is/are the analysis/analyses of the causal relationship of interest (intervention-outcome or exposure-outcome) likely to be partially reported?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Is the analysis of interest likely only partly reported?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5/questions/3> a warp:SchemeQuestion ;
+    warp:appraisal_question "6.4" ;
+    warp:ask_when "optional" ;
+    warp:changes_rating false ;
+    warp:question_text "6.4. What are the predicted magnitude and the direction of bias in reporting of study findings?" ;
+    warp:responses "Comparator intolerably favoured",
+        "Comparator tolerably favoured",
+        "Intervention or exposure intolerably favoured",
+        "Intervention or exposure tolerably favoured",
+        "Intolerably away from no effect",
+        "Intolerably towards no effect",
+        "Skip",
+        "Tolerably away from no effect",
+        "Tolerably towards no effect",
+        "Unpredictable" ;
+    warp:short_text "Predicted size and direction of reporting bias" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6> a warp:SchemeCriterion ;
+    warp:applies_to "all" ;
+    warp:appraisal_criterion <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_assessment> ;
+    warp:criterion_notes "7.3 and 7.4 are not applicable when no inferential statistics were used." ;
+    warp:criterion_number 7 ;
+    warp:name "Outcome assessment (statistical) biases" ;
+    warp:questions <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/3>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/4> ;
+    warp:rating_rule "If 7.2, 7.3 or 7.4 = yes: High. Otherwise Medium when 7.1 = yes, else Low." .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/0> a warp:SchemeQuestion ;
+    warp:appraisal_question "7.1" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "7.1. Was/were the person(s), who estimated the effectiveness of the intervention or the impact of the exposure, aware of the exposure or intervention received by subjects or areas?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Did the person estimating the effect know which groups got what?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/1> a warp:SchemeQuestion ;
+    warp:appraisal_question "7.2" ;
+    warp:ask_when "always" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "7.2. Is it likely that there is/are error(s) or inappropriate methods in the applied descriptive statistical analyses?" ;
+    warp:responses "No",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Likely errors or poor methods in the descriptive statistics?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/2> a warp:SchemeQuestion ;
+    warp:appraisal_question "7.3" ;
+    warp:ask_when "inferential statistics used" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "7.3. Is it likely that there is/are error(s) in the applied inferential statistics (including null hypothesis testing, estimation, coding)?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Likely errors in the inferential statistics?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/3> a warp:SchemeQuestion ;
+    warp:appraisal_question "7.4" ;
+    warp:ask_when "inferential statistics used" ;
+    warp:changes_rating true ;
+    warp:concern_if "yes" ;
+    warp:question_text "7.4. Were assumptions for the applied inferential statistics violated or the applied inferential statistical methods inappropriate for the inferential goal(s)?" ;
+    warp:responses "No",
+        "Not applicable",
+        "Seemingly no",
+        "Seemingly yes",
+        "Unclear (Yes)",
+        "Yes" ;
+    warp:short_text "Were the inferential tests' assumptions violated, or the methods unsuited to the goal?" ;
+    warp:unclear_counts_as "yes" .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6/questions/4> a warp:SchemeQuestion ;
+    warp:appraisal_question "7.5" ;
+    warp:ask_when "optional" ;
+    warp:changes_rating false ;
+    warp:question_text "7.5. What are the predicted magnitude and the direction of bias due to error in applied statistical methods?" ;
+    warp:responses "Comparator intolerably favoured",
+        "Comparator tolerably favoured",
+        "Intervention or exposure intolerably favoured",
+        "Intervention or exposure tolerably favoured",
+        "Intolerably away from no effect",
+        "Intolerably towards no effect",
+        "Skip",
+        "Tolerably away from no effect",
+        "Tolerably towards no effect",
+        "Unpredictable" ;
+    warp:short_text "Predicted size and direction of statistical bias" .
 
 stmt:agency-c-removal-initial-1 a warp:CostStatement ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/agency-c-initial-1-author> ;
@@ -2741,6 +3643,12 @@ stmt:usda-bogr-ph a warp:ToleranceStatement ;
 <https://w3id.org/ecoweaver/warp/statement/usda-bogr-ph/recordMetadata> a warp:EcoRecordMetadata ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/usda-bogr-ph-annotation> .
 
+<https://w3id.org/ecoweaver/warp/study/murphy2005/s1/informationQuality> a warp:EcoCoding ;
+    warp:code "medium" ;
+    warp:label "overall risk of bias: medium" ;
+    warp:system "https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3" ;
+    warp:systemVersion "0.3" .
+
 node:drill_seeding_native_grassland_mix warp:costs_relative_to node:planting_plugs_native_grassland .
 
 node:fish_taxon_y warp:tolerates node:temperature_of_water .
@@ -2752,6 +3660,11 @@ node:taxon_x warp:prefers node:ph_of_soil .
 node:water_conservation_measures_milk_river warp:recommended_to_achieve node:maintained_habitat_quantity_of_mountain_sucker_milk_river .
 
 node:water_extraction_milk_river camo:prevents node:habitat_quantity_of_mountain_sucker_milk_river .
+
+<https://w3id.org/ecoweaver/warp/agent/appraiser-2> a warp:EcoAgent ;
+    warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#researcher> ;
+    warp:agent_subtype "person" ;
+    warp:name "TODO: second appraiser" .
 
 <https://w3id.org/ecoweaver/warp/agent/org/assessor-c> a warp:EcoAgent ;
     warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#researcher> ;
@@ -3106,6 +4019,18 @@ prop:question-tidal-restoration-aedes-dorsalis a warp:CausalProposition ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#open_question> ;
     warp:subject node:tidal_restoration_of_marsh .
 
+<https://w3id.org/ecoweaver/warp/result/murphy2005-control> a warp:EcoStudyResult ;
+    warp:dataItems <https://w3id.org/ecoweaver/warp/data/murphy2005-control-mean> ;
+    warp:focus node:rate_of_population_growth_of_alliaria_petiolata ;
+    warp:sourceDataSet <https://w3id.org/ecoweaver/warp/dataset/murphy2005> .
+
+<https://w3id.org/ecoweaver/warp/result/murphy2005-planted> a warp:EcoStudyResult ;
+    warp:dataItems <https://w3id.org/ecoweaver/warp/data/murphy2005-planted-mean>,
+        <https://w3id.org/ecoweaver/warp/data/murphy2005-planted-n>,
+        <https://w3id.org/ecoweaver/warp/data/murphy2005-planted-sd> ;
+    warp:focus node:rate_of_population_growth_of_alliaria_petiolata ;
+    warp:sourceDataSet <https://w3id.org/ecoweaver/warp/dataset/murphy2005> .
+
 <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-initial-1/predicate_qualifiers/amount> a warp:MonetaryAmount ;
     warp:currency "ILS" .
 
@@ -3191,23 +4116,6 @@ stmt:kramer1995-c1 a warp:CausalStatement ;
     warp:unit TODO:unit_person_day ;
     warp:value "12"^^xsd:float .
 
-stmt:murphy2005-c1 a warp:CausalStatement ;
-    warp:causal_language <https://w3id.org/ecoweaver/warp/ClaimStrengthEnum#direct_causal> ;
-    warp:comparator <https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/comparator/0> ;
-    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/murphy2005-c1-author> ;
-    warp:dateAuthored "2005" ;
-    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/murphy2005-c1-1> ;
-    warp:object node:rate_of_population_growth_of_alliaria_petiolata ;
-    warp:original_text "TODO: verbatim sentence from the source" ;
-    warp:predicate camo:prevents ;
-    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/predicate_qualifiers> ;
-    warp:proposition prop:question-bloodroot-garlic-mustard ;
-    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/recordMetadata> ;
-    warp:reportedIn doc:murphy2005 ;
-    warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
-    warp:statementText "Planting bloodroot reduces the population growth rate of garlic mustard." ;
-    warp:subject node:planting_of_sanguinaria_canadensis .
-
 stmt:notebook-c1 a warp:CausalStatement ;
     warp:care <https://w3id.org/ecoweaver/warp/statement/notebook-c1/care> ;
     warp:causal_language <https://w3id.org/ecoweaver/warp/ClaimStrengthEnum#associational> ;
@@ -3246,7 +4154,25 @@ stmt:notebook-c1 a warp:CausalStatement ;
     warp:price_year 2026 ;
     warp:value 48960.0 .
 
+<https://w3id.org/ecoweaver/warp/study/murphy-thesis/s1> a warp:EcoStudy ;
+    warp:canonical_study <https://w3id.org/ecoweaver/warp/study/murphy2005/s1> ;
+    warp:derived_by "warp-study-design/1",
+        "warp-study-identity/1" ;
+    warp:has_before_period <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#no> ;
+    warp:has_comparator <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> ;
+    warp:inferential_statistics <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> ;
+    warp:label "TODO: the same plots, second report" ;
+    warp:randomised <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> ;
+    warp:reportedIn doc:murphy-thesis ;
+    warp:study_design <https://w3id.org/ecoweaver/warp/StudyDesignEnum#randomised_control_impact> ;
+    warp:treatments_applied <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> .
+
 node:tidal_restoration_of_marsh camo:prevents node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage .
+
+<https://w3id.org/ecoweaver/warp/agent/appraiser-1> a warp:EcoAgent ;
+    warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#researcher> ;
+    warp:agent_subtype "person" ;
+    warp:name "TODO: first appraiser" .
 
 <https://w3id.org/ecoweaver/warp/agent/org/agency-c> a warp:EcoAgent ;
     warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#organization> ;
@@ -3334,6 +4260,28 @@ prop:c16be9de6aa6 a warp:CausalProposition ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:water_extraction_milk_river .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> a warp:AppraisalScheme ;
+    warp:applies_to_evidence_types <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#natural_experiment>,
+        <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#observational_cross_sectional>,
+        <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#observational_longitudinal>,
+        <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#quasi_experiment>,
+        <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#randomized_experiment> ;
+    warp:criteria <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/0>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/1>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/2>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/3>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/4>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/5>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criteria/6> ;
+    warp:name "CEE Critical Appraisal Tool (CEECAT)" ;
+    warp:overall_rule "Any criterion High: High. Otherwise any Medium: Medium. Otherwise Low. Criteria marked Not applicable are left out." ;
+    warp:reading_answers "yes = Yes, Seemingly yes, or Unclear (Yes). no = No, Seemingly no, or Unclear (No). An appraiser may depart from the suggested rating for a criterion, or overall, in either direction, with a written reason." ;
+    warp:rules "warp-appraisal-overall/1",
+        "warp-ceecat-0.3/1",
+        "warp-design-prefill/1" ;
+    warp:source_citation "Konno K, Livoreil B, Pullin AS (2021). Collaboration for Environmental Evidence Critical Appraisal Tool, version 0.3 (prototype). Workbook dated 24 October 2021." ;
+    warp:version "0.3" .
 
 stmt:funder-0412 a warp:ImplementationStatement ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/funder-0412-author> ;
@@ -3426,6 +4374,23 @@ stmt:land-trust-strategy-total a warp:CostStatement ;
     warp:price_year 2025 ;
     warp:value 48000.0 .
 
+stmt:murphy2005-c1 a warp:CausalStatement ;
+    warp:causal_language <https://w3id.org/ecoweaver/warp/ClaimStrengthEnum#direct_causal> ;
+    warp:comparator <https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/comparator/0> ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/murphy2005-c1-author> ;
+    warp:dateAuthored "2005" ;
+    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/murphy2005-c1-1> ;
+    warp:object node:rate_of_population_growth_of_alliaria_petiolata ;
+    warp:original_text "TODO: verbatim sentence from the source" ;
+    warp:predicate camo:prevents ;
+    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/predicate_qualifiers> ;
+    warp:proposition prop:question-bloodroot-garlic-mustard ;
+    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/recordMetadata> ;
+    warp:reportedIn doc:murphy2005 ;
+    warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
+    warp:statementText "Planting bloodroot reduces the population growth rate of garlic mustard." ;
+    warp:subject node:planting_of_sanguinaria_canadensis .
+
 node:planting_of_sanguinaria_canadensis camo:prevents node:rate_of_population_growth_of_alliaria_petiolata .
 
 node:stocking_of_predacious_sportfish_milk_river camo:prevents node:abundance_of_mountain_sucker_milk_river ;
@@ -3450,6 +4415,9 @@ node:stocking_of_predacious_sportfish_milk_river camo:prevents node:abundance_of
     warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#practitioner> ;
     warp:agent_subtype "person" ;
     warp:name "TODO: practitioner name or pseudonym" .
+
+doc:murphy-thesis a warp:EcoDocument ;
+    warp:title "TODO: a second report of the Murphy 2005 plots (placeholder)" .
 
 doc:notebook-entry-1 a warp:EcoDocument ;
     warp:subtype <https://w3id.org/ecoweaver/warp/doc/notebook-entry-1/subtype> .
@@ -3512,6 +4480,10 @@ node:manual_removal_of_acacia_saligna warp:incurs_total_cost <https://w3id.org/e
 doc:dfo-mountain-sucker-recovery-strategy a warp:EcoDocument ;
     warp:title "TODO: Recovery Strategy for the Mountain Sucker (Catostomus platyrhynchus), Milk River populations" .
 
+doc:murphy2005 a warp:EcoDocument ;
+    warp:doi "TODO" ;
+    warp:title "TODO: Murphy 2005" .
+
 prop:question-bloodroot-garlic-mustard a warp:CausalProposition ;
     warp:derived_from_statements stmt:murphy2005-c1 ;
     warp:description "Raised as an open question: Does planting bloodroot typically suppress garlic mustard population growth?" ;
@@ -3567,6 +4539,23 @@ prop:a36155eb3670 a warp:ToleranceProposition ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:bouteloua_gracilis .
+
+<https://w3id.org/ecoweaver/warp/study/murphy2005/s1> a warp:EcoStudy ;
+    warp:canonical_study <https://w3id.org/ecoweaver/warp/study/murphy2005/s1> ;
+    warp:derived_by "warp-study-design/1",
+        "warp-study-identity/1" ;
+    warp:has_before_period <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#no> ;
+    warp:has_comparator <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> ;
+    warp:inferential_statistics <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> ;
+    warp:informationQuality <https://w3id.org/ecoweaver/warp/study/murphy2005/s1/informationQuality> ;
+    warp:label "TODO: Murphy 2005 bloodroot planting plots" ;
+    warp:merged_studies <https://w3id.org/ecoweaver/warp/study/murphy-thesis/s1> ;
+    warp:randomised <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> ;
+    warp:reportedIn doc:murphy2005 ;
+    warp:study_design <https://w3id.org/ecoweaver/warp/StudyDesignEnum#randomised_control_impact> ;
+    warp:study_results <https://w3id.org/ecoweaver/warp/result/murphy2005-control>,
+        <https://w3id.org/ecoweaver/warp/result/murphy2005-planted> ;
+    warp:treatments_applied <https://w3id.org/ecoweaver/warp/YesNoUnclearEnum#yes> .
 
 node:prescribed_burning_of_grassland camo:prevents node:shrub_cover_in_grassland ;
     warp:advised_against_for node:decrease_in_shrub_cover_in_grassland ;

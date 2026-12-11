@@ -7,10 +7,11 @@ Core Information Model and reuses the
 [Causal Mosaic (CAMO)](https://github.com/timalamenciak/causalmosaic) for
 causal statements.
 
-Status: draft 0.7.0. Seven predicate groups (causal, interaction,
+Status: draft 0.8.0. Seven predicate groups (causal, interaction,
 recommendation, tolerance, cost, implementation, criteria), management
-strategies and sites as nodes, criteria sets as versioned definitions, and an
-RDF and OWL output with a projection gate. The worked examples are
+strategies and sites as nodes, criteria sets as versioned definitions,
+critical appraisal of studies (CEECAT v0.3, [docs/appraisal.md](docs/appraisal.md)),
+and an RDF and OWL output with a projection gate. The worked examples are
 illustrative: their citations, quotes and numbers are placeholders unless a
 comment says otherwise. The design proposals behind the schema, the build
 guide and a reference for every slot and enum are in
@@ -165,9 +166,12 @@ season membership. The Kramer example already preserves that exact window in
 | `EcoDataItem`, `EcoDataSet`, `EcoCoding` | SEPIO `DataItem`, `DataSet`, `Coding` | Only give SEPIO's slots WARP IRIs (Q13). |
 | `EcoEvidenceLine` | SEPIO `EvidenceLine` | Direction and strength constrained to enums; who judged them is a contribution (role evidence_assessor). Adds `evidence_type` (`WarpEvidenceTypeEnum`: CAMO's values plus `not_stated`; specializes `subtype`), `evidence_object` (Russo-Williamson: correlation, mechanism, both), and `evidence_item_refs` (by ID instead of SEPIO's inlined objects). |
 | `SynthesisAssessment` | `EcoStatement` | SEPIO Proposition Assessment Mode: `proposition`, `direction` and `strength` (CAMO certainty grade) required. Adds `evidence_balance`. Replaces CAMO `EvidenceBaseAssessmentEdge`. |
-| `EcoAgent`, `EcoContribution`, `EcoRecordMetadata` | SEPIO `Agent`, `Contribution`, `RecordMetadata` | Agents get identifiers and an `agent_kind` (researcher, practitioner, Indigenous knowledge holder, …). Contributions reference agents by id and carry a `role` (author, evidence_assessor, annotator, reviewer; specializes `activityType`). |
+| `EcoAgent`, `EcoContribution`, `EcoRecordMetadata` | SEPIO `Agent`, `Contribution`, `RecordMetadata` | Agents get identifiers and an `agent_kind` (researcher, practitioner, Indigenous knowledge holder, …). Contributions reference agents by id and carry a `role` (author, evidence_assessor, annotator, reviewer, appraiser; specializes `activityType`). |
 | `CareMetadata` | (new) | Knowledge holders (agent ids), community, consent, access level, Local Contexts labels, protocols. |
 | `EcoStudyResult`, `EcoDocument` | SEPIO `StudyResult`, `Document` | IDs become identifiers so evidence lines can point at them. `EcoStudyResult` adds `stated_goal`, the aim as the source states it. |
+| `EcoStudy`, `StudyLink` | SEPIO `InformationEntity`, (new) | Critical appraisal ([docs/appraisal.md](docs/appraisal.md)): one study, grouping the documents that report it, with six design facts (Level 0) and a derived `study_design`; links record that two local studies are the same study, share data, continue or are distinct. |
+| `StudyAppraisal`, `CriterionJudgement`, `FindingOverride`, `QuestionAnswer` | SEPIO `InformationEntity`, (new) | A risk-of-bias appraisal of a study under a scheme: a rating and a reason per criterion, Level 2 answers, finding ratings for criteria 5 to 7, the overall rating; independent, consensus or adjudicated. Information records, not statements; never OWL axioms. `EcoEvidenceLine.appraisal_refs` cites them; `informationQuality` is filled only at export. |
+| `AppraisalScheme`, `SchemeCriterion`, `SchemeQuestion` | (new) | A versioned appraisal tool (CEECAT v0.3, `vocab/appraisal/`): criteria, signalling questions, the evidence types it applies to, its rule names. |
 
 ## 5. Where CAMO's edge fields go
 
@@ -188,7 +192,7 @@ the evidence.
 | `dose`, `dose_level` | `CausalStatement`, same names and CAMO ranges; statement conditions, outside proposition identity |
 | `original_sentence`, `source_spans`, `source_document` | `original_text`, `source_spans`, `reportedIn` |
 | `evidential_basis.evidence_types` / `evidence_objects` | `EcoEvidenceLine.evidence_type` / `evidence_object` (one evidence line per type) |
-| `certainty_grade` | No automatic conversion. `SynthesisAssessment.strength` assesses a proposition; `EcoEvidenceLine.strengthOfEvidenceProvided` assesses a line of evidence and has a different enum. Preserve an imported grade for review until its target and assessor are established. |
+| `certainty_grade` | The source's own grade: kept as source-reported, never converted. `SynthesisAssessment.strength` assesses a proposition; `EcoEvidenceLine.strengthOfEvidenceProvided` assesses a line of evidence and has a different enum; a study's risk of bias is a `StudyAppraisal` ([docs/appraisal.md](docs/appraisal.md)). |
 | `annotator`, `annotation_timestamp` | `recordMetadata`: a contribution with role annotator, and `dateRecordCreated` |
 | `annotation_confidence`, `annotation_notes` | not yet mapped (Loom workflow metadata) |
 | `fcm_weight`, `fcm_weight_source` | not in the statements layer: rendering metadata, derived downstream |
@@ -196,7 +200,7 @@ the evidence.
 
 ## 6. Derived records
 
-Annotators never write derived records. Four rules derive them, each
+Annotators never write derived records. These rules derive them, each
 versioned, each recording its version on what it makes:
 
 | Rule | Script | Derives | Same when | Not in the key |
@@ -205,10 +209,13 @@ versioned, each recording its version on what it makes:
 | `warp-prop-identity/4` | `derive_propositions.py` | Propositions, for every group not derived by another script | Group, subject, predicate, object, negated and scope match, plus the group's extras: guidance (recommendation); place (tolerance); place, phase, reporting level (cost) | Hedging, priority, ranges, amounts, scale, year |
 | `warp-criteria-identity/1` | `derive_propositions.py` (its rule name, through the same engine) | Criteria propositions | Subject, concept, criteria set and assessed period match | Assessment method, assessor, verdict |
 | `warp-impl-identity/1` | `derive_projects.py` | Projects: a grouping record about a `proj:` individual | A shared external ID; or the same strategy, the same site and overlapping periods | Status, area treated, implementers |
+| `warp-study-design/1`, `warp-study-identity/1` | `derive_studies.py` | A study's design from its facts; canonical studies | Local studies joined by `same_study` links; the group formed first keeps its ID | Every other link relation |
+| `warp-design-prefill/1`, `warp-ceecat-0.3/1`, `warp-appraisal-overall/1` | `derive_appraisals.py` | Proposed ratings (from the design facts, or from CEECAT answers) beside the appraiser's own, and the suggested overall rating | (not grouping rules) | The appraiser's ratings, which are never changed |
 
 `make derive` runs them in that order for each statement set, so statements
 about two descriptions of one strategy meet in one proposition, and projects
-are derived over canonical strategies. `transfer_costs.py` also derives cost
+are derived over canonical strategies. Appraisals come last and depend on no
+proposition. `transfer_costs.py` also derives cost
 statements, explicitly, under a versioned rule in `config/cost_transfer/`.
 
 Proposition IDs are hashes of the identity key, so they are stable across
@@ -274,6 +281,7 @@ The examples, one set per file with its derived file next to it:
 | `tolerance_statements.yaml` | Ranges, class values on SKOS scales, regional ratings, a suitability curve, a habitat |
 | `cost_statements.yaml` (+ generated `cost_statements.transferred.yaml`) | Costings after Iacona et al., a relative cost, strategy costs, explicit transfer |
 | `implementation_statements.yaml` | Sites, two reports of one project, criteria sets and verdicts, Target 2 |
+| `murphy2005_appraisal.yaml` | Critical appraisal: a study's design facts, two reports merged into one study, two blind appraisals and their consensus, a Level 2 criterion, a finding rated apart |
 
 The bloodroot set in detail:
 
@@ -287,7 +295,8 @@ The bloodroot set in detail:
    proposition.
 3. `examples/bloodroot_assessment.yaml`: a synthesis assessment of the
    general proposition, with one evidence line from the experiment and one
-   from practitioner experience.
+   from practitioner experience. The experimental line cites the Murphy
+   2005 study's consensus appraisal (`murphy2005_appraisal.yaml`).
 
 All three validate against the profile, and `make check` runs
 `scripts/check_statements.py` over the derived set and the assessment
@@ -316,6 +325,7 @@ Findings, not validation errors, written to `project/reports/` by
 | `tolerance.md` | `report_tolerance.py` | Ranges per proposition by claimant and response; non-overlapping ranges, unit mismatches |
 | `cost_completeness.md`, `.csv` | `report_cost_completeness.py` | Each costing against Iacona et al.'s five standards |
 | `target2.md` | `report_target2.py` | Degraded and effectively restored area under chosen definitions, in three buckets, compared across definitions |
+| `appraisals.md` | `report_appraisals.py` | The Level 1 work queue, ratings by study and criterion, agreement between appraisers (Cohen's kappa), departures from proposals, Level 1 against Level 2 on the calibration set ([docs/appraisal.md](docs/appraisal.md)) |
 
 ### What comes out as RDF and OWL
 
@@ -404,6 +414,10 @@ entry to `config/profiles.yaml` naming its groups, lists and example sets.
 - Semantic unit definitions are working glosses; confirm against Vogt.
 - ECO lacks ecological study designs (natural experiment, BACI, case study,
   practitioner experience, Indigenous knowledge): a joint ECO term request.
+  `StudyDesignEnum`'s values are candidates.
+- Critical appraisal: CEECAT v0.3 is a prototype; open questions for its
+  authors and CEE, SEVCO mappings, and the phase 3 records (applicability,
+  certainty domains, CEESAT) are in `TODOS.md` section 1.2.
 - CAMO node `entity_term`s in the examples are free text (`TODO` Wikidata
   QIDs). Every unverified term is a `TODO:` placeholder, listed in
   `TODOS.md` section 8.1.
@@ -428,6 +442,10 @@ Questions this design raises for Loom:
   consent captured?
 - **When derivation runs.** On every export, nightly, or before each
   synthesis? Who reviews statements left ungrouped because scope is unclear?
+- **Appraisal.** `studies`, `study_links` and `study_appraisals` appear as
+  supporting records in Loom with no Loom code. An appraisal task (queue,
+  blinding, reconciliation, conflict-of-interest check) is Loom's phase 2
+  ([docs/appraisal.md](docs/appraisal.md)).
 - **Migration.** CAMO 0.10.0 edges → `CausalStatement` via `camo_edge_id`,
   preserving scope and dose. Older `token_or_type` values still need mapping
   and review. Claim certainty is not automatically an evidence assessment.
@@ -448,6 +466,8 @@ vocab/
   scales.yaml                 source scales (edit this) → SKOS
   local/                      local term register (edit this): criteria concepts,
                               local places → SKOS; local classes → OWL
+  appraisal/source/           appraisal tool CSVs (edit these: CEECAT v0.3)
+  appraisal/*.yaml            GENERATED scheme records (build_scheme.py) → SKOS
 config/cost_transfer/         versioned cost transfer rules and selections (edit this)
 config/profiles.yaml          predicate-group profiles (edit this)
 config/rosetta.yaml           how each slot reads in a statement's English sentence (edit this)
@@ -456,6 +476,10 @@ scripts/
   derive_strategies.py        canonical strategy nodes (warp-strategy-identity/1)
   derive_propositions.py      propositions, all groups (warp-prop-identity/4, group rule names)
   derive_projects.py          projects from implementation statements (warp-impl-identity/1)
+  derive_studies.py           study designs and canonical studies (warp-study-design/1, warp-study-identity/1)
+  derive_appraisals.py        proposed and suggested appraisal ratings (warp-ceecat-0.3/1, ...)
+  appraisal_lib.py            appraisal rules shared by the appraisal scripts
+  build_scheme.py             appraisal tool CSVs → vocab/appraisal/<tool>-<version>.yaml
   transfer_costs.py           explicit cost transfer under a versioned rule
   check_statements.py         Assertion Mode, negation, roles, CARE, references by name
   check_refs.py               every reference resolves (schema-driven)
@@ -463,14 +487,15 @@ scripts/
   check_tolerance.py          tolerance object kinds and curves
   check_cost.py               per-predicate cost rules
   check_sites.py              sites, implementation objects, criteria statements
+  check_appraisals.py         appraisals against their scheme and CEE's rules
   check_owl.py                OWL lint over every generated Turtle file
   expand_nodes.py             nodes → OWL classes, strategies, site individuals, DOSDP fill tables
   gen_dosdp.py                templates → DOSDP patterns
-  gen_vocab.py                vocab/ → SKOS and local OWL classes
+  gen_vocab.py                vocab/ → SKOS (scales, local terms, appraisal schemes) and local OWL classes
   clean_owl.py                gen-owl output → OWL 2 DL schema (project/warp.owl.ttl)
   export_rdf.py               statement sets → project/statements.ttl (reification layer)
   project_owl.py              the gate → project/axioms.ttl; project individuals → projects.ttl
-  report_*.py                 guidance, tolerance, cost completeness, Target 2
+  report_*.py                 guidance, tolerance, cost completeness, Target 2, appraisals
   render_statements.py        statements → English sentences (config/rosetta.yaml); coverage check
   subset_schema.py            profiles: the schema restricted to some groups
   build_profile.py            build and check one profile on its examples

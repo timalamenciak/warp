@@ -33,6 +33,7 @@
     <li><a href="#identity">Propositions and identity</a></li>
     <li><a href="#evidence">Evidence lines</a></li>
     <li><a href="#assessment">Synthesis assessments</a></li>
+    <li><a href="#appraisal">Study appraisal</a></li>
     <li><a href="#people">Agents, roles and CARE</a></li>
     <li><a href="#rdf">RDF and OWL output</a></li>
     <li><a href="#suggest">Writing a precise suggestion</a></li>
@@ -371,6 +372,22 @@
     <p>In the worked example, the assessment targets the <em>prototypical</em> proposition "typically, planting bloodroot prevents garlic mustard population growth". It has two evidence lines: the randomized experiment (moderate, citing the published statement) and practitioner experience (weak, citing the notebook statement). The notebook statement has its own <em>assertional</em> proposition, but enters here as evidence for the general one. Overall: supports, low certainty, supportive balance.</p>
   </section>
 
+  <section id="appraisal">
+    <h2>Study appraisal</h2>
+    <p>WARP keeps three judgements apart. <strong>Risk of bias</strong> describes a study and is recorded on a <code>StudyAppraisal</code>. <strong>Applicability</strong> describes a finding's fit to a proposition (an evidence line; not built yet). <strong>Certainty</strong> describes a body of evidence and is a synthesis assessment's <code>strength</code>. None is copied into another, and an appraisal never changes how a statement is worded.</p>
+    <p>Appraisal follows CEE's guidance and the CEE Critical Appraisal Tool (CEECAT) v0.3, in three levels:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Level</th><th>Who, when</th><th>Recorded</th></tr></thead>
+      <tbody>
+        <tr><td>0. Design facts</td><td>The annotator, every study</td><td>Six yes/no/unclear facts on an <code>EcoStudy</code> (comparator, before data, randomised, treatments applied, units lost, statistics); the design (After, BA, CI, BACI, R-CI, R-BACI) is derived from them</td></tr>
+        <tr><td>1. Criterion ratings</td><td>Two trained appraisers, blind, when the study enters a synthesis</td><td>Low, medium, high or not applicable for each of CEECAT's seven criteria, each with a reason</td></tr>
+        <tr><td>2. Full CEECAT</td><td>Calibration, and criteria the two appraisers rate differently</td><td>The criterion's signalling questions; CEECAT's rule proposes the rating</td></tr>
+      </tbody>
+    </table></div>
+    <p>WARP proposes ratings (from the facts, or from the answers) beside each appraiser's own. An appraiser may depart from a proposal either way, with a written reason, and every departure is reported. The two independent appraisals are reconciled into a consensus, and an evidence line cites it in <code>appraisal_refs</code>. One study reported in several papers is appraised once: local studies are merged by recorded <code>same_study</code> links.</p>
+    <p>No risk-of-bias tool is applied to Indigenous knowledge, practitioner reports or expert judgement: their confidence is recorded on the evidence line and at synthesis. The full guide is <code>docs/appraisal.md</code>.</p>
+  </section>
+
   <section id="people">
     <h2>Agents, roles and CARE</h2>
     <h3>Agents</h3>
@@ -385,6 +402,7 @@
         <tr><td><code>evidence_assessor</code></td><td>Judged an evidence line's direction and strength</td><td>the evidence line's <code>contributions</code></td></tr>
         <tr><td><code>annotator</code></td><td>Recorded it in EcoWeaver: provenance of the record, not the knowledge</td><td>the statement's <code>recordMetadata.contributions</code></td></tr>
         <tr><td><code>reviewer</code></td><td>Checked someone else's annotation or assessment</td><td>any</td></tr>
+        <tr><td><code>appraiser</code></td><td>Appraised a study's risk of bias; never someone who wrote the study</td><td>a study appraisal's <code>contributions</code></td></tr>
       </tbody>
     </table></div>
     <h3>CARE metadata</h3>
@@ -514,9 +532,9 @@
     <ul>
       <li><strong>Identity.</strong> Should any context (ecosystem type, comparator) be part of a proposition's identity? It would make propositions narrower and evidence gap maps sparser.</li>
       <li><strong>Scope for annotators.</strong> Is the four-way scope choice teachable, or should annotation tools ask "about one place and time, or in general?" and map the answer?</li>
-      <li><strong>Where certainty lives.</strong> Should a paper-level certainty grade go on its evidence lines' strength, or only on synthesis assessments?</li>
+      <li><strong>Where certainty lives.</strong> Settled in 0.8.0: a paper's own certainty grade is kept as the source reported it and never converted; certainty is a synthesis assessment's, risk of bias a study appraisal's.</li>
       <li><strong>Manual vs automatic.</strong> Recording whether a statement was curated by a person or extracted by a pipeline (ECO manual/automatic assertion), and what a human-reviewed extraction counts as.</li>
-      <li><strong>Study quality.</strong> Choosing an appraisal scheme, recorded separately from evidence strength.</li>
+      <li><strong>Study appraisal.</strong> CEECAT v0.3 is adopted (<a href="#appraisal">above</a>). Open: whether CEE accepts criterion-level (Level 1) ratings, how CEECAT fits restoration designs, and a transparency checklist for practitioner reports.</li>
       <li><strong>Agent identity.</strong> When practitioners and knowledge holders get an ORCID versus a pseudonymous id, and who decides.</li>
       <li><strong>Template ontology.</strong> Whether a rate is a PATO quality of a process or (per BFO 2020) a process profile.</li>
       <li><strong>Evidence counting.</strong> Whether syntheses count studies, statements or study arms, and how evidence types are weighted.</li>
@@ -524,6 +542,6 @@
   </section>
 </main>
 </div>
-<footer>WARP 0.7.0 · <a href="camo.html">CAMO annotators</a> · Advanced guide · <a href="basic.html">Contributor</a> · <a href="mechanic.html">Mechanic</a></footer>
+<footer>WARP 0.8.0 · <a href="camo.html">CAMO annotators</a> · Advanced guide · <a href="basic.html">Contributor</a> · <a href="mechanic.html">Mechanic</a></footer>
 </body>
 </html>

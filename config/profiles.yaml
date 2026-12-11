@@ -6,9 +6,11 @@
 # (scripts/build_profile.py, output in build/profiles/<name>/, not committed).
 #
 # A profile always keeps the shared core: StatementSet's agents, nodes,
-# node_definitions, assessments, study_results and documents; statements,
-# propositions, evidence lines, agents, contributions, CARE and the shared
-# slots. `groups` names the predicate groups it adds (registry names, the
+# node_definitions, assessments, study_results and documents; studies,
+# study_links, study_appraisals and appraisal_schemes (critical appraisal,
+# docs/appraisal.md: core because every evidence line may cite an
+# appraisal); statements, propositions, evidence lines, agents,
+# contributions, CARE and the shared slots. `groups` names the predicate groups it adds (registry names, the
 # `warp_group` annotation). `lists` names optional StatementSet lists it adds:
 #   strategy_definitions  management strategies (any group may use them)
 #   site_definitions      sites (needed by implementation and criteria)
@@ -17,6 +19,10 @@
 # profile's derived records must equal the full build's.
 
 optional_lists: [strategy_definitions, site_definitions, criteria_sets]
+
+# Appraisal schemes every profile derives and checks appraisals against
+# (the Makefile's SCHEMES).
+schemes: [vocab/appraisal/ceecat-0.3.yaml]
 
 profiles:
   causal:
@@ -28,5 +34,6 @@ profiles:
   causal-interaction:
     title: causal and interaction
     groups: [causal, interaction]
-    examples: [examples/bloodroot_statements.yaml, examples/kramer1995_statements.yaml]
+    examples: [examples/bloodroot_statements.yaml, examples/kramer1995_statements.yaml,
+               examples/murphy2005_appraisal.yaml]
     assessments: [examples/bloodroot_assessment.yaml, examples/kramer1995_assessment.yaml]

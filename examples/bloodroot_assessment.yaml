@@ -10,7 +10,7 @@
 # ILLUSTRATIVE ONLY: grades are placeholders, not a real synthesis.
 
 id: warp:statementset/bloodroot-assessment
-profile_version: 0.7.0
+profile_version: 0.8.0
 
 agents:
   - id: warp:agent/ecoweaver-synthesis
@@ -40,6 +40,9 @@ assessments:
         directionOfEvidenceProvided: supports
         strengthOfEvidenceProvided: moderate
         evidence_item_refs: [warp:statement/murphy2005-c1]
+        # The study's consensus appraisal (murphy2005_appraisal.yaml), which
+        # the line's strength draws on. It is cited, never copied.
+        appraisal_refs: [warp:appraisal/murphy2005/consensus]
       - id: warp:el/bloodroot-gm-1-practice
         type: EcoEvidenceLine
         targetProposition: warp:prop/question-bloodroot-garlic-mustard

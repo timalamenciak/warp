@@ -1,0 +1,10 @@
+criterion,criterion_key,criterion_name,suggested_rating_rule,notes
+1,confounding,Confounding biases,"If 1.1 = no: Low. If 1.2 = yes: Low when 1.5 = yes, else Medium. If 1.2 = no: High when 1.3 = no; otherwise Low when 1.5 = yes, else High.",
+2,post_selection,Post-intervention/exposure selection biases,"If 2.1 = yes and 2.3 = no: Low. Otherwise Medium when 2.4 = yes, or 2.5 = no, or 2.6 = yes; else High.",Best possible rating is Medium unless selection was random/systematic and nothing was lost.
+3,misclassified_comparison,Misclassified comparison biases,"If 3.3 = yes: Medium when 3.1 = yes and 3.2 = yes, else High. If 3.3 = no: Low when 3.1 = yes and 3.2 = yes, else Medium.",Not applicable unless the study is observational.
+4,performance,Performance biases,"If 4.2 = no and 4.4 = yes: Low. Otherwise Medium when 4.5 = yes, else High.",Not applicable unless experimental treatments were applied.
+5,detection,Detection biases,"If 5.3 = yes: Low when 5.1 = no and 5.2 = yes, else Medium. If 5.3 = no: Medium when 5.4 = yes, else High.",
+6,outcome_reporting,Outcome reporting biases,"Count the yes answers to 6.1, 6.2 and 6.3: none = Low, one = Medium, two or three = High.",
+7,outcome_assessment,Outcome assessment (statistical) biases,"If 7.2, 7.3 or 7.4 = yes: High. Otherwise Medium when 7.1 = yes, else Low.",7.3 and 7.4 are not applicable when no inferential statistics were used.
+overall,overall,Overall risk of bias for the study finding,Any criterion High: High. Otherwise any Medium: Medium. Otherwise Low. Criteria marked Not applicable are left out.,"Applies to one study finding (an effect estimate), not to a whole study."
+all,reading_answers,How to read answers,"yes = Yes, Seemingly yes, or Unclear (Yes). no = No, Seemingly no, or Unclear (No).","An appraiser may depart from the suggested rating for a criterion, or overall, in either direction, with a written reason."

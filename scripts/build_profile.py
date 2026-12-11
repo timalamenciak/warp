@@ -4,8 +4,9 @@
 
 Runs the same pipeline as `make all`, restricted to a profile's schema
 (project/profiles/warp_<name>.yaml, from scripts/subset_schema.py) and the
-example sets the config lists for it: derivation, LinkML validation, the
-reference, statement and value checks, the plain-language rendering check
+example sets the config lists for it: derivation (appraisal passes
+included, with the config's `schemes`), LinkML validation, the reference,
+statement, appraisal and value checks, the plain-language rendering check
 (render_statements.py --check), node expansion, RDF export, the
 projection gate, the schema as OWL (gen-owl, then clean_owl.py with the
 profile's relations), and the OWL lint over everything it wrote.
@@ -87,10 +88,14 @@ def main(argv=None):
     sch = ["--schema", str(schema)]
     inputs = [Path(p) for p in prof.get("examples") or []]
     assessments = [str(p) for p in prof.get("assessments") or []]
+    # Appraisal schemes are core (docs/appraisal.md): every profile resolves
+    # `scheme` references against them, as the full build does.
+    schemes = [str(p) for p in config.get("schemes") or []]
     r = Runner()
 
-    # Three passes, as make derive does: every set's strategies, then
-    # projects, then propositions, each pass naming nodes from all sets.
+    # Five passes, as make derive does: every set's strategies, then
+    # projects, then propositions, then studies, then appraisals, each pass
+    # naming nodes from all sets.
     derived = [str(out / (inp.stem + ".derived.yaml")) for inp in inputs]
     for inp, d in zip(inputs, derived):
         r.run(f"derive strategies: {inp}", [PY, "scripts/derive_strategies.py", str(inp), d, *sch])
@@ -100,6 +105,12 @@ def main(argv=None):
     for inp, d in zip(inputs, derived):
         r.run(f"derive propositions: {inp}", [PY, "scripts/derive_propositions.py", d, d,
                                                "--names", *derived, *sch])
+    for inp, d in zip(inputs, derived):
+        r.run(f"derive studies: {inp}", [PY, "scripts/derive_studies.py", d, d,
+                                          "--names", *derived])
+    for inp, d in zip(inputs, derived):
+        r.run(f"derive appraisals: {inp}", [PY, "scripts/derive_appraisals.py", d, d,
+                                             "--schemes", *schemes, "--names", *derived])
     for inp, d in zip(inputs, derived):
         d = Path(d)
         full = inp.with_name(inp.stem + ".derived.yaml")
@@ -111,8 +122,11 @@ def main(argv=None):
             r.failed.append(f"derived records differ: {inp}")
 
     files = [str(p) for p in inputs] + derived + assessments
-    r.run("linkml-validate", ["linkml-validate", "-s", str(schema), "-C", "StatementSet", *files])
-    r.run("check_refs", [PY, "scripts/check_refs.py", *files, *sch])
+    r.run("linkml-validate", ["linkml-validate", "-s", str(schema), "-C", "StatementSet",
+                              *files, *schemes])
+    r.run("check_refs", [PY, "scripts/check_refs.py", *files, *schemes, *sch])
+    r.run("check_appraisals", [PY, "scripts/check_appraisals.py", *derived, *assessments,
+                               "--schemes", *schemes])
     r.run("check_statements", [PY, "scripts/check_statements.py", *derived, *assessments, *sch])
     r.run("check_values", [PY, "scripts/check_values.py", *files, *sch])
     r.run("render_statements", [PY, "scripts/render_statements.py", *derived, *assessments,
@@ -120,7 +134,7 @@ def main(argv=None):
     r.run("expand_nodes", [PY, "scripts/expand_nodes.py", str(args.templates), *derived,
                            "--owl", str(out / "nodes.ttl"), "--sites", str(out / "sites.ttl"),
                            "--tsv-dir", str(out / "tsv")])
-    r.run("export_rdf", [PY, "scripts/export_rdf.py", *derived, *assessments,
+    r.run("export_rdf", [PY, "scripts/export_rdf.py", *derived, *assessments, *schemes,
                          "--out", str(out / "statements.ttl"), *sch])
     r.run("project_owl", [PY, "scripts/project_owl.py", *derived, *assessments,
                           "--out", str(out / "axioms.ttl"), "--report", str(out / "projection.md"),

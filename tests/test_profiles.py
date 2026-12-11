@@ -19,7 +19,9 @@ CONFIG = ROOT / "config" / "profiles.yaml"
 PROFILES = ROOT / "project" / "profiles"
 OPTIONAL = ["strategy_definitions", "site_definitions", "criteria_sets"]
 SHARED_LISTS = {"id", "profile_version", "agents", "nodes", "node_definitions",
-                "assessments", "study_results", "documents"}
+                "assessments", "study_results", "documents",
+                # critical appraisal: core, since any evidence line may cite an appraisal
+                "studies", "study_links", "study_appraisals", "appraisal_schemes"}
 WARP = "https://w3id.org/ecoweaver/warp/"
 
 

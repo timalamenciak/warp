@@ -1,0 +1,9 @@
+study_id,finding_id,appraiser,date,criterion,criterion_key,q1,q2,q3,q4,q5,q6,predicted_bias,suggested_rating,final_rating,deviation_reason,justification,passages
+,,,,1,confounding,,,,,,,,,,,,
+,,,,2,post_selection,,,,,,,,,,,,
+,,,,3,misclassified_comparison,,,,,,,,,,,,
+,,,,4,performance,,,,,,,,,,,,
+,,,,5,detection,,,,,,,,,,,,
+,,,,6,outcome_reporting,,,,,,,,,,,,
+,,,,7,outcome_assessment,,,,,,,,,,,,
+,,,,overall,overall,,,,,,,,,,,,

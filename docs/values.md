@@ -167,6 +167,13 @@ Every prefix an example uses is declared in `warp.yaml`. WARP's own spaces:
 | `term:` | `…/warp/term/` | local OWL classes no ontology has yet (`vocab/local/`) |
 | `TODO:` | `…/warp/TODO/` | placeholders for unverified terms |
 
+Critical appraisal records ([appraisal.md](appraisal.md)) have no prefix of
+their own; they use `warp:` paths: `warp:study/<document>/s<n>` (studies),
+`warp:studylink/<n>`, `warp:appraisal/<study>/<appraiser or consensus>` and
+`warp:scheme/<tool>/<version>` (appraisal schemes, whose criteria and
+questions are SKOS concepts under `<scheme>/criterion/…` and
+`<scheme>/question/…`).
+
 `…` is `https://w3id.org/ecoweaver`. **Placeholders always use `TODO:`.**
 `TODO:planting` can never be mistaken for an ELMO term; `ELMO:TODO_planting`
 can, and in Turtle it is indistinguishable from a real one.

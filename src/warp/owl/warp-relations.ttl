@@ -30,8 +30,8 @@
 <https://w3id.org/ecoweaver/warp/ontology/relations> a owl:Ontology ;
     rdfs:label "WARP relations" ;
     dcterms:description "Every predicate WARP mints, declared once as an object property, and the annotation properties of WARP's reification layer." ;
-    owl:versionIRI <https://w3id.org/ecoweaver/warp/ontology/relations/0.7.0> ;
-    owl:versionInfo "0.7.0" .
+    owl:versionIRI <https://w3id.org/ecoweaver/warp/ontology/relations/0.8.0> ;
+    owl:versionInfo "0.8.0" .
 
 obo:IAO_0000115 a owl:AnnotationProperty ;
     rdfs:label "definition" .

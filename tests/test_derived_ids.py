@@ -49,23 +49,32 @@ def test_committed_derived_file_is_current(name):
         assert copy.deepcopy(fresh.get(slot)) == committed.get(slot), f"re-run make derive ({slot})"
 
 
-INPUTS = sorted(p for p in EXAMPLES.glob("*_statements.yaml"))
+INPUTS = sorted([*EXAMPLES.glob("*_statements.yaml"), EXAMPLES / "murphy2005_appraisal.yaml"])
+SCHEMES = [EXAMPLES.parent / "vocab" / "appraisal" / "ceecat-0.3.yaml"]
 
 
 @pytest.mark.parametrize("path", INPUTS, ids=lambda p: p.name)
 def test_every_derived_file_is_current(schemaview, path):
     """Every committed *.derived.yaml is exactly what make derive produces:
-    strategies first, then projects, then propositions, naming nodes from
-    every derived set (make derive passes them all with --names)."""
+    strategies first, then projects, then propositions, then studies and
+    appraisals, naming nodes from every derived set (make derive passes them
+    all with --names)."""
+    import appraisal_lib as al
+    import derive_appraisals as dap
     import derive_projects as dpj
+    import derive_studies as dst
     import derive_strategies as ds
     import derive_propositions as dp
     derived = path.with_name(path.stem + ".derived.yaml")
     assert derived.exists(), f"missing {derived.name}: run make derive"
     committed = load_yaml(derived)
-    names = dp.names_from(*(load_yaml(p.with_name(p.stem + ".derived.yaml")) for p in INPUTS))
+    all_derived = [load_yaml(p.with_name(p.stem + ".derived.yaml")) for p in INPUTS]
+    others = [d for p, d in zip(INPUTS, all_derived) if p != path]
+    names = dp.names_from(*all_derived)
     fresh = load_yaml(path)
     ds.derive(fresh, schemaview, previous=committed)
     dpj.derive(fresh, previous=committed, names=names)
     dp.derive_all(fresh, SCHEMA, names)
+    dst.derive(fresh, others)
+    dap.derive(fresh, others, al.load_schemes(SCHEMES))
     assert fresh == committed, f"{derived.name} is stale: run make derive"

@@ -350,6 +350,19 @@ Never `owl:equivalentClass`, and never a plain triple between two class IRIs.
   layer.
 - **Costs.** There is no universal-scope cost, and if there were it still
   would not be a class axiom.
+- **Study appraisals.** A risk-of-bias rating is a judgement about a study,
+  by someone, under a versioned scheme ([appraisal.md](appraisal.md)).
+  `EcoStudy`, `StudyAppraisal` and their parts are exported to
+  `statements.ttl` as individuals, with enum values as individuals as
+  everywhere else; `project_owl.py` has no entry for them. The one SEPIO
+  field filled from them, `informationQuality` on a study, is written by
+  `export_rdf.py` as an `EcoCoding` individual (`<study>/informationQuality`)
+  from the consensus overall rating. Appraisal schemes are SKOS in
+  `appraisal_schemes.ttl`: the scheme IRI is a `skos:ConceptScheme` there and
+  an `AppraisalScheme` record in `statements.ttl`, an individual in both.
+  Appraisal slots whose names other classes use for a different kind of
+  value have their own IRIs (`warp:bias_rating`, `warp:appraisal_criterion`,
+  `warp:appraisal_question`, `warp:signalling_response`, ...).
 
 ## 7. What each file means
 
@@ -358,6 +371,7 @@ Never `owl:equivalentClass`, and never a plain triple between two class IRIs.
 | `nodes.ttl` | What a node means: its genus and the relations in its definition. Classification under other node classes. | Anything about particular sites, populations or episodes. |
 | `axioms.ttl` | That WARP holds this of every instance, on the evidence as currently assessed. Each axiom names the proposition it came from. | That it is settled. An assessment can change and the axiom goes with it. |
 | `sites.ttl`, `projects.ttl` | That this piece of ground exists, is of these ecosystem types, is in this jurisdiction; that this project occurred, instantiating this strategy, at this site, over this period. | Anything about geometry — it is never exported. Anything about whether the project worked; that is a criteria claim. |
+| `appraisal_schemes.ttl` | An appraisal tool's criteria and questions, with their wording, as SKOS. | Anything about a study: ratings are in `statements.ttl`. |
 | `statements.ttl` | That someone said this, with this scope and hedging, on this evidence, under this CARE metadata. Relation triples read correctly on their own, including polarity. | **That anything in it is true.** Propositions are groupings, not findings; the relation triples are what a claimant asserted. |
 | `warp.owl.ttl` | The shape of the records: classes, slots, ranges, enum values and their definitions. | Anything about the world. `owl:minCardinality` here is LinkML's `required`, not a constraint a reasoner should act on. |
 | `warp-relations.ttl` | What each WARP predicate means, and how they nest. | Domains and ranges that are not written down; most are deliberately absent. |
@@ -455,6 +469,7 @@ robot merge warp.owl.ttl warp-relations.ttl             | validate-profile --pro
 | `statements.ttl` | Built (`export_rdf.py`) |
 | `axioms.ttl` | Built (`project_owl.py`); empty of axioms on the examples, by design |
 | `scales.ttl` | Built (`gen_vocab.py`) |
+| `appraisal_schemes.ttl` | Built (`gen_vocab.py --appraisal`), SKOS |
 | `check_owl.py` | In `make validate`; clean |
 | `make owl-check` | Skipped with a warning where `robot` is not on PATH. Direct ROBOT audit on 2026-11-24: logical layer passes EL; schema/relations fail DL, as does the pre-CAMO-upgrade schema. See TODOS §8.3 for undeclared annotations, property conflicts and a singleton intersection. |
 | `sites.ttl` | Built (`expand_nodes.py --sites`) |

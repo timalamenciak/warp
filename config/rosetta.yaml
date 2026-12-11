@@ -39,7 +39,7 @@ version: warp-rosetta/2
 
 # Classes rendered for review besides the statement classes, which are found
 # from the group registry.
-roots: [EcoStudyResult]
+roots: [EcoStudyResult, EcoStudy, StudyAppraisal]
 
 claim:
   when:
@@ -461,7 +461,8 @@ classes:
       {directionOfEvidenceProvided} the statement][ ({strengthOfEvidenceProvided})][,
       score {scoreOfEvidenceProvided}][, from {evidence_item_refs}][, assessed by
       {contributions[role=evidence_assessor]:agent}][, with contributions by
-      {contributions[role!=evidence_assessor]}]
+      {contributions[role!=evidence_assessor]}][, citing the
+      appraisals {appraisal_refs}]
     elsewhere:
       targetProposition: set by derivation; the statement's own proposition
     unused: [hasEvidenceItems, evidenceItemSources]
@@ -543,6 +544,84 @@ classes:
       - "released {releaseDate}"
       - "licence {license}"
     frame: "data set {id}[ ({*})]"
+
+  # --- critical appraisal (docs/appraisal.md) --------------------------------------
+  # Appraisals are records about studies; they never change how a statement
+  # is said. Rendered here so every slot has a place in English.
+
+  EcoStudy:
+    template:
+      - "reported in {reportedIn}"
+      - "{study_design} design"
+      - "{has_comparator}"
+      - "{has_before_period}"
+      - "{randomised}"
+      - "{treatments_applied}"
+      - "{units_lost}"
+      - "{inferential_statistics}"
+      - "results {study_results}"
+      - "at {place}"
+      - "{temporal_extent}"
+    sep: "; "
+    frame: "{label|A study}[ ({description})][: {*}]"
+    label: ["{label}", "a study reported in {reportedIn}"]
+    elsewhere:
+      canonical_study: set by derivation (warp-study-identity/1)
+      merged_studies: set by derivation (warp-study-identity/1)
+      derived_by: rule versions
+    phrases:
+      has_comparator: {"yes": with a comparator, "no": with no comparator, unclear: comparator unclear}
+      has_before_period: {"yes": with data from before, "no": with no data from before, unclear: data from before unclear}
+      randomised: {"yes": randomised, "no": not randomised, unclear: randomisation unclear}
+      treatments_applied: {"yes": treatments applied, "no": exposure observed, unclear: unclear whether treatments were applied}
+      units_lost: {"yes": units lost, "no": no units lost, unclear: losses unclear}
+      inferential_statistics: {"yes": with inferential statistics, "no": with no inferential statistics, unclear: statistics unclear}
+
+  StudyAppraisal:
+    template:
+      - "{level} appraisal under {scheme}"
+      - "of {appraises}"
+      - "{appraisal_status}"
+      - "{assertion_method} assertion"
+      - "by {contributions[role=appraiser]:agent}"
+      - "with contributions by {contributions[role!=appraiser]}"
+      - "reconciling {reconciles}"
+      - "having read {documents_considered}"
+      - "{criterion_judgements}"
+      - "for findings: {finding_overrides}"
+      - "overall {overall_rating}"
+      - "suggested overall {suggested_overall}"
+      - "departing because {deviation_reason}"
+    sep: "; "
+    frame: "{description|A risk-of-bias appraisal}[: {*}]"
+    label: ["the {appraisal_status} appraisal of {appraises}"]
+    elsewhere:
+      calibration: reported by report_appraisals.py (calibration set)
+      derived_by: rule versions
+
+  CriterionJudgement:
+    template:
+      - "proposed {proposed_rating} by {proposed_by} from {proposal_basis}"
+      - "departing because {deviation_reason}"
+      - "answers {answers}"
+      - "predicted bias: {predicted_bias}"
+      - "from {source_spans}"
+    sep: "; "
+    frame: "{criterion} {rating}: {justification}[ ({*})]"
+
+  FindingOverride:
+    template: "{findings}: {criterion_judgements}[, overall {suggested_overall}]"
+
+  QuestionAnswer:
+    template:
+      - "{variant}"
+      - "{note}"
+      - "from {source_spans}"
+    sep: "; "
+    frame: "{question} {response}[ ({*})]"
+
+  AppraisalScheme:
+    label: ["{name} v{version}"]
 
   # --- labels of referenced objects ------------------------------------------------
 

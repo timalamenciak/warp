@@ -13,7 +13,7 @@
 # transcribed (TODO).
 
 id: warp:statementset/cost-example
-profile_version: 0.7.0
+profile_version: 0.8.0
 
 agents:
   - {id: org:israel-nature-parks-authority, type: EcoAgent, name: Israel Nature and Parks Authority, subtype: organization, agent_kind: organization}

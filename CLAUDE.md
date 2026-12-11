@@ -6,6 +6,8 @@ in `docs/proposals/`: the build guide and its decisions
 (`warp-0.4-dev-guide.md`), the reference for every slot and enum
 (`warp-0.4-reference.html`) and the proposals themselves
 (`warp-proposals-0.4.html`); "0.4" names the proposal round, not a release.
+Critical appraisal (0.8.0) has its own record,
+`docs/proposals/warp-0.8-appraisal.md`, and guide, `docs/appraisal.md`.
 The graph contract is `docs/rdf-owl.md`.
 
 ## Running the build
@@ -197,12 +199,15 @@ pipeline, as claimant of `SynthesisAssessment`s, is the agent
 
 ### Derivation
 
-`make derive`, in three passes, each over every statement set before the
+`make derive`, in five passes, each over every statement set before the
 next starts: `derive_strategies.py IN OUT` (canonical strategies, references
 rewritten; superseded IDs in `replaces`) → `derive_projects.py OUT OUT
 --names <all derived>` (implementation group: projects, with `proj:` node
 records) → `derive_propositions.py OUT OUT --names <all derived>` (every
-group not `warp_derived_by` another script). `--names` lets text name a node
+group not `warp_derived_by` another script) → `derive_studies.py OUT OUT
+--names <all derived>` (study designs, canonical studies) →
+`derive_appraisals.py OUT OUT --schemes <schemes> --names <all derived>`
+(proposed and suggested ratings). `--names` lets text name a node
 defined in another file (a cost about a canonical strategy); the passes make
 that independent of file order. Text is not identity: names never move an
 ID. Then `transfer_costs.py` writes
@@ -211,6 +216,34 @@ cite (a causal proposition in `justified_by`, a project in a criteria
 statement) are computed by running derivation once and pasting the ID, as the
 examples do. `tests/test_derived_ids.py` fails if any committed derived file
 is stale.
+
+### Critical appraisal
+
+See `docs/appraisal.md`. Appraisal is not a predicate group: `EcoStudy`,
+`StudyLink`, `StudyAppraisal` and `AppraisalScheme` are information records
+(like `CriteriaSet`), derive no propositions and are never projected to OWL.
+
+- Shared rules live in `scripts/appraisal_lib.py`, each with a version
+  constant: `warp-study-design/1`, `warp-study-identity/1`,
+  `warp-design-prefill/1`, `warp-ceecat-0.3/1`, `warp-appraisal-overall/1`.
+  A scheme's answer rule is registered in `ANSWER_RULES` by scheme ID.
+- Derived fields (`study_design`, `canonical_study`, `merged_studies`,
+  `proposed_rating`, `proposed_by`, `proposal_basis`, `suggested_overall`,
+  `derived_by`) are never written in inputs. The appraiser's `rating` and
+  `overall_rating` are never changed by a script; a departure needs a
+  `deviation_reason` (`check_appraisals.py`).
+- Schemes: CSVs in `vocab/appraisal/source/` (the source; edit these) →
+  `scripts/build_scheme.py` → `vocab/appraisal/<tool>-<version>.yaml`
+  (generated, a StatementSet with one `appraisal_schemes` entry; `make
+  validate` fails if stale) → `gen_vocab.py --appraisal` → SKOS in
+  `project/appraisal_schemes.ttl`. Pass `$(SCHEMES)` to anything that
+  resolves a `scheme` reference.
+- `informationQuality` is never written in data; `export_rdf.py`
+  (`study_quality`) fills it from the consensus overall rating.
+- The appraisal lists are in every profile's shared core:
+  `EcoEvidenceLine.appraisal_refs` reaches `StudyAppraisal`.
+- `EcoStudy` and `StudyAppraisal` are SEPIO `InformationEntity`s, so records
+  carry `type`.
 
 ### Profiles
 
@@ -222,6 +255,7 @@ is stale.
   An all-groups profile must reproduce `warp.yaml` exactly (tested).
 - `scripts/build_profile.py` runs the core pipeline with `--schema` on a
   profile and fails if its derived records differ from the full build's.
+  It includes the appraisal passes, with the config's `schemes`.
 - Every script that reads the schema takes `--schema`, and must work when a
   group it knows about is absent (as `derive_projects.py` does without the
   implementation group). Profiles change no IRI, so never give a profile's
@@ -242,9 +276,10 @@ entry, and a new predicate's first word needs a `verbs` entry. Report:
 
 - Checks, in `make validate`: `check_tolerance.py` (object kind per
   predicate, curves), `check_cost.py` (per-predicate cost rules),
-  `check_sites.py` (sites, implementation objects, criteria statements).
+  `check_sites.py` (sites, implementation objects, criteria statements),
+  `check_appraisals.py` (appraisals; not a group, but listed here).
 - Reports, in `make reports`: `report_guidance.py`, `report_tolerance.py`,
-  `report_cost_completeness.py`, `report_target2.py`.
+  `report_cost_completeness.py`, `report_target2.py`, `report_appraisals.py`.
 - `expand_nodes.py` also writes strategies (subclass axioms) and, with
   `--sites`, site individuals; `project_owl.py --projects` writes project
   individuals.
