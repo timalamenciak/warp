@@ -15,7 +15,7 @@ import derive_projects as dpj
 import export_rdf
 import project_owl
 import report_target2 as t2
-from conftest import EXAMPLES, ROOT, SCHEMA, SCRIPTS, load_yaml
+from conftest import EXAMPLES, EXT_BUILD, ROOT, SCHEMA, SCRIPTS, load_yaml
 
 WARP = Namespace("https://w3id.org/ecoweaver/warp/")
 NODE = Namespace("https://w3id.org/causal-mosaic/node/")
@@ -65,8 +65,10 @@ def test_sites_are_individuals_typed_by_ecosystem(sites_graph):
 
 def test_geometry_never_reaches_a_generated_file(sites_graph):
     assert not any("Polygon" in str(o) or "coordinates" in str(o) for o in sites_graph.objects())
-    for f in (ROOT / "project").glob("*.ttl"):
-        assert "Polygon" not in f.read_text(encoding="utf-8"), f.name
+    for d in (ROOT / "project", EXT_BUILD):
+        if d.exists():
+            for f in d.glob("*.ttl"):
+                assert "Polygon" not in f.read_text(encoding="utf-8"), f.name
 
 
 def test_jurisdiction_without_a_code_is_a_literal(tmp_path, derived):
@@ -86,19 +88,19 @@ def test_jurisdiction_without_a_code_is_a_literal(tmp_path, derived):
     (lambda d: d["site_definitions"][1].__setitem__("geometry", "POINT (1 2)"), "withheld", "error"),
     (lambda d: d["site_definitions"][0].__setitem__("geometry", "{not json"), "does not parse", "error"),
     (lambda d: d["site_definitions"][0].__setitem__("geometry_precision", "exact"), "exact geometry", "warning"),
-    (lambda d: d["site_definitions"][0].__setitem__("node", "node:site_0412"), "under site:", "error"),
+    (lambda d: d["site_definitions"][0].__setitem__("node", "node:site_0412"), "under wsite:", "error"),
     (lambda d: d["implementation_statements"][0].__setitem__("object", "node:fill_removal"), "needs a site", "error"),
 ])
 def test_check_sites(derived, strategies, change, message, kind):
     data = copy.deepcopy(derived)
     change(data)
-    errors, warnings = check_sites.check([data, strategies])
+    errors, warnings = check_sites.check([data, strategies], schema=SCHEMA)
     found = errors if kind == "error" else warnings
     assert any(message in m for m in found), (errors, warnings)
 
 
 def test_examples_pass_check_sites(derived, strategies):
-    assert check_sites.check([derived, strategies]) == ([], [])
+    assert check_sites.check([derived, strategies], schema=SCHEMA) == ([], [])
 
 
 # --- 7.2 implementation and projects ---------------------------------------------
@@ -108,8 +110,8 @@ def test_two_reports_of_one_agreement_are_one_project(derived):
     assert p["about_project"] == "proj:agreement-0412"
     assert sorted(p["derived_from_statements"]) == ["stmt:funder-0412", "stmt:land-trust-0412"]
     areas = {a["claimant"]: a["area"]["value"] for a in p["area_by_claimant"]}
-    assert areas == {"org:land-trust-a": 42, "org:funder-b": 40}          # kept, attributed
-    assert p["implemented_by"] == ["org:land-trust-a"] and p["funded_by"] == ["org:funder-b"]
+    assert areas == {"worg:land-trust-a": 42, "worg:funder-b": 40}          # kept, attributed
+    assert p["implemented_by"] == ["worg:land-trust-a"] and p["funded_by"] == ["worg:funder-b"]
     assert p["period"] == {"start": "2024-05"}                            # open: the land trust's is ongoing
     assert p["identity_rule_version"] == "warp-impl-identity/1"
 
@@ -123,7 +125,7 @@ def test_project_nodes_exist_for_criteria_statements(derived):
     assert {"proj:agreement-0412"} <= {n["id"] for n in derived["nodes"]}
 
 
-def impl(sid, site="site:0412", period=None, ext=None, claimant="org:land-trust-a", status="in_progress",
+def impl(sid, site="wsite:0412", period=None, ext=None, claimant="worg:land-trust-a", status="in_progress",
          reported="2026-01-01", area=None):
     q = {"period": period or {"start": "2024"}, "status": status, "reported_on": reported}
     if ext:
@@ -138,7 +140,7 @@ def impl(sid, site="site:0412", period=None, ext=None, claimant="org:land-trust-
 
 def run(statements, previous=None):
     data = {"implementation_statements": copy.deepcopy(statements)}
-    report = dpj.derive(data, previous)
+    report = dpj.derive(data, previous, schema=SCHEMA)
     return data, report
 
 
@@ -181,9 +183,9 @@ def test_moved_project_id_is_recorded_and_deprecated(schemaview):
 def test_latest_status_within_one_claimant_only():
     data, _ = run([impl("s1", ext=[("a", "1")], status="planned", reported="2024-01"),
                    impl("s2", ext=[("a", "1")], status="in_progress", reported="2025-03"),
-                   impl("s3", ext=[("a", "1")], status="completed", reported="2023", claimant="org:funder-b")])
+                   impl("s3", ext=[("a", "1")], status="completed", reported="2023", claimant="worg:funder-b")])
     statuses = {e["claimant"]: e["status"] for e in data["implementation_propositions"][0]["status_by_claimant"]}
-    assert statuses == {"org:land-trust-a": "in_progress", "org:funder-b": "completed"}
+    assert statuses == {"worg:land-trust-a": "in_progress", "worg:funder-b": "completed"}
 
 
 def test_implementation_scope_must_be_assertional(validator):
@@ -198,7 +200,8 @@ def test_projects_ttl(schemaview, derived):
     assert n == 2
     assert (p, RDF.type, OWL.NamedIndividual) in g
     assert (p, RDF.type, URIRef(NODE + "strategy-f38f3a2661ee")) in g
-    assert (p, OBO.RO_0001025, SITE["0412"]) in g
+    assert (p, OBO.BFO_0000066, SITE["0412"]) in g
+    assert (p, OBO.RO_0001025, SITE["0412"]) not in g
     assert str(g.value(p, WARP.period_start)) == "2024-05-01T00:00:00Z"
     assert g.value(p, WARP.period_end) is None
     assert (p, RDF.type, OWL.Class) not in g
@@ -243,7 +246,7 @@ def test_criteria_concepts_are_skos_and_match_the_enum(schemaview):
     for name, pv in schemaview.get_enum("CriteriaConceptEnum").permissible_values.items():
         iri = URIRef(schemaview.expand_curie(pv.meaning))
         assert (iri, RDF.type, SKOS.Concept) in g and (iri, RDF.type, OWL.Class) not in g
-    owl = Graph().parse(ROOT / "project" / "warp.owl.ttl")
+    owl = Graph().parse(EXT_BUILD / "warp.owl.ttl")
     assert (CONCEPT.degraded_area, RDF.type, OWL.Class) not in owl
     assert not [s for s in owl.subjects() if str(s).endswith("CriteriaConceptEnum#degraded_area")]
 
@@ -265,7 +268,7 @@ def test_disagreeing_assessors_share_a_proposition(derived):
 def test_check_criteria(derived, strategies, change, message, kind):
     data = copy.deepcopy(derived)
     change(data["criteria_statements"][0])
-    errors, warnings = check_sites.check([data, strategies])
+    errors, warnings = check_sites.check([data, strategies], schema=SCHEMA)
     assert any(message in m for m in (errors if kind == "error" else warnings)), (errors, warnings)
 
 
@@ -297,9 +300,9 @@ EFF = "crit:effective-restoration/fed-draft-1"
 def test_three_buckets_and_the_effect_of_a_definition(derived):
     results, _ = t2.compute([derived], "CA-SK", 2026, [FED, REF], [EFF])
     by = {r["degraded"]: r for r in results}
-    assert by[FED]["sites"] == {"supported": [], "contested": ["site:0412"], "unsupported": ["site:0517"]}
-    assert by[REF]["sites"]["supported"] == ["site:0412", "site:0517"]
-    assert by[REF]["projects"]["supported"] == [("proj:agreement-0412", "site:0412")]
+    assert by[FED]["sites"] == {"supported": [], "contested": ["wsite:0412"], "unsupported": ["wsite:0517"]}
+    assert by[REF]["sites"]["supported"] == ["wsite:0412", "wsite:0517"]
+    assert by[REF]["projects"]["supported"] == [("proj:agreement-0412", "wsite:0412")]
     assert by[REF]["area"] == {"lower": 42.0, "upper": 42.0, "units": ["UO:0010010"]}
     assert by[FED]["area"]["upper"] == 0
 
@@ -311,7 +314,7 @@ def test_one_dispute_moves_a_site_to_contested_not_out(derived):
     import derive_propositions as dp
     dp.derive_all(data, SCHEMA)
     results, _ = t2.compute([data], "CA-SK", 2026, [REF], [EFF])
-    assert "site:0412" in results[0]["sites"]["contested"]
+    assert "wsite:0412" in results[0]["sites"]["contested"]
 
 
 def test_planned_work_needs_the_flag(derived):
@@ -336,5 +339,50 @@ def test_restricted_sites_count_but_are_not_listed(derived):
     results, sites = t2.compute([derived], "CA-SK", 2026, [REF], [EFF])
     hidden = t2.render(results, sites, "CA-SK", 2026, show_restricted=False, include_planned=False)
     shown = t2.render(results, sites, "CA-SK", 2026, show_restricted=True, include_planned=False)
-    assert "site:0412" not in hidden and "under restricted care" in hidden
-    assert "site:0412" in shown
+    assert "wsite:0412" not in hidden and "under restricted care" in hidden
+    assert "wsite:0412" in shown
+
+
+def test_target2_uses_latest_assessed_period_and_rejects_mixed_claimant_units(derived):
+    # Older degraded verdict (2020 supported) must be superseded by newer 2025 unsupported verdict
+    props = [
+        {"id": "prop:old", "subject": "wsite:0412", "object": "degraded_area",
+         "predicate_qualifiers": {"criteria_set": REF, "assessed_period": {"start": "2020", "end": "2020"}},
+         "derived_from_statements": ["stmt:old"]},
+        {"id": "prop:new", "subject": "wsite:0412", "object": "degraded_area",
+         "predicate_qualifiers": {"criteria_set": REF, "assessed_period": {"start": "2025", "end": "2025"}},
+         "derived_from_statements": ["stmt:new"]},
+        {"id": "prop:future", "subject": "wsite:0412", "object": "degraded_area",
+         "predicate_qualifiers": {"criteria_set": REF, "assessed_period": {"start": "2028", "end": "2028"}},
+         "derived_from_statements": ["stmt:future"]},
+    ]
+    stmts = {
+        "stmt:old": {"id": "stmt:old", "direction": "supports"},
+        "stmt:new": {"id": "stmt:new", "direction": "disputes"},
+        "stmt:future": {"id": "stmt:future", "direction": "supports"},
+    }
+    assert t2.verdicts(props, stmts, "degraded_area", REF, year=2026) == {"wsite:0412": "unsupported"}
+    assert t2.verdicts(props, stmts, "degraded_area", REF, year=2029) == {"wsite:0412": "supported"}
+
+    # Mixed units across claimants on one project must raise ValueError
+    bad_proj = {
+        "about_project": "proj:mixed",
+        "area_by_claimant": [
+            {"claimant": "worg:a", "area": {"value": 10, "unit": "UO:0010010"}},
+            {"claimant": "worg:b", "area": {"value": 100000, "unit": "UO:0000080"}},
+        ],
+    }
+    with pytest.raises(ValueError, match="units disagree"):
+        t2.project_area(bad_proj)
+
+
+def test_target2_normalizes_iso_jurisdiction(derived):
+    results, sites = t2.compute([derived], "ISO3166-2:CA-SK", 2026, [REF], [EFF])
+    assert "wsite:0412" in sites and results[0]["sites"]["supported"] == ["wsite:0412", "wsite:0517"]
+
+
+def test_site_private_or_indigenous_tenure_requires_care(derived, strategies):
+    data = copy.deepcopy(derived)
+    data["site_definitions"][0].pop("care", None)
+    errors, _ = check_sites.check([data, strategies], schema=SCHEMA)
+    assert any("care metadata is required" in e for e in errors)

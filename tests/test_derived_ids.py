@@ -14,11 +14,11 @@ from conftest import EXAMPLES, SCHEMA, load_yaml
 
 EXPECTED = {
     "bloodroot_statements": {
-        "causal_propositions": {"warp:prop/aea4ac8269ae", "warp:prop/question-bloodroot-garlic-mustard"},
+        "causal_propositions": {"warp:prop/6a8b39e1c03f", "warp:prop/question-bloodroot-garlic-mustard"},
         "interaction_propositions": {"warp:prop/6ac6fc0d7703"},
     },
     "kramer1995_statements": {
-        "causal_propositions": {"warp:prop/9f0b068ca33b", "warp:prop/question-tidal-restoration-aedes-dorsalis"},
+        "causal_propositions": {"warp:prop/3c7266b4622e", "warp:prop/question-tidal-restoration-aedes-dorsalis"},
     },
 }
 

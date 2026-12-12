@@ -27,19 +27,30 @@ Links of every other relation are kept for synthesis checks
 
 import argparse
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import appraisal_lib as al  # noqa: E402
+import warp_time  # noqa: E402
 
 DERIVED_FIELDS = ("study_design", "canonical_study", "merged_studies", "derived_by")
+MAX_DATE = datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
 
 
 def link_order(link):
-    dates = [c.get("date") for c in link.get("contributions") or [] if c.get("date")]
-    return (min(dates) if dates else "9999", link.get("id", ""))
+    parsed = []
+    for c in link.get("contributions") or []:
+        d = c.get("date")
+        if not d:
+            continue
+        try:
+            parsed.append(warp_time.bounds(str(d))[0])
+        except warp_time.TimeError:
+            pass
+    return (min(parsed) if parsed else MAX_DATE, link.get("id", ""))
 
 
 def canonical_map(studies, links):

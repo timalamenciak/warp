@@ -40,7 +40,7 @@ def test_different_ranges_from_three_sources_are_one_proposition(derived):
     p = prop_of(derived, "stmt:usda-bogr-ph")
     assert sorted(p["derived_from_statements"]) == ["stmt:flora-bogr-ph", "stmt:trial-bogr-ph", "stmt:usda-bogr-ph"]
     assert "predicate_qualifiers" not in p      # ranges are not in the key, nor on the proposition
-    assert p["place"] == ["place:northern-great-plains"]
+    assert p["place"] == ["wplace:northern-great-plains"]
 
 
 def test_two_regions_are_two_propositions(derived):
@@ -66,14 +66,14 @@ def test_explained_by_resolves_to_the_causal_proposition(derived):
 # --- checks ---------------------------------------------------------------------------
 
 def test_examples_pass_check_tolerance(derived):
-    assert check_tolerance.check([derived]) == []
+    assert check_tolerance.check([derived], schema=SCHEMA) == []
 
 
 def test_has_habitat_needs_a_habitat_node(derived):
     data = copy.deepcopy(derived)
     s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:flora-spartina-habitat")
     s["object"] = "node:wetness_of_soil"
-    errs = check_tolerance.check([data])
+    errs = check_tolerance.check([data], schema=SCHEMA)
     assert len(errs) == 1 and "has_habitat needs a habitat" in errs[0]
 
 
@@ -81,21 +81,33 @@ def test_other_predicates_need_a_quality_node(derived):
     data = copy.deepcopy(derived)
     s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:usda-bogr-ph")
     s["object"] = "node:wet_meadow"
-    assert any("needs a quality_of_environmental_material" in e for e in check_tolerance.check([data]))
+    assert any("needs a quality_of_environmental_material" in e for e in check_tolerance.check([data], schema=SCHEMA))
 
 
 def test_object_without_definition_is_an_error(derived):
     data = copy.deepcopy(derived)
     s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:usda-bogr-ph")
     s["object"] = "node:root_anoxia_of_bouteloua_gracilis"
-    assert any("no node definition" in e for e in check_tolerance.check([data]))
+    assert any("no node definition" in e for e in check_tolerance.check([data], schema=SCHEMA))
 
 
 def test_curve_x_must_increase(derived):
     data = copy.deepcopy(derived)
     s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:hsi-y-temperature")
     s["predicate_qualifiers"]["response_curve"][2]["x"] = 12
-    assert any("strictly increasing" in e for e in check_tolerance.check([data]))
+    assert any("strictly increasing" in e for e in check_tolerance.check([data], schema=SCHEMA))
+
+
+def test_curve_requires_range_unit_and_subject_must_be_organism(derived):
+    data = copy.deepcopy(derived)
+    s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:hsi-y-temperature")
+    s["predicate_qualifiers"].pop("range")
+    assert any("range with a unit" in e for e in check_tolerance.check([data], schema=SCHEMA))
+
+    data2 = copy.deepcopy(derived)
+    s2 = next(x for x in data2["tolerance_statements"] if x["id"] == "stmt:usda-bogr-ph")
+    s2["subject"] = "node:wet_meadow"
+    assert any("organism template" in e for e in check_tolerance.check([data2], schema=SCHEMA))
 
 
 def test_suitability_is_bounded_by_the_schema(validator):
@@ -171,6 +183,7 @@ def universal_assessed(derived, sid):
     data = copy.deepcopy(load_yaml(EXAMPLES / "tolerance_statements.yaml"))
     for s in data["tolerance_statements"]:
         s["scope"], s["modality"] = "universal", "observed"
+        s.pop("place", None)
     dp.derive_all(data, SCHEMA)
     pid = prop_of(data, sid)["id"]
     return data, {"assessments": [{"id": "warp:assessment/t", "type": "SynthesisAssessment",
@@ -202,7 +215,7 @@ def test_prototypical_habitat_does_not_project(schemaview, derived):
 # --- the report -----------------------------------------------------------------------
 
 def test_report_flags_non_overlap_and_unscaled_values(derived):
-    results, _ = report_tolerance.analyse([derived])
+    results, _ = report_tolerance.analyse([derived], schema=SCHEMA)
     by_id = {r["proposition"]["id"]: r for r in results}
     ph = by_id[prop_of(derived, "stmt:usda-bogr-ph")["id"]]
     assert any("non-overlapping" in f and "trial-bogr-ph" in f for f in ph["flags"])
@@ -215,6 +228,6 @@ def test_report_flags_unit_mismatch_and_never_converts(derived):
     data = copy.deepcopy(derived)
     s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:flora-bogr-ph")
     s["predicate_qualifiers"]["range"]["unit"] = "UO:0000027"
-    results, _ = report_tolerance.analyse([data])
+    results, _ = report_tolerance.analyse([data], schema=SCHEMA)
     flags = [f for r in results for f in r["flags"]]
     assert any("unit mismatch" in f for f in flags)

@@ -13,7 +13,7 @@ Work down this list and stop at the first that fits.
 | Tier | What | Looks like | When |
 |---|---|---|---|
 | 1 | **An ontology term** | `ENVO:01000177`, `UO:0000008`, `wd:Q1234` | Always the first choice. The term exists, you have checked its label and definition, and it means what you mean. |
-| 2 | **A local term with an upstream plan** | `place:northern-great-plains`, `term:hand_seeding` with `upstream: {status: to_request}` | No ontology has it, but one should: the term is general, the ontology's scope covers it, and its definition does not depend on a WARP decision. Request it, then retain the local IRI and add a verified mapping. |
+| 2 | **A local term with an upstream plan** | `wplace:northern-great-plains`, `term:hand_seeding` with `upstream: {status: to_request}` | No ontology has it, but one should: the term is general, the ontology's scope covers it, and its definition does not depend on a WARP decision. Request it, then retain the local IRI and add a verified mapping. |
 | 3 | **A local term alone** | `concept:degraded_area` with `upstream: {status: not_appropriate, reason: ...}` | Upstreaming is not appropriate, and the register says why: the term only exists because of a WARP design decision, it is a source's own wording, or its governance belongs to a community and not to an ontology (see 4.3). |
 | 4 | **Plain text** | `{value: wet}`, `jurisdiction: "<territory name>"` | Last resort, and a corner case: only in slots that say they accept text (section 6). If you find yourself writing text because no term fits, the answer is almost always tier 2 or 3. |
 
@@ -29,10 +29,12 @@ positive fixtures. Use the explicit text fallback or omit an optional definition
    biome, an ecosystem and an area of land, three terms.
 3. Check the term is not obsolete. An obsolete term names its replacement
    (`IAO:0100001`, "term replaced by").
-4. Offline, the ECOCORE imports in `C:\ODK\harvest\ecocore\imports\*.owl`
-   have BFO, RO, IAO, ENVO, PATO, PCO, PO, UBERON, CHEBI and GO terms. They
-   are **subsets** (only the terms ECOCORE uses), so a term missing from them
-   may still exist: check online before assigning an ontology identifier.
+4. Offline, local ontology import files (such as ECOCORE's `imports/*.owl`
+   when checked out locally) can be searched with
+   `scripts/find_term.py --local` for BFO, RO, IAO, ENVO, PATO, PCO, PO,
+   UBERON, CHEBI and GO terms. Local imports are **subsets** (only the terms
+   that ontology uses), so a term missing from them may still exist: check
+   online before concluding an ontology lacks it.
 
 Never put a guessed or invented ID under a real ontology's prefix.
 `check_values.py` refuses non-numeric OBO IDs and anything marked TODO under
@@ -72,7 +74,7 @@ fields are shown together for reference; each status needs only its own
 scheme:
   id: local-places              # the scheme's IRI is <prefix>:<id>
   label: WARP local places
-  prefix: place                 # a WARP prefix declared in warp.yaml
+  prefix: wplace                # a WARP prefix declared in warp.yaml
   kind: concept                 # concept (SKOS) or class (OWL)
 
 terms:
@@ -81,9 +83,9 @@ terms:
     definition: >-
       The northern part of the North American Great Plains, as the
       tolerance and cost examples' sources use it.
-    broader: place:great-plains  # optional: in this scheme -> skos:broader,
-                                 # elsewhere -> skos:broadMatch (concepts)
-                                 # or rdfs:subClassOf (classes)
+    broader: wplace:great-plains  # optional: in this scheme -> skos:broader,
+                                  # elsewhere -> skos:broadMatch (concepts)
+                                  # or rdfs:subClassOf (classes)
     upstream:
       target: Wikidata          # where the term should live
       status: to_request
@@ -93,7 +95,7 @@ terms:
 ```
 
 `id`, `label`, `definition` and `upstream.status` are required. The
-prefixes a scheme may use are WARP's own: `concept:` and `place:` for SKOS
+prefixes a scheme may use are WARP's own: `concept:` and `wplace:` for SKOS
 concepts, `term:` for OWL classes (all declared in `warp.yaml`). `TODO:` and
 `scale:` are not register prefixes (scales have `vocab/scales.yaml`).
 
@@ -138,22 +140,28 @@ resolvable local IRIs. Do not treat SKOS concepts as OWL class fillers.
 Unresolved ontology placeholders are errors in examples and positive fixtures.
 Preserve source wording in an explicitly text-capable field, or omit an
 incomplete optional OWL definition. Record the missing exact mapping as a
-review task. Never claim that a failed ontology search proves global absence.
-No new ecoskos term may be minted under this task without the user's required
-certainty that no ontology contains it.
+review task. Never claim that a failed ontology search proves global absence;
+only mint a new external `ecoskos` concept after confirming that no suitable
+standard ontology term exists.
 
 ## 6. Plain text
 
-Text in place of a term is allowed only where a slot says so:
+Text in place of a term is allowed only in the slots declared in
+`warp_text_fallback_slots` in `warp.yaml`:
 
 | Slot | Text means |
 |---|---|
-| `ScaledValue.value` with no `scale` | A practitioner's wording that is on no scale ("wet") |
+| `CausalNode.entity_term` | Source wording for a taxon, variable or action when no verified ontology CURIE is available |
+| `ScaledValue.value` (with no `scale`) | A practitioner's wording that is on no scale ("wet") |
 | `SiteDefinition.jurisdiction` | A jurisdiction with no ISO 3166-2 code, as for many Indigenous territories |
+| `EcoStudy.study_country` | Country name as reported by the source |
+| `EcoStudy.study_state_or_province` | State, province or region name as reported by the source |
+| `EcoStudy.sample_size_unit` | Unit of reported sample size (e.g. "plots", "stations") |
 
 Wording fields (`statementText`, `original_text`, labels, definitions) are
-not terminology and are not covered here. A slot that should take text in
-future says so in its description, and is added to this table.
+not terminology and are not covered here. URI-typed fields continue to reject
+ordinary text. A slot that should take text in future must say so in its
+description and be added to `warp_text_fallback_slots` and this table.
 
 ## 7. Enum values
 
@@ -168,7 +176,7 @@ not do this yet; `project/reports/terminology.md` lists the values without one.
 | Check | Where |
 |---|---|
 | Undeclared prefix, placeholder under a real prefix, non-numeric OBO ID, prefix outside the slot's allowed list | `check_values.py` |
-| A local IRI (`place:`, `concept:`, `term:`) in a statement set that is not in the register, | `check_values.py` |
+| A local IRI (`wplace:`, `concept:`, `term:`) in a statement set that is not in the register | `check_values.py` |
 | A register entry missing a required field for its status, a duplicate IRI, a prefix that is not WARP's | `gen_vocab.py` (`make vocab`) |
 | A template filler outside the variable's allowed prefixes | `expand_nodes.py` |
 | One IRI used as two kinds (a concept used as a class) | `check_owl.py` |

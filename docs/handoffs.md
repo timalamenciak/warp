@@ -88,8 +88,14 @@ Send `docs/rdf-owl.md` and the generated `project/nodes.ttl`, `sites.ttl`,
 5. Do the glosses on assertional, contingent, prototypical and universal
    (`SemanticUnitScopeEnum`) match his definitions? Are "sometimes" for
    contingent and the scope table in `docs/html/camo.html` fair?
-6. Is a rate a PATO quality of a process, or a BFO 2020 process profile
-   (template `quality_of_process_of_population`)?
+6. In BFO 2020, qualities (`BFO:0000019`) inhere only in independent
+   continuants, whereas processes have process profiles. Four WARP templates
+   currently attach PATO qualities/characteristics to processes via
+   `RO:0000052` (*characteristic of*) or `RO:0000053` (*has characteristic*):
+   `quality_of_process_of_population`, `rate_of_ecosystem_process`,
+   `intervention_with_level`, and `disturbance_or_stressor_with_intensity`.
+   Should these move to BFO 2020 process profiles (or an OBO pattern he
+   recommends)?
 
 Not a question: whether prototypical statements project to OWL. OWL 2 has no
 defaults, so they do not.

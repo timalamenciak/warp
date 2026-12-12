@@ -1,48 +1,25 @@
-## =============================================================================
-## WARP: Weaving Assertions, Reasons and Provenance
-## EcoWeaver's SEPIO profile for sourced, scoped statements and their evidence
-## =============================================================================
-## This schema IMPORTS the SEPIO Core Information Model and the Causal Mosaic
-## (CAMO) schema unchanged (see upstream/) and adds EcoWeaver-specific classes
-## by subclassing (is_a) and narrowing (slot_usage). Nothing in upstream/ is
-## edited, so either upstream can be re-vendored without merge conflicts.
-##
-## The division of labour:
-##   1. Node shapes        -> node templates (templates/node_templates.yaml,
-##                            schema warp_templates.yaml) compiled to DOSDP and
-##                            OWL; CAMO CausalNode is the annotation record
-##   2. Predicate groups   -> one per kind of statement: causal (CAMO predicates +
-##                            CausalPredicateQualifiers) and interaction (RO).
-##                            Groups are registered with warp_* annotations on
-##                            their EcoStatement subclass; see docs/predicate-groups.md
-##   3. Overall shape      -> SEPIO Statement / Proposition / EvidenceLine [upstream]
-##   4. Scope              -> semantic unit types (SemanticUnitScopeEnum)   [here]
-##   5. Evidential basis   -> EcoEvidenceLine (incl. practitioner and
-##                            Indigenous knowledge as evidence types)      [here]
-##
-## Annotators make Statements. Propositions are DERIVED from statements by
-## scripts/derive_propositions.py under a versioned identity rule.
-##
-## Following SEPIO's advice for profiles, generic Coding fields are specialized
-## as named, enum-typed attributes (evidence_type for EvidenceLine.subtype,
-## role for Contribution.activityType); the generic field is then left empty.
-## Constraints the schema cannot express (Assertion Mode, negation, references
-## resolving) are checked by scripts/check_statements.py.
-## =============================================================================
+# EcoWeaver WARP core profile (causal + interaction + shared core + appraisal).
+# Optional extension groups live under src/warp/schema/extensions/.
+# Vendored upstreams in upstream/ are never edited.
 
 id: https://w3id.org/ecoweaver/warp
 name: warp
-title: "WARP: Weaving Assertions, Reasons and Provenance"
-description: >-
-  WARP (Weaving Assertions, Reasons and Provenance) is EcoWeaver's profile of
-  the SEPIO Core Information Model for recording
-  sourced, scoped statements about ecological relationships, their evidence, and
-  syntheses across statements. Causal statements reuse the Causal Mosaic (CAMO) node
-  shapes, predicates and causal features.
-license: CC0
-version: 0.8.0
-status: Draft
+title: 'WARP: Weaving Assertions, Reasons and Provenance'
+description: 'EcoWeaver WARP (Weaving Assertions, Reasons and Provenance) core profile: sourced, scoped
+  ecological statements, propositions, evidence lines, synthesis assessments, CARE governance metadata,
+  critical appraisal (CEECAT v0.3), and node templates, focused on the causal and interaction predicate
+  groups.
 
+
+  Additional predicate groups (recommendation, tolerance, cost, implementation, criteria) and management
+  strategies are modularly packaged as optional LinkML extensions under src/warp/schema/extensions/ (composed
+  in extensions/warp_full.yaml).
+
+
+  Imports SEPIO and CAMO unchanged from upstream/.'
+license: CC0
+version: 0.8.1
+status: Draft
 prefixes:
   linkml: https://w3id.org/linkml/
   warp: https://w3id.org/ecoweaver/warp/
@@ -57,7 +34,6 @@ prefixes:
   wd: http://www.wikidata.org/entity/
   orcid: https://orcid.org/
   doi: https://doi.org/
-  # Ontologies used by node template fillers and examples.
   ENVO: http://purl.obolibrary.org/obo/ENVO_
   NCBITaxon: http://purl.obolibrary.org/obo/NCBITaxon_
   OBI: http://purl.obolibrary.org/obo/OBI_
@@ -67,1235 +43,738 @@ prefixes:
   GO: http://purl.obolibrary.org/obo/GO_
   CHEBI: http://purl.obolibrary.org/obo/CHEBI_
   ELMO: https://w3id.org/elmo/elmo_
-  # Units (decision D18): UO first, QUDT where UO has no term.
   UO: http://purl.obolibrary.org/obo/UO_
   unit: http://qudt.org/vocab/unit/
-  # Places (decision D18, Q2). See docs/values.md for which to use when.
-  ISO3166-2: "https://www.iso.org/obp/ui/#iso:code:3166:"
+  ISO3166-2: 'https://www.iso.org/obp/ui/#iso:code:3166:'
   geonames: https://sws.geonames.org/
   tgn: http://vocab.getty.edu/tgn/
-  # WARP's own IRI spaces (decisions D11, D20). The first four are aliases of
-  # paths already used under warp:, so warp:prop/x and prop:x are one IRI.
   prop: https://w3id.org/ecoweaver/warp/prop/
   stmt: https://w3id.org/ecoweaver/warp/statement/
-  doc: https://w3id.org/ecoweaver/warp/doc/
-  org: https://w3id.org/ecoweaver/warp/agent/org/
-  person: https://w3id.org/ecoweaver/warp/agent/person/
-  site: https://w3id.org/ecoweaver/warp/site/
+  wdoc: https://w3id.org/ecoweaver/warp/doc/
+  worg: https://w3id.org/ecoweaver/warp/agent/org/
+  wperson: https://w3id.org/ecoweaver/warp/agent/person/
+  wsite: https://w3id.org/ecoweaver/warp/site/
   proj: https://w3id.org/ecoweaver/warp/project/
-  comp: https://w3id.org/ecoweaver/warp/component/
+  wcomp: https://w3id.org/ecoweaver/warp/component/
   crit: https://w3id.org/ecoweaver/warp/criteria/
   concept: https://w3id.org/ecoweaver/warp/concept/
   scale: https://w3id.org/ecoweaver/warp/scale/
-  place: https://w3id.org/ecoweaver/warp/place/
-  # Local OWL classes no ontology has yet (vocab/local/, docs/terminology.md).
-  # concept: and place: hold local SKOS concepts; term: holds local classes.
+  wplace: https://w3id.org/ecoweaver/warp/place/
   term: https://w3id.org/ecoweaver/warp/term/
   AGRO: http://purl.obolibrary.org/obo/AGRO_
   CRO: http://purl.obolibrary.org/obo/CRO_
-  # Scientific Evidence Code System: its canonical URL, then "#" and the code.
-  SEVCO: "https://fevir.net/sevco#SEVCO:"
-  # Unresolved terms are errors in data (docs/terminology.md, section 5). The
-  # prefix stays declared so the checks can name one, and so it can never be
-  # mistaken for a real term.
+  SEVCO: 'https://fevir.net/sevco#SEVCO:'
   TODO: https://w3id.org/ecoweaver/warp/TODO/
   skos: http://www.w3.org/2004/02/skos/core#
   owl: http://www.w3.org/2002/07/owl#
-
 default_prefix: warp
 default_range: string
 annotations:
-  warp_text_fallback_slots: >-
-    CausalNode.entity_term SiteDefinition.jurisdiction ScaledValue.value
-    EcoStudy.sample_size_unit EcoStudy.study_country EcoStudy.study_state_or_province
-
-
+  warp_text_fallback_slots: CausalNode.entity_term EcoStudy.study_country EcoStudy.study_state_or_province
+    EcoStudy.sample_size_unit
 imports:
-  - linkml:types
-  - upstream/sepio_classes      # SEPIO Core IM, sepio-framework/sepio-linkml (pinned, see README)
-  - upstream/causalmosaic       # CAMO 0.10.0, timalamenciak/causalmosaic (pinned, see UPSTREAM.md)
-
-
-## =============================================================================
-## ENUMERATIONS
-## =============================================================================
-
+- linkml:types
+- upstream/sepio_classes
+- upstream/causalmosaic
+slots:
+  scope:
+    description: Semantic unit type of what is stated or proposed. Part of a proposition's identity; copied
+      onto statements so propositions can be derived from them.
+    range: SemanticUnitScopeEnum
+  modality:
+    description: 'Whether the statement reports (observed), infers (inferred) or forecasts (anticipated).
+      Different from hedging, which is causal_language: hedging is how sure the speaker sounds, modality
+      is what kind of statement it is. A proposition projects to OWL only when every statement grouped
+      under it is observed (decision D15).'
+    range: ModalityEnum
+  context:
+    description: Conditions under which the statement is said to hold (scope conditions), as the source
+      gives them. Shared by every predicate group.
+    range: ContextAnnotation
+    inlined: true
+  ecosystem_context:
+    description: 'The KIND of ecosystem the statement is about, as one of CAMO''s IUCN Global Ecosystem
+      Typology functional groups (warm_temperate_forests, coastal_saltmarshes_and_reedbeds). Not a place:
+      "Florida" or "the Mediterranean coast of Israel" go in `place` (R19).'
+    range: EcosystemFunctionalGroupEnum
+  place:
+    description: 'The REGION the statement is about, as an IRI from a registered place scheme: an ISO
+      3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park,
+      lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion
+      individual; or, failing all of these, a locally minted wplace: concept (vocab/local/places.yaml).
+      Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which
+      is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18).
+      How to find an IRI: docs/values.md.'
+    range: uriorcurie
+    multivalued: true
+    annotations:
+      warp_allowed_prefixes: ISO3166-2 wd geonames tgn ENVO wplace
+  temporal_extent:
+    description: 'The temporal window over which the stated effect or condition was observed (CAMO TemporalExtent).
+      Not a calendar period: dated periods use Period (start and end as ISO 8601 strings).'
+    range: TemporalExtent
+    inlined: true
+  specified_in:
+    description: 'Plan documents that specify what was, or is to be, done: a recovery strategy, a restoration
+      plan, a work order. Referenced by id, not inlined. Used by strategies and implementation statements.'
+    range: EcoDocument
+    multivalued: true
+    inlined: false
 enums:
-
   SemanticUnitScopeEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      The scope of what a statement asserts, following Vogt's semantic unit types
-      for statement units. Scope is part of a proposition's identity: "X reduced
-      Y on this plot" and "X typically reduces Y" are different propositions.
-      Definitions below are working glosses and must be checked against Vogt's
-      own definitions before release.
+    implements:
+    - owl:NamedIndividual
+    description: 'The scope of what a statement asserts, following Vogt''s semantic unit types for statement
+      units. Scope is part of a proposition''s identity: "X reduced Y on this plot" and "X typically reduces
+      Y" are different propositions. Definitions below are working glosses and must be checked against
+      Vogt''s own definitions before release.'
     comments:
-      - >-
-        Matches CAMO 0.10.0's scope values. For legacy token_or_type, migration
-        default: token -> assertional;
-        type -> prototypical (most ecological generalizations hold typically,
-        with exceptions, rather than universally); ambiguous/not_addressed ->
-        unclear.
+    - 'Matches CAMO 0.10.0''s scope values. For legacy token_or_type, migration default: token -> assertional;
+      type -> prototypical (most ecological generalizations hold typically, with exceptions, rather than
+      universally); ambiguous/not_addressed -> unclear.'
     permissible_values:
       assertional:
-        description: >-
-          About particular things: this plot, this population, this burn.
-          Field observations and case reports are usually assertional.
+        description: 'About particular things: this plot, this population, this burn. Field observations
+          and case reports are usually assertional.'
       contingent:
-        description: >-
-          About some, but not necessarily all, instances of a type: something
-          that can or does sometimes happen.
+        description: 'About some, but not necessarily all, instances of a type: something that can or
+          does sometimes happen.'
       prototypical:
-        description: >-
-          About what typically holds for instances of a type, allowing
-          exceptions. The usual scope of an ecological generalization.
+        description: About what typically holds for instances of a type, allowing exceptions. The usual
+          scope of an ecological generalization.
       universal:
-        description: >-
-          About all instances of a type, without exception.
+        description: About all instances of a type, without exception.
       unclear:
-        description: >-
-          The scope cannot be determined from the source. Informative: it
-          blocks aggregation into scoped propositions until resolved.
-
+        description: 'The scope cannot be determined from the source. Informative: it blocks aggregation
+          into scoped propositions until resolved.'
   EvidenceDirectionEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      SEPIO direction: whether a statement (in Proposition Assessment Mode) or an evidence line
-      supports, disputes, or is neutral toward a proposition. NOT causal
-      direction, which is CausalPredicateQualifiers.causal_direction.
+    implements:
+    - owl:NamedIndividual
+    description: 'SEPIO direction: whether a statement (in Proposition Assessment Mode) or an evidence
+      line supports, disputes, or is neutral toward a proposition. NOT causal direction, which is CausalPredicateQualifiers.causal_direction.'
     permissible_values:
-      supports:
-      disputes:
-      neutral:
-
+      supports: null
+      disputes: null
+      neutral: null
   EvidenceStrengthEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      Qualitative strength of the support an evidence line provides toward its
-      target proposition, in the indicated direction.
+    implements:
+    - owl:NamedIndividual
+    description: Qualitative strength of the support an evidence line provides toward its target proposition,
+      in the indicated direction.
     permissible_values:
-      strong:
-      moderate:
-      weak:
-      not_assessed:
-
+      strong: null
+      moderate: null
+      weak: null
+      not_assessed: null
+  WarpCausalPredicateEnum:
+    implements:
+    - owl:ObjectProperty
+    description: WARP's own controlled predicate vocabulary for causal and associational statements, declared
+      in src/warp/owl/warp-relations.ttl. Replaces CAMO's CausalPredicateEnum (including retiring camo:prevents
+      in favour of explicit quantitative decreases/increases and process-level inhibits).
+    permissible_values:
+      causes:
+        description: 'Direct positive causation: the subject produces or brings about the object.'
+        meaning: warp:causes
+        annotations:
+          sign: positive
+          rosetta_template: '{subject} causes {object}'
+      increases:
+        description: The subject causes an increase in the magnitude, rate, density or probability of
+          the object.
+        meaning: warp:increases
+        annotations:
+          sign: positive
+          rosetta_template: '{subject} increases {object}'
+      decreases:
+        description: The subject causes a decrease or reduction in the magnitude, rate, density or probability
+          of the object.
+        meaning: warp:decreases
+        annotations:
+          sign: negative
+          rosetta_template: '{subject} decreases {object}'
+      contributes_to:
+        description: The subject is one of several contributing factors to the object.
+        meaning: warp:contributes_to
+        annotations:
+          sign: positive
+          rosetta_template: '{subject} contributes to {object}'
+      enables:
+        description: The subject facilitates or makes the object possible, without being sufficient on
+          its own.
+        meaning: warp:enables
+        annotations:
+          sign: positive
+          rosetta_template: '{subject} enables {object}'
+      inhibits:
+        description: The subject suppresses, impedes or blocks the occurrence or progression of the object.
+          For quantitative reductions of a measured variable, use decreases.
+        meaning: warp:inhibits
+        annotations:
+          sign: negative
+          rosetta_template: '{subject} inhibits {object}'
+      disrupts:
+        description: The subject degrades or disrupts the structure or function of the object.
+        meaning: warp:disrupts
+        annotations:
+          sign: negative
+          rosetta_template: '{subject} disrupts {object}'
+      regulates:
+        description: The subject modulates the object; direction depends on conditions or states.
+        meaning: warp:regulates
+        annotations:
+          sign: variable
+          rosetta_template: '{subject} regulates {object}'
+      mediates:
+        description: The subject lies on the causal pathway to the object.
+        meaning: warp:mediates
+        annotations:
+          sign: pathway
+          rosetta_template: '{subject} mediates the effect on {object}'
+      moderates:
+        description: The subject modifies the strength or direction of a relationship involving the object.
+        meaning: warp:moderates
+        annotations:
+          sign: modifier
+          rosetta_template: '{subject} moderates the relationship with {object}'
+      associated_with:
+        description: Association or co-occurrence without causal commitment, where no correlation statistic
+          is reported.
+        meaning: warp:associated_with
+        annotations:
+          sign: unspecified
+          rosetta_template: '{subject} is associated with {object}'
+      correlated_with:
+        description: A reported statistical correlation without causal commitment. Sub-property of associated_with.
+        meaning: warp:correlated_with
+        annotations:
+          sign: unspecified
+          rosetta_template: '{subject} is correlated with {object}'
+      precedes:
+        description: Temporal precedence without causal commitment.
+        meaning: warp:precedes
+        annotations:
+          sign: temporal
+          rosetta_template: '{subject} precedes {object}'
   InteractionPredicateEnum:
-    implements: [owl:ObjectProperty]
-    description: >-
-      Predicates for biotic interaction statements, from the Relation Ontology
-      (IDs and labels checked against OLS 2026-10-10). Annotations follow the
-      CAMO convention so rendering code can treat every group alike.
+    implements:
+    - owl:ObjectProperty
+    description: Predicates for biotic interaction statements, from the Relation Ontology (IDs and labels
+      checked against OLS 2026-10-10). Annotations follow the CAMO convention so rendering code can treat
+      every group alike.
     permissible_values:
       biotically_interacts_with:
         meaning: RO:0002437
         annotations:
-          rosetta_template: "{subject} interacts with {object}"
+          rosetta_template: '{subject} interacts with {object}'
       eats:
         meaning: RO:0002470
         annotations:
-          rosetta_template: "{subject} eats {object}"
+          rosetta_template: '{subject} eats {object}'
       pollinates:
         meaning: RO:0002455
         annotations:
-          rosetta_template: "{subject} pollinates {object}"
+          rosetta_template: '{subject} pollinates {object}'
       parasite_of:
         meaning: RO:0002444
         annotations:
-          rosetta_template: "{subject} is a parasite of {object}"
-
+          rosetta_template: '{subject} is a parasite of {object}'
   InteractionEffectEnum:
-    implements: [owl:NamedIndividual]
-    description: "Sign of an interaction's effect on one partner."
+    implements:
+    - owl:NamedIndividual
+    description: Sign of an interaction's effect on one partner.
     permissible_values:
-      positive:
-      negative:
-      neutral:
-      not_reported:
-
+      positive: null
+      negative: null
+      neutral: null
+      not_reported: null
   PropositionStatusEnum:
-    implements: [owl:NamedIndividual]
-    description: "Whether anyone has asserted the proposition yet."
+    implements:
+    - owl:NamedIndividual
+    description: Whether anyone has asserted the proposition yet.
     permissible_values:
       asserted:
-        description: "At least one statement puts this proposition forward."
+        description: At least one statement puts this proposition forward.
       open_question:
-        description: >-
-          Created directly, with no statements yet: an empty evidence gap map
-          cell, or a practitioner's question.
-
+        description: 'Created directly, with no statements yet: an empty evidence gap map cell, or a practitioner''s
+          question.'
   AgentKindEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      The kind of knowledge an agent brings. Lets practitioners and Indigenous
-      knowledge holders make statements in their own right, not only be
-      sources of evidence for other people's statements. A different axis
-      from SEPIO Agent.subtype (person, organization, software).
+    implements:
+    - owl:NamedIndividual
+    description: The kind of knowledge an agent brings. Lets practitioners and Indigenous knowledge holders
+      make statements in their own right, not only be sources of evidence for other people's statements.
+      A different axis from SEPIO Agent.subtype (person, organization, software).
     permissible_values:
-      researcher:
-      practitioner:
-      indigenous_knowledge_holder:
-      community_member:
-      organization:
+      researcher: null
+      practitioner: null
+      indigenous_knowledge_holder: null
+      community_member: null
+      organization: null
       synthesis_pipeline:
-        description: "An EcoWeaver or other automated synthesis process."
-
+        description: An EcoWeaver or other automated synthesis process.
   ContributionRoleEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      What an agent did toward a statement, evidence line or record.
-      Specializes SEPIO Contribution.activityType.
+    implements:
+    - owl:NamedIndividual
+    description: What an agent did toward a statement, evidence line or record. Specializes SEPIO Contribution.activityType.
     comments:
-      - "CRO mappings verified against OLS on 2026-12-12; broader roles are not asserted equivalent."
+    - CRO mappings verified against OLS on 2026-12-12; broader roles are not asserted equivalent.
     permissible_values:
       author:
-        broad_mappings: [CRO:0000107]
-        description: >-
-          Made the statement: put the proposition forward (Assertion Mode) or
-          assessed it (Proposition Assessment Mode). Use on Statement.contributions.
+        broad_mappings:
+        - CRO:0000107
+        description: 'Made the statement: put the proposition forward (Assertion Mode) or assessed it
+          (Proposition Assessment Mode). Use on Statement.contributions.'
       evidence_assessor:
-        broad_mappings: [CRO:0000106]
-        description: >-
-          Judged the direction and strength of an evidence line. Use on
-          EvidenceLine.contributions.
+        broad_mappings:
+        - CRO:0000106
+        description: Judged the direction and strength of an evidence line. Use on EvidenceLine.contributions.
       annotator:
-        close_mappings: [CRO:0000038]
-        description: >-
-          Recorded the statement in EcoWeaver from its source. Use on
-          recordMetadata.contributions: it is provenance of the record, not
-          of the knowledge.
+        close_mappings:
+        - CRO:0000038
+        description: 'Recorded the statement in EcoWeaver from its source. Use on recordMetadata.contributions:
+          it is provenance of the record, not of the knowledge.'
       reviewer:
-        broad_mappings: [CRO:0000106]
-        description: "Checked an annotation or assessment made by someone else."
+        broad_mappings:
+        - CRO:0000106
+        description: Checked an annotation or assessment made by someone else.
       appraiser:
-        broad_mappings: [CRO:0000106]
-        description: >-
-          Appraised a study's risk of bias. Use on StudyAppraisal.contributions.
-          Never someone who contributed to the study's documents.
-
+        broad_mappings:
+        - CRO:0000106
+        description: Appraised a study's risk of bias. Use on StudyAppraisal.contributions. Never someone
+          who contributed to the study's documents.
   AccessLevelEnum:
-    implements: [owl:NamedIndividual]
-    description: "How a statement and its content may be shared and reused."
+    implements:
+    - owl:NamedIndividual
+    description: How a statement and its content may be shared and reused.
     permissible_values:
-      open:
-      attribution_required:
+      open: null
+      attribution_required: null
       community_restricted:
-        description: "Shareable only within, or with the permission of, the knowledge holders' community."
+        description: Shareable only within, or with the permission of, the knowledge holders' community.
       restricted:
-        description: "Not to be shared beyond the original context."
-
-
+        description: Not to be shared beyond the original context.
   ModalityEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      Whether a statement reports, infers or forecasts. Not hedging: hedging
-      (causal_language) is how sure the speaker sounds; modality is what kind
-      of statement it is. "Stocking will reduce abundance" may be said
-      confidently and is still anticipated.
+    implements:
+    - owl:NamedIndividual
+    description: 'Whether a statement reports, infers or forecasts. Not hedging: hedging (causal_language)
+      is how sure the speaker sounds; modality is what kind of statement it is. "Stocking will reduce
+      abundance" may be said confidently and is still anticipated.'
     permissible_values:
       observed:
-        description: >-
-          Reports what was seen or measured: a field result, an experiment,
-          a practitioner's observation.
+        description: 'Reports what was seen or measured: a field result, an experiment, a practitioner''s
+          observation.'
       inferred:
-        description: >-
-          Concluded from other statements or from theory rather than observed
-          directly: a mechanism argued from physiology, a generalization drawn
-          from several cases.
+        description: 'Concluded from other statements or from theory rather than observed directly: a
+          mechanism argued from physiology, a generalization drawn from several cases.'
       anticipated:
-        description: >-
-          A forecast or prediction about what will happen: "if sportfish are
-          stocked, abundance will decrease". Never projected to OWL.
-
+        description: 'A forecast or prediction about what will happen: "if sportfish are stocked, abundance
+          will decrease". Never projected to OWL.'
   WarpEvidenceTypeEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      Kind of study or reasoning behind an evidence line. Every value of
-      CAMO's EvidenceTypeEnum, with the same descriptions and mappings, plus
-      not_stated. Kept as a profile enum (decision D3) so CAMO is not edited;
-      tests/test_evidence_types.py fails if CAMO gains a value this enum
-      lacks, so re-vendoring cannot silently drop one.
+    implements:
+    - owl:NamedIndividual
+    description: Kind of study or reasoning behind an evidence line. Every value of CAMO's EvidenceTypeEnum,
+      with the same descriptions and mappings, plus not_stated. Kept as a profile enum (decision D3) so
+      CAMO is not edited; tests/test_evidence_types.py fails if CAMO gains a value this enum lacks, so
+      re-vendoring cannot silently drop one.
     comments:
-      - "not_stated is WARP's own value: it says the source gives no evidence type, so it has no evidence-ontology term. WARP succeeds CAMO, so it is not proposed there."
+    - 'not_stated is WARP''s own value: it says the source gives no evidence type, so it has no evidence-ontology
+      term. WARP succeeds CAMO, so it is not proposed there.'
     permissible_values:
       randomized_experiment:
-        description: "Randomized controlled trial or field experiment."
-        broad_mappings: [ECO:0000006]  # experimental evidence
+        description: Randomized controlled trial or field experiment.
+        broad_mappings:
+        - ECO:0000006
       natural_experiment:
-        description: "Natural experiment or exogenous shock."
+        description: Natural experiment or exogenous shock.
       quasi_experiment:
-        description: "Quasi-experimental design (BACI, difference-in-differences, etc.)."
-        broad_mappings: [ECO:0000006]  # experimental evidence
+        description: Quasi-experimental design (BACI, difference-in-differences, etc.).
+        broad_mappings:
+        - ECO:0000006
       observational_longitudinal:
-        description: "Longitudinal observational study (cohort, panel)."
+        description: Longitudinal observational study (cohort, panel).
       observational_cross_sectional:
-        description: "Cross-sectional observational study or survey."
+        description: Cross-sectional observational study or survey.
       mechanistic_study:
-        description: "Laboratory or field study of mechanism (pathway dissection, process tracing)."
+        description: Laboratory or field study of mechanism (pathway dissection, process tracing).
       structural_equation_model:
-        description: "Structural equation model or path analysis quantifying covariation patterns."
+        description: Structural equation model or path analysis quantifying covariation patterns.
       meta_analysis:
-        description: "Quantitative synthesis of multiple studies."
-        broad_mappings: [ECO:0000212]  # combinatorial evidence
+        description: Quantitative synthesis of multiple studies.
+        broad_mappings:
+        - ECO:0000212
       systematic_review:
-        description: "Systematic review (qualitative or quantitative)."
-        broad_mappings: [ECO:0000212]  # combinatorial evidence
+        description: Systematic review (qualitative or quantitative).
+        broad_mappings:
+        - ECO:0000212
       modeling_simulation:
-        description: "Computational model, simulation, or theoretical prediction."
-        broad_mappings: [ECO:0007672]  # computational evidence
+        description: Computational model, simulation, or theoretical prediction.
+        broad_mappings:
+        - ECO:0007672
       expert_judgment:
-        description: "Expert elicitation, Delphi method, or professional opinion."
-        broad_mappings: [ECO:0006151]  # documented statement evidence
+        description: Expert elicitation, Delphi method, or professional opinion.
+        broad_mappings:
+        - ECO:0006151
       case_study:
-        description: "Single case study or natural history observation."
+        description: Single case study or natural history observation.
       theoretical:
-        description: "Deduction from theory without empirical test."
-        broad_mappings: [ECO:0000361]  # inferential evidence
+        description: Deduction from theory without empirical test.
+        broad_mappings:
+        - ECO:0000361
       indigenous_knowledge:
-        description: "Traditional ecological knowledge or Indigenous knowledge systems."
+        description: Traditional ecological knowledge or Indigenous knowledge systems.
       practitioner_experience:
-        description: "Practitioner or land manager field experience."
-        broad_mappings: [ECO:0006151]  # documented statement evidence
+        description: Practitioner or land manager field experience.
+        broad_mappings:
+        - ECO:0006151
       not_stated:
-        description: >-
-          The source asserts without giving any basis. Distinct from
-          expert_judgment (a basis was given: someone's expertise) and from
-          leaving evidence lines empty (which may only mean the annotator did
-          not record one). A sentinel: it records an absence, so it has no
-          meaning and is never exported to RDF (decision D14).
-
-  # --- recommendation group ------------------------------------------------------
-
-  RecommendationPredicateEnum:
-    implements: [owl:ObjectProperty]
-    description: >-
-      The recommendation group's one predicate. warp:suggested_to is abstract
-      in the relation layer: the exporter always writes the sub-property the
-      statement's guidance selects (decision D16), declared in
-      src/warp/owl/warp-relations.ttl.
-    permissible_values:
-      suggested_to:
-        description: >-
-          The claimant gives guidance about the subject action because of its
-          relation to the object outcome. The guidance qualifier says whether
-          to do, avoid or consider the action. Says nothing about strength,
-          which is held in deontic_force.
-        meaning: warp:suggested_to
-        annotations:
-          rosetta_template: "{guidance}: {subject}, for {object}"
-
-  GuidanceEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      What the guidance says to do with the subject action. In the identity
-      key, so "do X" and "avoid X" for the same outcome are two propositions.
-      Each value names the sub-property of warp:suggested_to the exporter
-      writes (warp_subproperty), so the relation layer reads correctly
-      without the qualifier.
-    permissible_values:
-      do:
-        description: "Carry out the action."
-        annotations:
-          warp_subproperty: warp:recommended_to_achieve
-      avoid:
-        description: "Do not carry out the action."
-        annotations:
-          warp_subproperty: warp:advised_against_for
-      consider:
-        description: "Consider the action; covers hedged guidance (\"may be appropriate where...\")."
-        annotations:
-          warp_subproperty: warp:suggested_for_consideration
-
-  DeonticForceEnum:
-    implements: [owl:NamedIndividual]
-    description: "How strongly the guidance binds. Not part of identity."
-    permissible_values:
-      required:
-        description: "A legal or regulatory duty, such as a SARA prohibition."
-      recommended:
-      suggested:
-      optional:
-
-  ContributionEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      Whether the action acts on the outcome directly or enables later
-      actions that do (recovery strategies rank approaches partly by this).
-    permissible_values:
-      direct:
-      precursor:
-
-  # --- management strategies ---------------------------------------------------------
-
-  StrategyRoleEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      What a strategy component does in the strategy. Each value names the
-      cost phase it falls in (warp_cost_phase), so a phase-level cost can say
-      which components it covers (R10).
-    permissible_values:
-      site_preparation:
-        annotations:
-          warp_cost_phase: initial
-      establishment:
-        annotations:
-          warp_cost_phase: initial
-      follow_up:
-        annotations:
-          warp_cost_phase: follow_up
-      maintenance:
-        annotations:
-          warp_cost_phase: maintenance
-      monitoring:
-        annotations:
-          warp_cost_phase: monitoring
-
-  # --- tolerance group ----------------------------------------------------------------
-
-  TolerancePredicateEnum:
-    implements: [owl:ObjectProperty]
-    description: >-
-      Predicates for tolerance statements: under what conditions an organism
-      establishes, persists or performs. Three minted in warp: (declared in
-      src/warp/owl/warp-relations.ttl), one reused from RO. The object's kind
-      varies by predicate (checked by scripts/check_tolerance.py, R17).
-    permissible_values:
-      tolerates:
-        description: >-
-          The organism establishes, persists or reproduces when the variable is
-          within the stated range. One-sided ranges allowed.
-        meaning: warp:tolerates
-        annotations:
-          rosetta_template: "{subject} tolerates {object}"
-      prefers:
-        description: >-
-          The organism performs best, or occurs most often, at or around the
-          stated value or class.
-        meaning: warp:prefers
-        annotations:
-          rosetta_template: "{subject} prefers {object}"
-      intolerant_of:
-        description: >-
-          The organism fails to establish, persist or reproduce when the
-          variable is within the stated range. Recorded as stated: never
-          derived from tolerates, nor tolerates from it.
-        meaning: warp:intolerant_of
-        annotations:
-          rosetta_template: "{subject} is intolerant of {object}"
-      has_habitat:
-        description: >-
-          RO has habitat, reused as RO publishes it (ID checked in the local
-          ENVO import, 2026-11-20), for categorical habitat statements. The
-          object is an ENVO habitat or environment node, not a quality node.
-          The only tolerance predicate that can project to OWL.
-        meaning: RO:0002303
-        annotations:
-          rosetta_template: "{subject} has habitat {object}"
-
-  ToleranceResponseEnum:
-    implements: [owl:NamedIndividual]
-    description: "What a tolerance range was judged against."
-    permissible_values:
-      occurrence:
-      germination:
-      establishment:
-      growth:
-      survival:
-      reproduction:
-
-  # --- cost group ---------------------------------------------------------------------
-
-  CostPredicateEnum:
-    implements: [owl:ObjectProperty]
-    description: >-
-      Predicates for cost statements. warp:incurs_cost is abstract in the
-      relation layer: the exporter writes one sub-property per cost category
-      (incurs_total_cost, incurs_labour_cost, ...), with the amount as the
-      object (decision D16). Declared in src/warp/owl/warp-relations.ttl.
-    permissible_values:
-      incurs_cost:
-        description: >-
-          Carrying out the subject action, under the stated context and
-          scale, used the stated resources in the object category.
-        meaning: warp:incurs_cost
-        annotations:
-          rosetta_template: "{subject} incurs {object} cost"
-      costs_relative_to:
-        description: >-
-          The subject action costs a stated multiple of the object action, for
-          the same objective and scale.
-        meaning: warp:costs_relative_to
-        annotations:
-          rosetta_template: "{subject} costs relative to {object}"
-
-  CostCategoryEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      What a cost covers. The object of incurs_cost, and the values of
-      includes_categories. Not IRIs of their own in the relation layer: each
-      category names the sub-property of warp:incurs_cost the exporter writes
-      (warp_subproperty). `unknown` is a sentinel: valid in
-      includes_categories (common for program budgets), never an object, never
-      exported.
-    permissible_values:
-      total:
-        annotations:
-          warp_subproperty: warp:incurs_total_cost
-      labour:
-        annotations:
-          warp_subproperty: warp:incurs_labour_cost
-      capital_equipment:
-        annotations:
-          warp_subproperty: warp:incurs_capital_equipment_cost
-      consumables:
-        annotations:
-          warp_subproperty: warp:incurs_consumables_cost
-      overhead:
-        annotations:
-          warp_subproperty: warp:incurs_overhead_cost
-      unknown:
-        description: "The breakdown of a total is not known. A sentinel: never an object, never exported."
-
-  CostBehaviourEnum:
-    implements: [owl:NamedIndividual]
-    description: "How a cost varies with scale; needed to estimate economies of scale."
-    permissible_values:
-      fixed:
-      variable:
-      mixed:
-
-  CostPhaseEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      The phase of the work a cost belongs to. In the identity key: initial and
-      maintenance costs never merge. Strategy roles map onto these
-      (StrategyRoleEnum's warp_cost_phase).
-    permissible_values:
-      initial:
-      follow_up:
-      maintenance:
-      monitoring:
-      whole_project:
-
-  ReportingLevelEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      Whose costs: the action's own, a share of a program's, or of an
-      organization's. In the identity key.
-    permissible_values:
-      intervention:
-      program:
-      organization:
-
-  CostBasisEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      What kind of figure it is; plays the role evidence type plays elsewhere.
-      A payment_rate is what a program pays, not necessarily what the work
-      cost: check cost_bearer.
-    permissible_values:
-      actual_expenditure:
-      budget_allocation:
-      estimate:
-      quote:
-      payment_rate:
-
-  CostAdjustmentEnum:
-    implements: [owl:NamedIndividual]
-    description: "Whether the source already standardized the figure."
-    permissible_values:
-      none:
-      inflation:
-      discounted:
-
-  # --- sites -------------------------------------------------------------------------
-
-  GeometryPrecisionEnum:
-    implements: [owl:NamedIndividual]
-    description: "How precise a site's recorded geometry is. Required: matching and area sums need to know."
-    permissible_values:
-      exact:
-      generalized:
-      centroid:
-      withheld:
-        description: "No geometry is recorded at all (under care)."
-
-  AreaSourceEnum:
-    implements: [owl:NamedIndividual]
-    description: "Whether a site's area was reported by the source or computed from its geometry."
-    permissible_values:
-      reported:
-      computed:
-
-  TenureEnum:
-    implements: [owl:NamedIndividual]
-    description: "Land tenure of a site; drives the default access level."
-    permissible_values:
-      public:
-      private:
-      indigenous:
-      mixed:
-      unknown:
-        description: "Not known. A sentinel: never exported."
-
-  # --- implementation group ------------------------------------------------------------
-
-  ImplementationPredicateEnum:
-    implements: [owl:ObjectProperty]
-    description: "The implementation group's predicate, declared in src/warp/owl/warp-relations.ttl."
-    permissible_values:
-      carried_out_at:
-        description: "The subject strategy or action was carried out at the object site."
-        meaning: warp:carried_out_at
-        annotations:
-          rosetta_template: "{subject} was carried out at {object}"
-
-  ImplementationStatusEnum:
-    implements: [owl:NamedIndividual]
-    description: "The state of the work as of reported_on. Later reports supersede, within one claimant."
-    permissible_values:
-      planned:
-        description: "Committed to a specific site but not started. Otherwise it is guidance (a recommendation)."
-      in_progress:
-      completed:
-      maintained:
-      abandoned:
-
-  # --- criteria group ----------------------------------------------------------------------
-
-  CriteriaPredicateEnum:
-    implements: [owl:ObjectProperty]
-    description: >-
-      The criteria group's predicate for annotators. In the relation layer it
-      is the sub-property the verdict picks (qualifies_as, does_not_qualify_as)
-      under the abstract warp:assessed_against, and the object is the
-      criteria set (decision D16).
-    permissible_values:
-      qualifies_as:
-        description: "The subject site or project meets the criteria set's definition of the object concept."
-        meaning: warp:qualifies_as
-        annotations:
-          rosetta_template: "{subject} qualifies as {object}"
-
-  CriteriaConceptEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      What is being defined. Each value's meaning is its SKOS concept IRI
-      (project/local_terms.ttl, from vocab/local/criteria-concepts.yaml), so a
-      concept exists once; the concepts are skos:Concept and never owl:Class
-      (decision D14).
-    permissible_values:
-      degraded_area:
-        meaning: concept:degraded_area
-      effective_restoration:
-        meaning: concept:effective_restoration
-
-  CriteriaStatusEnum:
-    implements: [owl:NamedIndividual]
-    permissible_values:
-      draft:
-      adopted:
-      superseded:
-
-  ReferenceBasisEnum:
-    implements: [owl:NamedIndividual]
-    description: "Degraded compared with what?"
-    permissible_values:
-      reference_ecosystem:
-      historical_baseline:
-      potential_natural_state:
-      policy_target:
-
-  EcosystemAttributeEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      Which aspects of an ecosystem a definition assesses: SER's six key
-      ecosystem attributes. PROVISIONAL (proposal Q4): the vocabulary may be
-      replaced by IUCN Red List of Ecosystems criteria, FAO FERM, or whatever
-      the federal process settles on.
-    permissible_values:
-      absence_of_threats:
-      physical_conditions:
-      species_composition:
-      structural_diversity:
-      ecosystem_function:
-      external_exchanges:
-
-  ThresholdKindEnum:
-    implements: [owl:NamedIndividual]
-    description: "How much change makes an area degraded."
-    permissible_values:
-      any_decline:
-      fraction_of_reference:
-      categorical_state:
-      expert_judgement:
-
-  AssessmentUnitEnum:
-    implements: [owl:NamedIndividual]
-    description: "What a criteria set judges: a site, an ecosystem unit, a jurisdiction."
-    permissible_values:
-      site:
-      ecosystem_unit:
-      jurisdiction:
-
-  AssessmentBasisEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      For effectiveness: actions in place (process), moving toward the
-      reference (trajectory), or reached it (outcome).
-    permissible_values:
-      process:
-      trajectory:
-      outcome:
-
-  AssessmentMethodEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      How a verdict was reached. rule_applied: EcoWeaver applying a criteria
-      set to data (a SHACL or SPARQL rule); such a verdict enters as a claim by
-      EcoWeaver like any other, never as an axiom.
-    permissible_values:
-      field_assessment:
-      remote_sensing:
-      rule_applied:
-      expert_judgement:
-      self_reported:
-
-  # ---------------------------------------------------------------------------
-  # Critical appraisal (docs/appraisal.md). Risk of bias describes a study;
-  # it is recorded on StudyAppraisal records, never on statements.
-  # ---------------------------------------------------------------------------
-
+        description: 'The source asserts without giving any basis. Distinct from expert_judgment (a basis
+          was given: someone''s expertise) and from leaving evidence lines empty (which may only mean
+          the annotator did not record one). A sentinel: it records an absence, so it has no meaning and
+          is never exported to RDF (decision D14).'
   YesNoUnclearEnum:
-    implements: [owl:NamedIndividual]
-    description: "The answer to a study design fact (Level 0 appraisal)."
+    implements:
+    - owl:NamedIndividual
+    description: The answer to a study design fact (Level 0 appraisal).
     permissible_values:
-      "yes":
-      "no":
+      'yes': null
+      'no': null
       unclear:
-        description: "The source does not say, or says it ambiguously."
-
+        description: The source does not say, or says it ambiguously.
   StudyDesignEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      A comparative study design, after Christie et al. (2019). Derived from
-      the design facts has_comparator, has_before_period and randomised by
-      scripts/derive_studies.py (warp-study-design/1); annotators never choose
-      it. Each value's evidence_type annotation is the WarpEvidenceTypeEnum
-      value it usually falls under, and the values are candidates for the ECO
-      term request (docs/handoffs.md, packet 1).
+    implements:
+    - owl:NamedIndividual
+    description: A comparative study design, after Christie et al. (2019). Derived from the design facts
+      has_comparator, has_before_period and randomised by scripts/derive_studies.py (warp-study-design/1);
+      annotators never choose it. Each value's evidence_type annotation is the WarpEvidenceTypeEnum value
+      it usually falls under, and the values are candidates for the ECO term request (docs/handoffs.md,
+      packet 1).
     comments:
-      - "No ECO term exists for these designs yet; the drafted request is docs/handoffs.md, packet 1."
+    - No ECO term exists for these designs yet; the drafted request is docs/handoffs.md, packet 1.
     permissible_values:
       after_only:
         title: After
-        description: "No comparator and no data from before the intervention or exposure."
-        annotations: {evidence_type: observational_cross_sectional}
+        description: No comparator and no data from before the intervention or exposure.
+        annotations:
+          evidence_type: observational_cross_sectional
       before_after:
         title: BA
-        description: "Data before and after the intervention or exposure, with no comparator."
-        annotations: {evidence_type: observational_longitudinal}
+        description: Data before and after the intervention or exposure, with no comparator.
+        annotations:
+          evidence_type: observational_longitudinal
       control_impact:
         title: CI
-        description: "A comparator, not assigned at random, with no data from before."
-        annotations: {evidence_type: quasi_experiment}
+        description: A comparator, not assigned at random, with no data from before.
+        annotations:
+          evidence_type: quasi_experiment
       before_after_control_impact:
         title: BACI
-        description: "A comparator, not assigned at random, with data before and after."
-        annotations: {evidence_type: quasi_experiment}
+        description: A comparator, not assigned at random, with data before and after.
+        annotations:
+          evidence_type: quasi_experiment
       randomised_control_impact:
         title: R-CI
-        description: "Treatments assigned at random, with no data from before."
-        annotations: {evidence_type: randomized_experiment}
+        description: Treatments assigned at random, with no data from before.
+        annotations:
+          evidence_type: randomized_experiment
       randomised_before_after_control_impact:
         title: R-BACI
-        description: "Treatments assigned at random, with data before and after."
-        annotations: {evidence_type: randomized_experiment}
+        description: Treatments assigned at random, with data before and after.
+        annotations:
+          evidence_type: randomized_experiment
       other:
-        description: "The facts contradict each other (randomised with no comparator)."
-
+        description: The facts contradict each other (randomised with no comparator).
   AppraisalLevelEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      How a StudyAppraisal was made. Level 0 (the design facts) lives on
-      EcoStudy and has no appraisal record.
+    implements:
+    - owl:NamedIndividual
+    description: How a StudyAppraisal was made. Level 0 (the design facts) lives on EcoStudy and has no
+      appraisal record.
     permissible_values:
       criterion_ratings:
         title: Level 1
-        description: "A rating and a one-line reason for each criterion, with the scheme's questions as guidance."
+        description: A rating and a one-line reason for each criterion, with the scheme's questions as
+          guidance.
       full:
         title: Level 2
-        description: "The scheme's signalling questions answered for each criterion; the scheme's rule gives the proposed rating."
-
+        description: The scheme's signalling questions answered for each criterion; the scheme's rule
+          gives the proposed rating.
   AppraisalCriterionEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      The criteria of the appraisal schemes WARP supports: today the seven of
-      CEECAT v0.3 (Konno, Livoreil and Pullin 2021). A later scheme adds its
-      own values here, not new slots.
+    implements:
+    - owl:NamedIndividual
+    description: 'The criteria of the appraisal schemes WARP supports: today the seven of CEECAT v0.3
+      (Konno, Livoreil and Pullin 2021). A later scheme adds its own values here, not new slots.'
     comments:
-      - "SEVCO 3.0 codes checked against their definitions in the HL7 EBM-on-FHIR risk-of-bias value set (181524), 2026-12-12. CEECAT groups biases by when they arise, so none is an exact match."
-      - "Definitions paraphrased from Konno et al. 2024, doi:10.1186/s13750-024-00324-7; criterion applicability follows CEECAT v0.3."
+    - SEVCO 3.0 codes checked against their definitions in the HL7 EBM-on-FHIR risk-of-bias value set
+      (181524), 2026-12-12. CEECAT groups biases by when they arise, so none is an exact match.
+    - Definitions paraphrased from Konno et al. 2024, doi:10.1186/s13750-024-00324-7; criterion applicability
+      follows CEECAT v0.3.
     permissible_values:
       confounding:
         title: Confounding
-        close_mappings: [SEVCO:00016]
-        description: "CEECAT criterion 1: other causes of the outcome differ between comparison groups, distorting the estimated intervention or exposure effect."
+        close_mappings:
+        - SEVCO:00016
+        description: 'CEECAT criterion 1: other causes of the outcome differ between comparison groups,
+          distorting the estimated intervention or exposure effect.'
       post_selection:
         title: Post-intervention/exposure selection
-        related_mappings: [SEVCO:00002, SEVCO:00019]
-        description: "CEECAT criterion 2: selection or loss after intervention/exposure changes which subjects, areas or observations contribute to the comparison."
+        related_mappings:
+        - SEVCO:00002
+        - SEVCO:00019
+        description: 'CEECAT criterion 2: selection or loss after intervention/exposure changes which
+          subjects, areas or observations contribute to the comparison.'
       misclassified_comparison:
         title: Misclassified comparison
-        close_mappings: [SEVCO:00043]
-        description: "CEECAT criterion 3: errors in classifying or measuring exposure/intervention distort comparison groups. Applies to observational studies."
+        close_mappings:
+        - SEVCO:00043
+        description: 'CEECAT criterion 3: errors in classifying or measuring exposure/intervention distort
+          comparison groups. Applies to observational studies.'
       performance:
         title: Performance
-        close_mappings: [SEVCO:00017]
-        description: "CEECAT criterion 4: departures from intended treatment or unequal additional treatment distort the experimental comparison."
+        close_mappings:
+        - SEVCO:00017
+        description: 'CEECAT criterion 4: departures from intended treatment or unequal additional treatment
+          distort the experimental comparison.'
       detection:
         title: Detection
-        close_mappings: [SEVCO:00042]
-        description: "CEECAT criterion 5: outcome observation or measurement systematically differs from the intended measurement or between comparison groups."
+        close_mappings:
+        - SEVCO:00042
+        description: 'CEECAT criterion 5: outcome observation or measurement systematically differs from
+          the intended measurement or between comparison groups.'
       outcome_reporting:
         title: Outcome reporting
-        close_mappings: [SEVCO:00024]
-        description: "CEECAT criterion 6: selecting which outcomes or results to report distorts the available evidence."
+        close_mappings:
+        - SEVCO:00024
+        description: 'CEECAT criterion 6: selecting which outcomes or results to report distorts the available
+          evidence.'
       outcome_assessment:
         title: Outcome assessment
-        close_mappings: [SEVCO:00021]
-        description: "CEECAT criterion 7: inappropriate analytical choices or statistical errors distort the estimated effect."
-
+        close_mappings:
+        - SEVCO:00021
+        description: 'CEECAT criterion 7: inappropriate analytical choices or statistical errors distort
+          the estimated effect.'
   RiskOfBiasRatingEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      A risk-of-bias rating for one criterion, or overall. No numeric scores
-      (CEE Guidelines Section 7).
+    implements:
+    - owl:NamedIndividual
+    description: A risk-of-bias rating for one criterion, or overall. No numeric scores (CEE Guidelines
+      Section 7).
     permissible_values:
-      low:
-      medium:
-      high:
+      low: null
+      medium: null
+      high: null
       not_applicable:
-        description: "The criterion does not apply to this design (CEECAT criteria 3 and 4)."
-
+        description: The criterion does not apply to this design (CEECAT criteria 3 and 4).
   SignallingResponseEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      An answer to a signalling question (Level 2). Unclear is stored as
-      unclear: which branch it follows belongs to the question in the scheme,
-      so a later rule version can treat it differently.
+    implements:
+    - owl:NamedIndividual
+    description: 'An answer to a signalling question (Level 2). Unclear is stored as unclear: which branch
+      it follows belongs to the question in the scheme, so a later rule version can treat it differently.'
     permissible_values:
-      "yes":
-      seemingly_yes:
-      seemingly_no:
-      "no":
-      unclear:
-      not_applicable:
-
+      'yes': null
+      seemingly_yes: null
+      seemingly_no: null
+      'no': null
+      unclear: null
+      not_applicable: null
   PredictedBiasEnum:
-    implements: [owl:NamedIndividual]
-    description: "The predicted direction and size of a bias (CEECAT's optional question on each criterion)."
+    implements:
+    - owl:NamedIndividual
+    description: The predicted direction and size of a bias (CEECAT's optional question on each criterion).
     permissible_values:
       intervention_intolerably_favoured:
-        description: "Intervention or exposure intolerably favoured."
+        description: Intervention or exposure intolerably favoured.
       intervention_tolerably_favoured:
-        description: "Intervention or exposure tolerably favoured."
-      comparator_intolerably_favoured:
-      comparator_tolerably_favoured:
-      intolerably_towards_no_effect:
-      tolerably_towards_no_effect:
-      intolerably_away_from_no_effect:
-      tolerably_away_from_no_effect:
-      unpredictable:
-
+        description: Intervention or exposure tolerably favoured.
+      comparator_intolerably_favoured: null
+      comparator_tolerably_favoured: null
+      intolerably_towards_no_effect: null
+      tolerably_towards_no_effect: null
+      intolerably_away_from_no_effect: null
+      tolerably_away_from_no_effect: null
+      unpredictable: null
   AppraisalStatusEnum:
-    implements: [owl:NamedIndividual]
-    description: "Where an appraisal stands in dual appraisal and reconciliation."
+    implements:
+    - owl:NamedIndividual
+    description: Where an appraisal stands in dual appraisal and reconciliation.
     permissible_values:
       independent:
-        description: "One appraiser's own appraisal, made blind to the other."
+        description: One appraiser's own appraisal, made blind to the other.
       consensus:
-        description: "Agreed by the appraisers from two or more independent appraisals."
+        description: Agreed by the appraisers from two or more independent appraisals.
       adjudicated:
-        description: "Settled by a third person where the appraisers could not agree."
+        description: Settled by a third person where the appraisers could not agree.
       superseded:
-        description: "Replaced by a later appraisal of the same study; kept for the record."
-
+        description: Replaced by a later appraisal of the same study; kept for the record.
   StudyLinkRelationEnum:
-    implements: [owl:NamedIndividual]
-    description: "How two local studies are related: a recorded decision, never a computed merge."
+    implements:
+    - owl:NamedIndividual
+    description: 'How two local studies are related: a recorded decision, never a computed merge.'
     permissible_values:
       same_study:
-        description: "Same data, reported more than once. Merged into one canonical study and appraised once."
+        description: Same data, reported more than once. Merged into one canonical study and appraised
+          once.
       overlapping_data:
-        description: "Part of the data is shared (a subset, a re-analysis). Kept apart; synthesis must not count the shared data twice."
+        description: Part of the data is shared (a subset, a re-analysis). Kept apart; synthesis must
+          not count the shared data twice.
       continuation:
-        description: "Same site and design, later years. Separate studies, linked."
+        description: Same site and design, later years. Separate studies, linked.
       distinct:
-        description: "Checked and found to be different. Suppresses the candidate pair."
-
+        description: Checked and found to be different. Suppresses the candidate pair.
   AssertionMethodEnum:
-    implements: [owl:NamedIndividual]
-    description: >-
-      Whether a person or a pipeline made a record. A model's
-      suggestion a person has confirmed is a manual assertion, with the model
-      listed as a contributor.
+    implements:
+    - owl:NamedIndividual
+    description: Whether a person or a pipeline made a record. A model's suggestion a person has confirmed
+      is a manual assertion, with the model listed as a contributor.
     permissible_values:
       manual:
         meaning: ECO:0000218
-        description: "Manual assertion: made or confirmed by a person."
+        description: 'Manual assertion: made or confirmed by a person.'
       automatic:
         meaning: ECO:0000203
-        description: "Automatic assertion: made by a pipeline and not yet confirmed by a person."
-
-
-## =============================================================================
-## SLOTS shared across classes
-## =============================================================================
-
-slots:
-  scope:
-    description: >-
-      Semantic unit type of what is stated or proposed. Part of a
-      proposition's identity; copied onto statements so propositions can be
-      derived from them.
-    range: SemanticUnitScopeEnum
-
-  modality:
-    description: >-
-      Whether the statement reports (observed), infers (inferred) or
-      forecasts (anticipated). Different from hedging, which is
-      causal_language: hedging is how sure the speaker sounds, modality is
-      what kind of statement it is. A proposition projects to OWL only when
-      every statement grouped under it is observed (decision D15).
-    range: ModalityEnum
-
-  context:
-    description: >-
-      Conditions under which the statement is said to hold (scope
-      conditions), as the source gives them. Shared by every predicate group.
-    range: ContextAnnotation   # CAMO
-    inlined: true
-
-  ecosystem_context:
-    description: >-
-      The KIND of ecosystem the statement is about, as one of CAMO's IUCN
-      Global Ecosystem Typology functional groups (warm_temperate_forests,
-      coastal_saltmarshes_and_reedbeds). Not a place: "Florida" or "the
-      Mediterranean coast of Israel" go in `place` (R19).
-    range: EcosystemFunctionalGroupEnum   # CAMO
-
-  place:
-    description: >-
-      The REGION the statement is about, as an IRI from a registered place
-      scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK);
-      a Wikidata item for a municipality, park, lake or territory (wd:Q...);
-      a GeoNames or Getty TGN entry where Wikidata has none; an ENVO
-      ecoregion individual; or, failing all of these, a locally minted
-      place: concept (vocab/local/places.yaml). Never a bare name, never a
-      coordinate pair standing in for an area. Not the kind of ecosystem,
-      which is ecosystem_context. Part of the identity key for tolerance and
-      cost statements (decision D18). How to find an IRI: docs/values.md.
-    range: uriorcurie
-    multivalued: true
-    annotations:
-      warp_allowed_prefixes: "ISO3166-2 wd geonames tgn ENVO place"
-
-  temporal_extent:
-    description: >-
-      The temporal window over which the stated effect or condition was
-      observed (CAMO TemporalExtent). Not a calendar period: dated periods use
-      Period (start and end as ISO 8601 strings).
-    range: TemporalExtent   # CAMO
-    inlined: true
-
-  specified_in:
-    description: >-
-      Plan documents that specify what was, or is to be, done: a recovery
-      strategy, a restoration plan, a work order. Referenced by id, not
-      inlined. Used by strategies and implementation statements.
-    range: EcoDocument
-    multivalued: true
-    inlined: false
-
-  justified_by:
-    description: >-
-      The propositions the guidance cites as its reason, usually causal
-      propositions ("avoid stocking: stocking decreases abundance"). Empty when
-      the source gives no reason. A prediction in the guidance is recorded as
-      its own causal statement (modality anticipated) and cited here; it is
-      never derived from the guidance automatically.
-    range: EcoProposition
-    multivalued: true
-    inlined: false
-
-  explained_by:
-    description: >-
-      Propositions giving the mechanism behind a tolerance, usually causal
-      (saturated soils cause root anoxia, so the species is intolerant of
-      saturation). By reference.
-    range: EcoProposition
-    multivalued: true
-    inlined: false
-
-## =============================================================================
-## CLASSES
-## =============================================================================
-
+        description: 'Automatic assertion: made by a pipeline and not yet confirmed by a person.'
 classes:
-
-  # ---------------------------------------------------------------------------
-  # Container
-  # ---------------------------------------------------------------------------
-
-  StatementSet:
-    description: >-
-      A set of statements with the nodes, propositions, evidence and sources they
-      refer to. The unit of exchange (one file, one export).
-    tree_root: true
+  CoreSetMixin:
+    mixin: true
+    description: Shared core StatementSet container slots (agents, nodes, node definitions, assessments,
+      study results, documents, studies, and appraisals).
     attributes:
       id:
         identifier: true
         required: true
       profile_version:
-        description: "Version of this profile the set conforms to."
-        ifabsent: string(0.8.0)
+        description: Version of this profile the set conforms to.
+        ifabsent: string(0.8.1)
       agents:
-        description: >-
-          People, organizations, communities and software that make, record
-          or assess statements. Referred to by id from contributions and CARE
-          metadata.
+        description: People, organizations, communities and software that make, record or assess statements.
+          Referred to by id from contributions and CARE metadata.
         range: EcoAgent
         multivalued: true
         inlined_as_list: true
       nodes:
-        description: "CAMO node shapes referred to by statements and propositions."
+        description: CAMO node shapes referred to by statements and propositions.
         range: CausalNode
         multivalued: true
         inlined_as_list: true
       node_definitions:
-        description: >-
-          Logical definitions of nodes: which node template each node fills,
-          and with what. Expanded to OWL and DOSDP fill tables by
-          scripts/expand_nodes.py. See docs/node-templates.md.
+        description: 'Logical definitions of nodes: which node template each node fills, and with what.
+          Expanded to OWL and DOSDP fill tables by scripts/expand_nodes.py. See docs/node-templates.md.'
         range: NodeDefinition
         multivalued: true
         inlined_as_list: true
-      strategy_definitions:
-        description: >-
-          Management strategies: ordered bundles of action nodes. Their own
-          list (not node_definitions) because a NodeDefinition list has no
-          type designator to tell a strategy from a filled template.
-          scripts/derive_strategies.py derives each one's canonical node.
-        range: StrategyDefinition
-        multivalued: true
-        inlined_as_list: true
-      site_definitions:
-        description: >-
-          Sites: particulars, each one piece of ground. Emitted as OWL
-          individuals under site: in project/sites.ttl, never classes; geometry
-          is never exported. Their own list for the same reason as strategies.
-        range: SiteDefinition
-        multivalued: true
-        inlined_as_list: true
-
-      # One statements list and one propositions list per predicate group.
-      # See docs/predicate-groups.md to add a group.
-      causal_statements:
-        description: "Causal statements as annotated (one per source assertion)."
-        range: CausalStatement
-        multivalued: true
-        inlined_as_list: true
-      causal_propositions:
-        description: >-
-          Causal propositions: derived by scripts/derive_propositions.py, or
-          written by people as open questions.
-        range: CausalProposition
-        multivalued: true
-        inlined_as_list: true
-      interaction_statements:
-        description: "Biotic interaction statements as annotated."
-        range: InteractionStatement
-        multivalued: true
-        inlined_as_list: true
-      interaction_propositions:
-        description: "Biotic interaction propositions (derived or open questions)."
-        range: InteractionProposition
-        multivalued: true
-        inlined_as_list: true
-
-      recommendation_statements:
-        description: "Guidance statements: do, avoid or consider an action because of an outcome."
-        range: RecommendationStatement
-        multivalued: true
-        inlined_as_list: true
-      recommendation_propositions:
-        description: "Recommendation propositions (derived): one per action, outcome, scope and guidance."
-        range: RecommendationProposition
-        multivalued: true
-        inlined_as_list: true
-
-      tolerance_statements:
-        description: "Tolerance statements: the conditions under which an organism lives."
-        range: ToleranceStatement
-        multivalued: true
-        inlined_as_list: true
-      tolerance_propositions:
-        description: "Tolerance propositions (derived): one per organism, predicate, variable, scope and place."
-        range: ToleranceProposition
-        multivalued: true
-        inlined_as_list: true
-
-      cost_statements:
-        description: "Cost statements: what carrying out an action took."
-        range: CostStatement
-        multivalued: true
-        inlined_as_list: true
-      cost_propositions:
-        description: "Cost propositions (derived): one per action, predicate, object, scope, place, phase and reporting level."
-        range: CostProposition
-        multivalued: true
-        inlined_as_list: true
-
-      implementation_statements:
-        description: "Implementation statements: that a strategy or action was carried out at a site."
-        range: ImplementationStatement
-        multivalued: true
-        inlined_as_list: true
-      implementation_propositions:
-        description: >-
-          Derived projects (grouping records) by scripts/derive_projects.py
-          (warp-impl-identity/1). Each is about a project individual, proj:<id>.
-        range: ImplementationProposition
-        multivalued: true
-        inlined_as_list: true
-      criteria_sets:
-        description: "Versioned definitions (degraded area, effective restoration): information records, not nodes."
-        range: CriteriaSet
-        multivalued: true
-        inlined_as_list: true
-      criteria_statements:
-        description: "Criteria statements: that a site or project meets a criteria set, with a verdict."
-        range: CriteriaStatement
-        multivalued: true
-        inlined_as_list: true
-      criteria_propositions:
-        description: "Criteria propositions (derived, warp-criteria-identity/1)."
-        range: CriteriaProposition
-        multivalued: true
-        inlined_as_list: true
-
       assessments:
-        description: "Synthesis assessments over propositions."
+        description: Synthesis assessments over propositions.
         range: SynthesisAssessment
         multivalued: true
         inlined_as_list: true
       study_results:
-        description: "Summarized study arms or plot groups used as evidence items."
+        description: Summarized study arms or plot groups used as evidence items.
         range: EcoStudyResult
         multivalued: true
         inlined_as_list: true
       documents:
-        description: "Sources referenced by statements and evidence lines."
+        description: Sources referenced by statements and evidence lines.
         range: EcoDocument
         multivalued: true
         inlined_as_list: true
-
-      # Critical appraisal (docs/appraisal.md): information records, not a
-      # predicate group. They derive no propositions and are never OWL axioms.
       studies:
-        description: >-
-          Studies, each grouping the documents that report it, with their
-          design facts (Level 0 appraisal). Canonical studies are derived from
-          study_links by scripts/derive_studies.py (warp-study-identity/1).
+        description: Studies, each grouping the documents that report it, with their design facts (Level
+          0 appraisal). Canonical studies are derived from study_links by scripts/derive_studies.py (warp-study-identity/1).
         range: EcoStudy
         multivalued: true
         inlined_as_list: true
       study_links:
-        description: "Recorded decisions on how two local studies relate (same study, overlapping data, ...)."
+        description: Recorded decisions on how two local studies relate (same study, overlapping data,
+          ...).
         range: StudyLink
         multivalued: true
         inlined_as_list: true
       study_appraisals:
-        description: >-
-          Risk-of-bias appraisals of studies (Levels 1 and 2): independent,
-          consensus or adjudicated. Proposed ratings are derived by
-          scripts/derive_appraisals.py.
+        description: 'Risk-of-bias appraisals of studies (Levels 1 and 2): independent, consensus or adjudicated.
+          Proposed ratings are derived by scripts/derive_appraisals.py.'
         range: StudyAppraisal
         multivalued: true
         inlined_as_list: true
       appraisal_schemes:
-        description: >-
-          Appraisal tools and their versions (CEECAT v0.3), with criteria,
-          questions and rule names. Kept in vocab/appraisal/ and cited by
-          every appraisal.
+        description: Appraisal tools and their versions (CEECAT v0.3), with criteria, questions and rule
+          names. Kept in vocab/appraisal/ and cited by every appraisal.
         range: AppraisalScheme
         multivalued: true
         inlined_as_list: true
-
-  # ---------------------------------------------------------------------------
-  # Statements (SEPIO Statement)
-  # ---------------------------------------------------------------------------
-
+  StatementSet:
+    description: A set of statements with the nodes, propositions, evidence and sources they refer to.
+      The unit of exchange (one file, one export).
+    tree_root: true
+    mixins:
+    - CoreSetMixin
+    attributes:
+      causal_statements:
+        description: Causal statements as annotated (one per source assertion).
+        range: CausalStatement
+        multivalued: true
+        inlined_as_list: true
+      causal_propositions:
+        description: 'Causal propositions: derived by scripts/derive_propositions.py, or written by people
+          as open questions.'
+        range: CausalProposition
+        multivalued: true
+        inlined_as_list: true
+      interaction_statements:
+        description: Biotic interaction statements as annotated.
+        range: InteractionStatement
+        multivalued: true
+        inlined_as_list: true
+      interaction_propositions:
+        description: Biotic interaction propositions (derived or open questions).
+        range: InteractionProposition
+        multivalued: true
+        inlined_as_list: true
   EcoStatement:
     is_a: Statement
     abstract: true
     class_uri: warp:EcoStatement
-    description: >-
-      A SEPIO Statement about an ecological relationship: a claim of purported
-      truth made by a particular agent on a particular occasion. Annotated
-      statements (CausalStatement, InteractionStatement) are in SEPIO
-      Assertion Mode: they put a proposition forward as true and leave
-      direction, strength and score empty. SynthesisAssessment is the
-      Proposition Assessment Mode subclass.
+    description: 'A SEPIO Statement about an ecological relationship: a claim of purported truth made
+      by a particular agent on a particular occasion. Annotated statements (CausalStatement, InteractionStatement)
+      are in SEPIO Assertion Mode: they put a proposition forward as true and leave direction, strength
+      and score empty. SynthesisAssessment is the Proposition Assessment Mode subclass.'
     broad_mappings:
-      - IAO:0000030  # information content entity
+    - IAO:0000030
     comments:
-      - >-
-        Subject, predicate, object and negated are recorded on the statement
-        as annotated, and normalized into a separate Proposition by
-        scripts/derive_propositions.py. SEPIO allows either pattern; WARP
-        uses both, with the Proposition authoritative for identity.
-      - >-
-        No mapping to the SEPIO OWL term for 'statement' yet: the upstream
-        LinkML schema has none (docs/handoffs.md, packet 2).
-      - >-
-        Hedging (how cautiously something is said) belongs to the statement.
-        Scope (what it is said about) belongs to the proposition, and is
-        copied here so propositions can be derived from statements.
+    - Subject, predicate, object and negated are recorded on the statement as annotated, and normalized
+      into a separate Proposition by scripts/derive_propositions.py. SEPIO allows either pattern; WARP
+      uses both, with the Proposition authoritative for identity.
+    - 'No mapping to the SEPIO OWL term for ''statement'' yet: the upstream LinkML schema has none (docs/handoffs.md,
+      packet 2).'
+    - Hedging (how cautiously something is said) belongs to the statement. Scope (what it is said about)
+      belongs to the proposition, and is copied here so propositions can be derived from statements.
     slots:
-      - scope
-      - modality
-      - context
-      - ecosystem_context
-      - place
-      - temporal_extent
-      - specified_in
+    - scope
+    - modality
+    - context
+    - ecosystem_context
+    - place
+    - temporal_extent
+    - specified_in
     slot_usage:
       scope:
         recommended: true
       id:
         identifier: true
-      # Subject, predicate and object point at node CLASSES (and enum values).
-      # Declared annotation properties, so a statement can reference a class
-      # IRI without punning it as an individual (decision D12).
       subject:
         slot_uri: warp:subject
-        implements: [owl:AnnotationProperty]
+        implements:
+        - owl:AnnotationProperty
       predicate:
         slot_uri: warp:predicate
-        implements: [owl:AnnotationProperty]
+        implements:
+        - owl:AnnotationProperty
       object:
         slot_uri: warp:object
-        implements: [owl:AnnotationProperty]
+        implements:
+        - owl:AnnotationProperty
       proposition:
         slot_uri: warp:proposition
         range: EcoProposition
         inlined: false
-        description: >-
-          The proposition this statement puts forward. DERIVED: filled by
-          scripts/derive_propositions.py, never by annotators. Exception:
-          SynthesisAssessment, which targets a chosen proposition.
+        description: 'The proposition this statement puts forward. DERIVED: filled by scripts/derive_propositions.py,
+          never by annotators. Exception: SynthesisAssessment, which targets a chosen proposition.'
         annotations:
           loom_role: calculated
       direction:
@@ -1307,29 +786,29 @@ classes:
         inlined_as_list: true
       contributions:
         slot_uri: warp:contributions
-        description: >-
-          Who made the statement: at least one contribution with role author.
-          Who recorded it goes in recordMetadata, not here.
+        description: 'Who made the statement: at least one contribution with role author. Who recorded
+          it goes in recordMetadata, not here.'
         range: EcoContribution
+        multivalued: true
         inlined_as_list: true
         recommended: true
       recordMetadata:
         slot_uri: warp:recordMetadata
-        description: >-
-          Provenance of this record: who annotated it in EcoWeaver and when
-          (role annotator, dateRecordCreated).
+        description: 'Provenance of this record: who annotated it in EcoWeaver and when (role annotator,
+          dateRecordCreated).'
         range: EcoRecordMetadata
         inlined: true
       statementText:
         slot_uri: warp:statementText
       strength:
         slot_uri: warp:strength
-        range: CertaintyGradeEnum   # CAMO; empty in Assertion Mode, filled by SynthesisAssessment
+        range: CertaintyGradeEnum
       score:
         slot_uri: warp:score
+        range: float
       reportedIn:
         slot_uri: warp:reportedIn
-        description: "The source documents the statement was reported in, by id."
+        description: The source documents the statement was reported in, by id.
         range: EcoDocument
         inlined: false
         multivalued: true
@@ -1341,39 +820,33 @@ classes:
       assertion_method:
         slot_uri: warp:assertion_method
         range: AssertionMethodEnum
-        description: "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
+        description: Manual when a person confirms the assertion; automatic before review. Credit the
+          pipeline as a contributor. Unknown is left absent.
       source_reported_certainty:
         slot_uri: warp:source_reported_certainty
         range: CertaintyGradeEnum
-        description: "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
+        description: The source's own certainty grade, preserved without conversion to evidence strength,
+          study quality or synthesis certainty.
       original_text:
-        description: >-
-          The statement as worded in its source (verbatim sentence, notebook line,
-          transcript passage). Distinct from statementText, which is the
-          normalized rendering.
+        description: The statement as worded in its source (verbatim sentence, notebook line, transcript
+          passage). Distinct from statementText, which is the normalized rendering.
       source_spans:
-        description: "Text spans grounding the statement in its source document."
-        range: TextSpan           # CAMO
+        description: Text spans grounding the statement in its source document.
+        range: TextSpan
         multivalued: true
         inlined_as_list: true
       care:
-        description: >-
-          Consent, access and governance metadata. Required for statements
-          whose author is an Indigenous knowledge holder or community member
-          (checked by scripts/check_statements.py).
+        description: Consent, access and governance metadata. Required for statements whose author is
+          an Indigenous knowledge holder or community member (checked by scripts/check_statements.py).
         range: CareMetadata
         inlined: true
-
   CausalStatement:
     is_a: EcoStatement
     class_uri: warp:CausalStatement
-    description: >-
-      A statement that one ecological state, change or process makes a causal
-      (or associational) difference to another. Subject and object are CAMO
-      node shapes; the predicate is a CAMO predicate, refined by the causal
-      features in predicate_qualifiers.
+    description: A statement that one ecological state, change or process makes a causal (or associational)
+      difference to another. Subject and object are node shapes; the predicate is a WARP causal predicate
+      (WarpCausalPredicateEnum), refined by the causal features in predicate_qualifiers.
     annotations:
-      # Predicate group registry, read by scripts/derive_propositions.py.
       warp_group: causal
       warp_statements_slot: causal_statements
       warp_propositions_slot: causal_propositions
@@ -1383,69 +856,59 @@ classes:
         range: CausalNode
         required: true
       predicate:
-        range: CausalPredicateEnum
+        range: WarpCausalPredicateEnum
         required: true
       object:
         range: CausalNode
         required: true
     attributes:
       negated:
-        description: >-
-          True if the statement asserts that the relationship does NOT hold (a null
-          result). Same convention as CAMO: negated is true iff causal_language
-          is no_relationship.
+        description: 'True if the statement asserts that the relationship does NOT hold (a null result).
+          Same convention as CAMO: negated is true iff causal_language is no_relationship.'
         range: boolean
-        ifabsent: "false"
+        ifabsent: 'false'
       causal_language:
-        description: "How strongly the causal wording commits (statement-level hedging)."
-        range: ClaimStrengthEnum   # CAMO
+        description: How strongly the causal wording commits (statement-level hedging).
+        range: ClaimStrengthEnum
       predicate_qualifiers:
-        description: "What kind of causal relation is asserted."
+        description: What kind of causal relation is asserted.
         range: CausalPredicateQualifiers
         inlined: true
       comparator:
-        description: "What the effect was assessed relative to."
-        range: ComparatorAnnotation   # CAMO
+        description: What the effect was assessed relative to.
+        range: ComparatorAnnotation
         multivalued: true
         inlined_as_list: true
       dose:
-        description: >-
-          The reported level or range of the subject intervention or driver,
-          using CAMO's quantity type. A condition of this statement, not a
-          node definition or part of proposition identity.
-        range: QuantityValue          # CAMO
+        description: The reported level or range of the subject intervention or driver, using CAMO's quantity
+          type. A condition of this statement, not a node definition or part of proposition identity.
+        range: QuantityValue
         inlined: true
         slot_uri: camo:dose
       dose_level:
-        description: >-
-          The subject driver's reported ordinal level. Use alone for a named
-          level without a number, or with dose when the source supplies both.
-          A condition of this statement, not part of proposition identity.
-        range: DoseLevelEnum          # CAMO
+        description: The subject driver's reported ordinal level. Use alone for a named level without
+          a number, or with dose when the source supplies both. A condition of this statement, not part
+          of proposition identity.
+        range: DoseLevelEnum
         slot_uri: camo:dose_level
-      # context, ecosystem_context and temporal_extent are shared slots on
-      # EcoStatement.
       camo_edge_id:
-        description: "Identifier of the CAMO CausalEdge this statement was migrated or projected from."
-
+        description: Identifier of the CAMO CausalEdge this statement was migrated or projected from.
   CausalPredicateQualifiers:
-    description: >-
-      The predicate layer of a causal statement: the philosophical account invoked
-      and the causal features of the asserted relation. A simple predicate
-      (camo:prevents) plus these qualifiers, following the Biolink pattern,
-      because an RDF predicate is a single IRI. Fields mirror CAMO CausalEdge
-      Layers 2-3; 'direction' and 'strength' are renamed to avoid colliding
-      with SEPIO's evidential direction and strength.
+    description: 'The predicate layer of a causal statement: the philosophical account invoked and the
+      causal features of the asserted relation. A simple predicate (warp:decreases) plus these qualifiers,
+      following the Biolink pattern, because an RDF predicate is a single IRI. Fields mirror CAMO CausalEdge
+      Layers 2-3; ''direction'' and ''strength'' are renamed to avoid colliding with SEPIO''s evidential
+      direction and strength.'
     attributes:
       philosophical_accounts:
-        range: PhilosophicalAccountEnum   # CAMO
+        range: PhilosophicalAccountEnum
         multivalued: true
       necessity:
         range: FeatureAssertionEnum
       sufficiency:
         range: FeatureAssertionEnum
       causal_direction:
-        description: "CAMO 'direction' (renamed)."
+        description: CAMO 'direction' (renamed).
         range: DirectionAnnotation
         inlined: true
       temporal_ordering:
@@ -1457,7 +920,7 @@ classes:
         range: ModerationAnnotation
         inlined: true
       effect_strength:
-        description: "CAMO 'strength' (renamed)."
+        description: CAMO 'strength' (renamed).
         range: StrengthAnnotation
         inlined: true
       specificity:
@@ -1474,73 +937,61 @@ classes:
         range: ReversibilityEnum
       proportionality:
         range: FeatureAssertionEnum
-
   SynthesisAssessment:
     is_a: EcoStatement
     class_uri: warp:SynthesisAssessment
-    description: >-
-      A statement in SEPIO Proposition Assessment Mode, about the state of the
-      evidence for a proposition across many statements. Usually made by a
-      synthesis pipeline or review team. Replaces CAMO EvidenceBaseAssessmentEdge.
+    description: A statement in SEPIO Proposition Assessment Mode, about the state of the evidence for
+      a proposition across many statements. Usually made by a synthesis pipeline or review team. Replaces
+      CAMO EvidenceBaseAssessmentEdge.
     slot_usage:
       proposition:
         required: true
-        description: "The proposition being assessed (chosen, not derived)."
+        description: The proposition being assessed (chosen, not derived).
       direction:
-        range: EvidenceDirectionEnum   # restated: gen-owl does not inherit it from EcoStatement
+        range: EvidenceDirectionEnum
         required: true
       strength:
-        range: CertaintyGradeEnum   # CAMO
+        range: CertaintyGradeEnum
         required: true
     attributes:
       evidence_balance:
-        range: EvidenceBalanceEnum   # CAMO
-
+        range: EvidenceBalanceEnum
   CareMetadata:
-    description: >-
-      Governance metadata in the spirit of the CARE principles: who holds the
-      knowledge, under what consent, and how it may be shared.
+    description: 'Governance metadata in the spirit of the CARE principles: who holds the knowledge, under
+      what consent, and how it may be shared.'
     attributes:
       knowledge_holders:
-        description: >-
-          People or groups recognised as holding this knowledge, by agent id.
-          Often the statement's author, but not always: knowledge relayed by
-          a community member may be held by an elder or by the community.
+        description: 'People or groups recognised as holding this knowledge, by agent id. Often the statement''s
+          author, but not always: knowledge relayed by a community member may be held by an elder or by
+          the community.'
         range: EcoAgent
         multivalued: true
         inlined: false
       community:
-        description: "Community or nation with authority over the knowledge."
+        description: Community or nation with authority over the knowledge.
       consent_reference:
-        description: "Pointer to the consent or agreement under which the statement was recorded."
+        description: Pointer to the consent or agreement under which the statement was recorded.
       access_level:
-        description: "How the statement may be shared and reused."
+        description: How the statement may be shared and reused.
         range: AccessLevelEnum
         required: true
       local_contexts_labels:
-        description: "Local Contexts TK/BC label or notice URIs, where applied."
+        description: Local Contexts TK/BC label or notice URIs, where applied.
         range: uri
         multivalued: true
       protocols:
-        description: "Community protocols governing use, in the community's words."
-
-  # ---------------------------------------------------------------------------
-  # Propositions (derived)
-  # ---------------------------------------------------------------------------
-
+        description: Community protocols governing use, in the community's words.
   EcoProposition:
     is_a: Proposition
     abstract: true
     class_uri: warp:EcoProposition
-    description: >-
-      The possible fact a statement puts forward, independent of who asserts it.
-      Derived by grouping statements under a versioned identity rule, or written
-      by people as an open question. Each predicate group has a concrete
-      subclass that constrains subject, predicate and object.
+    description: The possible fact a statement puts forward, independent of who asserts it. Derived by
+      grouping statements under a versioned identity rule, or written by people as an open question. Each
+      predicate group has a concrete subclass that constrains subject, predicate and object.
     comments:
-      - "No mapping to the SEPIO OWL term for 'proposition' yet (docs/handoffs.md, packet 2)."
+    - No mapping to the SEPIO OWL term for 'proposition' yet (docs/handoffs.md, packet 2).
     slots:
-      - scope
+    - scope
     slot_usage:
       scope:
         required: true
@@ -1548,13 +999,16 @@ classes:
         identifier: true
       subject:
         slot_uri: warp:subject
-        implements: [owl:AnnotationProperty]
+        implements:
+        - owl:AnnotationProperty
       predicate:
         slot_uri: warp:predicate
-        implements: [owl:AnnotationProperty]
+        implements:
+        - owl:AnnotationProperty
       object:
         slot_uri: warp:object
-        implements: [owl:AnnotationProperty]
+        implements:
+        - owl:AnnotationProperty
       negated:
         slot_uri: warp:negated
       propositionText:
@@ -1566,48 +1020,37 @@ classes:
         range: PropositionStatusEnum
         required: true
       raised_as_question:
-        description: >-
-          True if people created this proposition as an open question before
-          any statement asserted it. Such propositions keep their id and are never
-          deleted by re-derivation; they revert to open_question if their
-          statements are removed.
+        description: True if people created this proposition as an open question before any statement
+          asserted it. Such propositions keep their id and are never deleted by re-derivation; they revert
+          to open_question if their statements are removed.
         range: boolean
       identity_key:
-        description: "The normalized key that defines this proposition under the identity rule."
+        description: The normalized key that defines this proposition under the identity rule.
       identity_rule_version:
-        description: >-
-          Which identity rule produced this grouping. Changing the rule
-          regroups statements, so it must be recorded.
+        description: Which identity rule produced this grouping. Changing the rule regroups statements,
+          so it must be recorded.
       derived_from_statements:
-        description: "Statements grouped under this proposition."
+        description: Statements grouped under this proposition.
         range: EcoStatement
         multivalued: true
         inlined: false
-
   CausalProposition:
     is_a: EcoProposition
     class_uri: warp:CausalProposition
-    description: "A proposition put forward by causal statements."
+    description: A proposition put forward by causal statements.
     slot_usage:
       subject:
         range: CausalNode
       predicate:
-        range: CausalPredicateEnum
+        range: WarpCausalPredicateEnum
       object:
         range: CausalNode
-
-  # ---------------------------------------------------------------------------
-  # Predicate group: biotic interactions (worked example of adding a group,
-  # see docs/predicate-groups.md)
-  # ---------------------------------------------------------------------------
-
   InteractionStatement:
     is_a: EcoStatement
     class_uri: warp:InteractionStatement
-    description: >-
-      A statement that organisms of one population interact with organisms of
-      another in a particular way: eating, pollinating, parasitizing. Subject
-      and object are population nodes (template population_of_taxon).
+    description: 'A statement that organisms of one population interact with organisms of another in a
+      particular way: eating, pollinating, parasitizing. Subject and object are population nodes (template
+      population_of_taxon).'
     annotations:
       warp_group: interaction
       warp_statements_slot: interaction_statements
@@ -1625,30 +1068,27 @@ classes:
         required: true
     attributes:
       negated:
-        description: "True if the statement asserts the interaction does NOT occur."
+        description: True if the statement asserts the interaction does NOT occur.
         range: boolean
-        ifabsent: "false"
+        ifabsent: 'false'
       predicate_qualifiers:
-        description: "How the interaction affects each partner."
+        description: How the interaction affects each partner.
         range: InteractionQualifiers
         inlined: true
-
   InteractionQualifiers:
-    description: >-
-      The predicate layer of an interaction statement: the sign of the effect on
-      each partner (+/- for predation, +/+ for mutualism, and so on).
+    description: 'The predicate layer of an interaction statement: the sign of the effect on each partner
+      (+/- for predation, +/+ for mutualism, and so on).'
     attributes:
       effect_on_subject:
-        description: "Effect of the interaction on the subject population."
+        description: Effect of the interaction on the subject population.
         range: InteractionEffectEnum
       effect_on_object:
-        description: "Effect of the interaction on the object population."
+        description: Effect of the interaction on the object population.
         range: InteractionEffectEnum
-
   InteractionProposition:
     is_a: EcoProposition
     class_uri: warp:InteractionProposition
-    description: "A proposition put forward by biotic interaction statements."
+    description: A proposition put forward by biotic interaction statements.
     slot_usage:
       subject:
         range: CausalNode
@@ -1656,1053 +1096,56 @@ classes:
         range: InteractionPredicateEnum
       object:
         range: CausalNode
-
-  # ---------------------------------------------------------------------------
-  # Predicate group: recommendation
-  # (docs/proposals/warp-proposals-0.4.html section 5)
-  # ---------------------------------------------------------------------------
-
-  RecommendationStatement:
-    is_a: EcoStatement
-    class_uri: warp:RecommendationStatement
-    description: >-
-      Guidance: a source tells someone to do, avoid or consider an action
-      because of an outcome. The subject is the action as the source names it
-      (an action node, or a management strategy node), never the
-      recommender: who gave the advice is the claimant (the author
-      contribution), as in every group. The object is the outcome node, a
-      change or target state. The advice is in predicate_qualifiers.guidance.
-      Annotator's test: is the source telling someone what to do, or
-      describing what happens? Describing is a causal statement.
-    annotations:
-      warp_group: recommendation
-      warp_statements_slot: recommendation_statements
-      warp_propositions_slot: recommendation_propositions
-      warp_proposition_class: RecommendationProposition
-      warp_identity_extras: predicate_qualifiers.guidance
-    slots:
-      - justified_by
-    slot_usage:
-      subject:
-        range: CausalNode
-        required: true
-        description: "The action, or strategy, as the source names it."
-      predicate:
-        range: RecommendationPredicateEnum
-        required: true
-      object:
-        range: CausalNode
-        required: true
-        description: "The outcome: a change or target state."
-    attributes:
-      predicate_qualifiers:
-        description: "The guidance, its force, priority, timing and contribution."
-        range: RecommendationQualifiers
-        inlined: true
-        required: true
-
-  RecommendationQualifiers:
-    class_uri: warp:RecommendationQualifiers
-    description: >-
-      The predicate layer of a recommendation statement. Only guidance is in
-      the identity key; force, priority, timing and contribution vary across
-      the statements of one proposition.
-    attributes:
-      guidance:
-        description: "Do, avoid or consider. In the identity key."
-        range: GuidanceEnum
-        required: true
-      deontic_force:
-        description: "How strongly the guidance binds: required (a legal duty), recommended, suggested, optional."
-        range: DeonticForceEnum
-      priority:
-        description: >-
-          The priority on the source's own scale (DFO High / Medium / Low;
-          ECCC Urgent / Necessary / Beneficial), as a ScaledValue with scale
-          and concept IRIs from vocab/scales.yaml.
-        range: ScaledValue
-        inlined: true
-      timing_of_influence:
-        description: "When the action takes effect, on the source's scale (DFO Immediate / Medium / Future)."
-        range: ScaledValue
-        inlined: true
-      contribution:
-        description: "Direct, or a precursor to actions that act on the outcome."
-        range: ContributionEnum
-
-  RecommendationProposition:
-    is_a: EcoProposition
-    class_uri: warp:RecommendationProposition
-    description: >-
-      A proposition put forward by recommendation statements: this guidance,
-      about this action, for this outcome, at this scope. Two agencies giving
-      the same guidance share one; "do" and "avoid" for the same action and
-      outcome are two, which may cite the same causal proposition: agreement
-      about how the world works, disagreement about what to do.
-    slot_usage:
-      subject:
-        range: CausalNode
-      predicate:
-        range: RecommendationPredicateEnum
-      object:
-        range: CausalNode
-    attributes:
-      predicate_qualifiers:
-        description: "The identity extra this proposition was grouped by (guidance)."
-        range: RecommendationQualifiers
-        inlined: true
-
-  # ---------------------------------------------------------------------------
-  # Predicate group: tolerance
-  # (docs/proposals/warp-proposals-0.4.html section 7)
-  # ---------------------------------------------------------------------------
-
-  ToleranceStatement:
-    is_a: EcoStatement
-    class_uri: warp:ToleranceStatement
-    description: >-
-      The conditions under which a taxon establishes, persists or performs: the
-      soil pH it tolerates, the moisture regime it prefers, the salinity that
-      excludes it. A disposition of the organism, not a change in one thing
-      bringing a change in another, which is why it is not a causal
-      statement. Subject: a taxon, population or life stage node. Object: a
-      quality_of_environmental_material node, or for has_habitat an ENVO
-      habitat or environment node (scripts/check_tolerance.py). The range,
-      optimum, class value and curve are qualifiers, not in the identity key,
-      so every source's range for "pH of soil" meets in one proposition.
-      Annotator's test: is the source saying under what conditions the
-      organism can live, or what changes what?
-    annotations:
-      warp_group: tolerance
-      warp_statements_slot: tolerance_statements
-      warp_propositions_slot: tolerance_propositions
-      warp_proposition_class: ToleranceProposition
-      warp_identity_extras: place
-    slots:
-      - explained_by
-    slot_usage:
-      subject:
-        range: CausalNode
-        required: true
-        description: "The organism: a taxon, population or life stage node."
-      predicate:
-        range: TolerancePredicateEnum
-        required: true
-      object:
-        range: CausalNode
-        required: true
-        description: "A quality_of_environmental_material node, or an ENVO habitat node for has_habitat."
-      place:
-        description: >-
-          In the identity key for this group: indicator ratings are assigned by
-          region, so a species rated differently in two regions is two
-          propositions, not a contradiction.
-    attributes:
-      predicate_qualifiers:
-        description: "Range, optimum, class value, response and curve."
-        range: ToleranceQualifiers
-        inlined: true
-
-  ToleranceQualifiers:
-    class_uri: warp:ToleranceQualifiers
-    description: >-
-      The predicate layer of a tolerance statement. None of it is in the
-      identity key: two sources giving pH 6.0 to 8.5 and 6.5 to 8.0 agree that
-      pH limits the species and differ on where, so they derive one
-      proposition with two ranges. Never converted between units silently.
-    attributes:
-      range:
-        description: "The range of the variable. Either end may be open."
-        range: QuantityRange
-        inlined: true
-      optimum:
-        description: "The optimum value, mostly with prefers."
-        range: Quantity
-        inlined: true
-      class_value:
-        description: >-
-          A value on the source's own scale (Ellenberg R, EIVE, USDA
-          low / medium / high, wetland indicator OBL to UPL), with scale and
-          concept IRIs from vocab/scales.yaml; a practitioner's "wet" has a
-          value and no scale.
-        range: ScaledValue
-        inlined: true
-      response:
-        description: "What the range was judged against: occurrence, germination, establishment, growth, survival, reproduction."
-        range: ToleranceResponseEnum
-      response_curve:
-        description: >-
-          Habitat suitability breakpoints, in order: x strictly increasing
-          (checked by scripts/check_tolerance.py), suitability in [0, 1], x in
-          the unit of `range`. A model's combination rule (geometric mean,
-          minimum) is not a statement: record it on the EcoStudyResult.
-        range: CurvePoint
-        multivalued: true
-        inlined_as_list: true
-        list_elements_ordered: true
-
-  ToleranceProposition:
-    is_a: EcoProposition
-    class_uri: warp:ToleranceProposition
-    description: >-
-      A proposition put forward by tolerance statements: this organism, this
-      predicate, this variable, at this scope, in this place.
-    slots:
-      - place
-    slot_usage:
-      subject:
-        range: CausalNode
-      predicate:
-        range: TolerancePredicateEnum
-      object:
-        range: CausalNode
-
-  # ---------------------------------------------------------------------------
-  # Predicate group: cost
-  # (docs/proposals/warp-proposals-0.4.html section 8)
-  # Qualifiers follow the five cost reporting standards of Iacona et al. 2018.
-  # ---------------------------------------------------------------------------
-
-  CostStatement:
-    is_a: EcoStatement
-    class_uri: warp:CostStatement
-    description: >-
-      What carrying out an action took (money, staff and volunteer time,
-      equipment and materials) with the context needed to read the number.
-      Subject: an action or strategy node, the same kind of node the
-      recommendation group uses, so a recommendation and the cost of
-      following it meet. Object: a cost category for incurs_cost, an action or
-      strategy node for costs_relative_to (checked by scripts/check_cost.py).
-      A source reporting one total gives one statement with object total; a
-      breakdown gives one statement per category. Annotator's test: is the
-      source saying what an action took, or what it did?
-    annotations:
-      warp_group: cost
-      warp_statements_slot: cost_statements
-      warp_propositions_slot: cost_propositions
-      warp_proposition_class: CostProposition
-      warp_identity_extras: place predicate_qualifiers.phase predicate_qualifiers.reporting_level
-    slot_usage:
-      subject:
-        range: CausalNode
-        required: true
-        description: "The action or strategy node."
-      predicate:
-        range: CostPredicateEnum
-        required: true
-      object:
-        required: true
-        description: >-
-          A CostCategoryEnum value (not unknown) for incurs_cost; an action or
-          strategy node for costs_relative_to. No costcat: IRIs: the category
-          reaches RDF through the predicate (R16).
-        any_of:
-          - range: CostCategoryEnum
-          - range: CausalNode
-      place:
-        description: >-
-          In the identity key for this group: costs from different regions
-          never merge silently. The region, not the functional group.
-    attributes:
-      predicate_qualifiers:
-        description: "Amount, effort or ratio, with scale, phase, level, categories and basis."
-        range: CostQualifiers
-        inlined: true
-        required: true
-      period:
-        description: "When the costs were incurred (ISO 8601 start and optional end)."
-        range: Period
-        inlined: true
-      outcome_reported:
-        description: >-
-          Causal statements from the same source about what the spending
-          achieved: the bridge to cost-effectiveness. By reference.
-        range: EcoStatement
-        multivalued: true
-        inlined: false
-      starting_conditions:
-        description: "Initial abundance or cover, as the source gives it."
-      cost_bearer:
-        description: "Who paid. May not be the claimant."
-        range: EcoAgent
-        inlined: false
-      transferred_from:
-        description: >-
-          DERIVED by scripts/transfer_costs.py: the cost statement this one
-          was adjusted from (to another place, year or currency). Requires
-          transfer_rule.
-        range: CostStatement
-        inlined: false
-      transfer_rule:
-        description: "DERIVED: the versioned transfer rule that adjusted it, e.g. warp-cost-transfer/1."
-      transfer_steps:
-        description: >-
-          DERIVED: the steps the transfer applied, in order ("indexed ILS 2008
-          to 2026", "converted ILS to CAD", "labour re-priced from effort").
-        multivalued: true
-
-  CostQualifiers:
-    class_uri: warp:CostQualifiers
-    description: >-
-      The predicate layer of a cost statement. One of amount, effort or ratio
-      is required; the rules that depend on the predicate (incurs_cost needs
-      amount or effort, plus scale and phase; costs_relative_to needs ratio)
-      are in scripts/check_cost.py, because a LinkML rule on CostStatement
-      cannot test slots inside predicate_qualifiers (R3, R4).
-    any_of:
-      - slot_conditions:
-          amount:
-            required: true
-      - slot_conditions:
-          effort:
-            required: true
-      - slot_conditions:
-          ratio:
-            required: true
-    attributes:
-      amount:
-        description: "Standard 4/5: the money, in its original currency and price year."
-        range: MonetaryAmount
-        inlined: true
-      effort:
-        description: >-
-          Standard 4: person-days, litres, machine hours. The most transferable
-          part of a costing: labour can be re-priced at local rates.
-        range: Quantity
-        multivalued: true
-        inlined_as_list: true
-      volunteer_effort:
-        description: "Volunteer time: valuable and often uncounted."
-        range: Quantity
-        inlined: true
-      ratio:
-        description: "For costs_relative_to: the multiple, and what it is per."
-        range: CostRatio
-        inlined: true
-      includes_categories:
-        description: >-
-          Standard 4: which categories a total includes. Required for totals
-          (check_cost.py); unknown is valid and common.
-        range: CostCategoryEnum
-        multivalued: true
-      cost_behaviour:
-        description: "Fixed, variable or mixed."
-        range: CostBehaviourEnum
-      scale:
-        description: >-
-          Standard 3: the scale the total is for (area, length treated).
-          Required for incurs_cost. Always the total with its scale; per-hectare
-          figures are derived, because costs rarely scale linearly.
-        range: Quantity
-        multivalued: true
-        inlined_as_list: true
-      count:
-        description: "Standard 3, when the scale is a number of things (46 protected areas): a Count, not a unit."
-        range: Count
-        multivalued: true
-        inlined_as_list: true
-      intensity:
-        description: "Standard 2: how intensively (\"two herbicide passes per year\")."
-      phase:
-        description: "Standard 2: the phase. Required; in the identity key."
-        range: CostPhaseEnum
-        required: true
-      covers_roles:
-        description: >-
-          For a phase-level cost of a strategy: which components (by role) the
-          cost covers.
-        range: StrategyRoleEnum
-        multivalued: true
-      reporting_level:
-        description: "The action's own cost, a program share, or an organization's. In the identity key."
-        range: ReportingLevelEnum
-      cost_basis:
-        description: "Actual expenditure, budget allocation, estimate, quote or payment rate."
-        range: CostBasisEnum
-
-  CostIdentityQualifiers:
-    class_uri: warp:CostIdentityQualifiers
-    description: >-
-      The qualifiers a cost proposition was grouped by (its identity extras):
-      phase and reporting level. Amounts, efforts and scales stay on the
-      statements, where they vary.
-    attributes:
-      phase:
-        range: CostPhaseEnum
-      reporting_level:
-        range: ReportingLevelEnum
-
-  CostProposition:
-    is_a: EcoProposition
-    class_uri: warp:CostProposition
-    description: >-
-      A proposition put forward by cost statements: this action, this
-      category or comparison, at this scope, place, phase and reporting level.
-      Two costings of initial wattle removal in one region at intervention
-      level share one, with two amounts; a synthesis reports their spread.
-    slots:
-      - place
-    slot_usage:
-      subject:
-        range: CausalNode
-      predicate:
-        range: CostPredicateEnum
-      object:
-        any_of:
-          - range: CostCategoryEnum
-          - range: CausalNode
-    attributes:
-      predicate_qualifiers:
-        description: "The identity extras this proposition was grouped by."
-        range: CostIdentityQualifiers
-        inlined: true
-
-  MonetaryAmount:
-    class_uri: warp:MonetaryAmount
-    description: >-
-      Standard 5: money in its original currency and price year. Exported as
-      a named individual (not a blank node), because a transferred cost cites
-      the amount it was computed from. An amount with a value needs currency
-      and price year (check_cost.py); one with no value yet records that the
-      source gives a figure not yet transcribed, and is flagged by the
-      completeness report and refused by transfer.
-    attributes:
-      value:
-        range: decimal
-      currency:
-        description: "ISO 4217 code, always the original currency."
-        pattern: "^[A-Z]{3}$"
-        required: true
-      price_year:
-        description: "The year the costs were incurred (an integer, never xsd:gYear)."
-        range: integer
-      adjustment:
-        description: "Whether the source already adjusted the figure."
-        range: CostAdjustmentEnum
-      adjustment_rate:
-        description: "The rate of that adjustment, as a fraction."
-        range: decimal
-      adjustment_base_year:
-        description: "The base year of that adjustment (missing from the proposal sketch; R5)."
-        range: integer
-      conversion_rate:
-        description: "The exchange rate applied, if the figure was converted (target units per source unit)."
-        range: decimal
-      derived_from_amount:
-        description: >-
-          DERIVED by transfer_costs.py: the IRI of the amount this one was
-          computed from, `<source statement>/predicate_qualifiers/amount`.
-        range: uriorcurie
-
-  CostRatio:
-    class_uri: warp:CostRatio
-    description: "\"A costs about a third of B, per hectare.\""
-    attributes:
-      value:
-        range: decimal
-        required: true
-      basis:
-        description: "What the ratio is per (per_hectare, per_site)."
-
-  # ---------------------------------------------------------------------------
-  # Sites (docs/proposals/warp-proposals-0.4.html, s. 9)
-  # ---------------------------------------------------------------------------
-
-  SiteDefinition:
-    is_a: NodeDefinition
-    class_uri: warp:SiteDefinition
-    description: >-
-      One piece of ground: the place a strategy is carried out, or whose
-      condition is assessed. A node, so any group can point at it, but unlike
-      every other node a particular, not a kind of thing (decisions D7, D11).
-      Its ID is under site:, never node:, and it is written to OWL as a named
-      individual in project/sites.ttl, typed by its ecosystem types, with its
-      label and jurisdiction. Geometry never goes into a generated output.
-      Checked by scripts/check_sites.py.
-    slots:
-      - specified_in
-    slot_usage:
-      template:
-        equals_string: site
-    attributes:
-      label:
-        description: "The site's name as the source gives it."
-      geometry:
-        description: >-
-          GeoJSON or WKT, or a reference to one. May be generalized or withheld
-          under care. GeoJSON must parse as JSON. Never exported.
-      geometry_precision:
-        description: "exact, generalized, centroid, or withheld (then no geometry at all)."
-        range: GeometryPrecisionEnum
-        required: true
-      area:
-        description: "The site's area."
-        range: Quantity
-        inlined: true
-      area_source:
-        description: "Whether the area was reported or computed."
-        range: AreaSourceEnum
-      ecosystem_type:
-        description: >-
-          ENVO environmental system classes; mixed sites are common. Exported
-          as rdf:type: the site is an instance of each.
-        range: uriorcurie
-        multivalued: true
-        annotations:
-          warp_allowed_prefixes: "ENVO"
-      jurisdiction:
-        description: >-
-          An ISO 3166-2 code (CA-SK) where one exists, exported as an IRI; or
-          text where none does, as for many Indigenous territories, exported as
-          a literal.
-      tenure:
-        description: "public, private, indigenous, mixed or unknown."
-        range: TenureEnum
-      care:
-        description: "Governance metadata: private agreements and Indigenous lands need it from the first record."
-        range: CareMetadata
-        inlined: true
-
-  # ---------------------------------------------------------------------------
-  # Predicate group: implementation
-  # ---------------------------------------------------------------------------
-
-  ImplementationStatement:
-    is_a: EcoStatement
-    class_uri: warp:ImplementationStatement
-    description: >-
-      That a strategy (or action) was carried out at a site, over a period, as
-      reported by an implementer, funder, program or researcher (the
-      claimant). Scope is always assertional. Statements about the same work
-      are grouped into a derived project by scripts/derive_projects.py
-      (warp-impl-identity/1), not by the shared identity key. Annotator's
-      test: does the source say this was done, or that it should be done?
-      Planned work is an implementation statement only when committed to a
-      specific site; otherwise it is a recommendation.
-    annotations:
-      warp_group: implementation
-      warp_requires_lists: site_definitions
-      warp_statements_slot: implementation_statements
-      warp_propositions_slot: implementation_propositions
-      warp_proposition_class: ImplementationProposition
-      warp_identity_rule: warp-impl-identity/1
-      warp_derived_by: derive_projects.py
-    slot_usage:
-      subject:
-        range: CausalNode
-        required: true
-        description: "A strategy node (canonical) or an action node."
-      predicate:
-        range: ImplementationPredicateEnum
-        required: true
-      object:
-        range: CausalNode
-        required: true
-        description: "A site (site:<id>), checked by scripts/check_sites.py."
-      scope:
-        equals_string: assertional
-        required: true
-    attributes:
-      predicate_qualifiers:
-        description: "Period, status, area treated, who implemented and funded it, and registry IDs."
-        range: ImplementationQualifiers
-        inlined: true
-        required: true
-
-  ImplementationQualifiers:
-    class_uri: warp:ImplementationQualifiers
-    description: >-
-      The predicate layer of an implementation statement. The plan document is
-      the statement's specified_in.
-    attributes:
-      period:
-        description: "When the work was carried out; an open end means ongoing."
-        range: Period
-        inlined: true
-        required: true
-      status:
-        description: "As of reported_on."
-        range: ImplementationStatusEnum
-        required: true
-      reported_on:
-        description: >-
-          When the claimant reported the status, as an ISO 8601 date string
-          (never LinkML date: xsd:date is not an OWL 2 datatype, D19). Later
-          reports supersede within one claimant.
-        pattern: "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
-      area_treated:
-        description: "May be less than the site. Never divide a site's area among strategies."
-        range: Quantity
-        inlined: true
-      implemented_by:
-        description: "Who did the work. Distinct from the claimant."
-        range: EcoAgent
-        multivalued: true
-        inlined: false
-      funded_by:
-        description: "Who paid for it."
-        range: EcoAgent
-        multivalued: true
-        inlined: false
-      external_ids:
-        description: >-
-          Registry IDs and agreement numbers, as {scheme, value} (D20): not
-          CURIEs, because agreement:0412 is an IRI nobody can resolve, and the
-          matching rule needs the scheme. The strongest matching signal for
-          deriving projects.
-        range: ExternalId
-        multivalued: true
-        inlined_as_list: true
-
-  ExternalId:
-    class_uri: warp:ExternalId
-    description: "An identifier in some registry or agreement scheme."
-    attributes:
-      scheme:
-        description: "The registry or numbering scheme (\"agreement\", a program's registry name)."
-        required: true
-      value:
-        required: true
-
-  ClaimantStatus:
-    class_uri: warp:ClaimantStatus
-    description: "One claimant's latest reported status of a project (latest reported_on within that claimant only)."
-    attributes:
-      claimant:
-        range: EcoAgent
-        inlined: false
-        required: true
-      status:
-        range: ImplementationStatusEnum
-        required: true
-      reported_on:
-        pattern: "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
-      statement:
-        description: "The statement it comes from."
-        range: ImplementationStatement
-        inlined: false
-
-  ClaimantArea:
-    class_uri: warp:ClaimantArea
-    description: "One claimant's reported area treated: disagreements are kept, attributed, not resolved."
-    attributes:
-      claimant:
-        range: EcoAgent
-        inlined: false
-        required: true
-      area:
-        range: Quantity
-        inlined: true
-        required: true
-      statement:
-        range: ImplementationStatement
-        inlined: false
-
-  ImplementationProposition:
-    is_a: EcoProposition
-    class_uri: warp:ImplementationProposition
-    description: >-
-      A derived project, as a grouping record: which implementation statements
-      describe the same work (shared external ID, or same strategy, same site
-      and overlapping periods), with each claimant's status and area kept and
-      attributed, the union of implementers and funders, and the envelope of
-      periods. It is about (IAO:0000136) the project individual, proj:<id>,
-      which is the work itself: an occurrent, typed in project/projects.ttl by
-      its strategy class and located at its site (decision D17). The record and
-      the individual share their local ID.
-    slot_usage:
-      subject:
-        range: CausalNode
-      predicate:
-        range: ImplementationPredicateEnum
-      object:
-        range: CausalNode
-    attributes:
-      about_project:
-        description: "DERIVED: the project individual, proj:<id>, this record is about."
-        slot_uri: IAO:0000136
-        range: uriorcurie
-      period:
-        description: "DERIVED: the envelope of the member statements' periods (open if any is open)."
-        range: Period
-        inlined: true
-      status_by_claimant:
-        description: "DERIVED: each claimant's latest status."
-        range: ClaimantStatus
-        multivalued: true
-        inlined_as_list: true
-      area_by_claimant:
-        description: "DERIVED: each claimant's area treated."
-        range: ClaimantArea
-        multivalued: true
-        inlined_as_list: true
-      implemented_by:
-        description: "DERIVED: the union of the member statements' implementers."
-        range: EcoAgent
-        multivalued: true
-        inlined: false
-      funded_by:
-        description: "DERIVED: the union of their funders."
-        range: EcoAgent
-        multivalued: true
-        inlined: false
-      external_ids:
-        description: "DERIVED: the union of their external IDs."
-        range: ExternalId
-        multivalued: true
-        inlined_as_list: true
-      replaces:
-        description: >-
-          DERIVED: earlier IDs of this project (when a joining statement moved
-          its anchor). Written to OWL as deprecated and replaced by this one.
-        range: uriorcurie
-        multivalued: true
-
-  # ---------------------------------------------------------------------------
-  # Criteria sets and the criteria group
-  # ---------------------------------------------------------------------------
-
-  CriteriaSet:
-    class_uri: warp:CriteriaSet
-    description: >-
-      One body's versioned definition of a concept such as "degraded area": a
-      particular, but an information record, not a node. A stated, versioned
-      test that criteria statements apply, described only by a fixed set of
-      definitional elements plus its verbatim text, so a definition never
-      becomes its own small graph. Taxa, indicator variables and measured
-      values never appear here: they belong in the evidence for a criteria
-      statement. Deliberately not an OWL definition, so a verdict can never be
-      inferred, and a definition can change without any record being
-      rewritten.
-    attributes:
-      id:
-        identifier: true
-        description: "crit:<concept>/<version>, e.g. crit:degraded-area/fed-draft-1."
-      operationalizes:
-        description: "The concept this set defines."
-        range: CriteriaConceptEnum
-        required: true
-      issued_by:
-        description: "Whose definition it is."
-        range: EcoAgent
-        inlined: false
-        required: true
-      version:
-        required: true
-      status:
-        range: CriteriaStatusEnum
-      supersedes:
-        description: "The version this one replaces."
-        range: CriteriaSet
-        inlined: false
-      specified_in:
-        description: "The document the definition is written in."
-        range: EcoDocument
-        inlined: false
-      criteria_text:
-        description: "The definition, verbatim."
-      reference_basis:
-        description: "Degraded compared with what?"
-        range: ReferenceBasisEnum
-      baseline_date:
-        description: "As of when? ISO 8601 year, year-month or date."
-        pattern: "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
-      attributes_assessed:
-        description: "Which aspects count (SER's six attributes; provisional)."
-        range: EcosystemAttributeEnum
-        multivalued: true
-      threshold_kind:
-        description: "How much change makes it degraded?"
-        range: ThresholdKindEnum
-      threshold_text:
-        description: "The threshold as written."
-      human_caused:
-        description: "Must the decline be caused by people?"
-        range: boolean
-      assessment_unit:
-        description: "What is judged: site, ecosystem unit, jurisdiction."
-        range: AssessmentUnitEnum
-      assessment_basis:
-        description: "For effectiveness: process, trajectory or outcome."
-        range: AssessmentBasisEnum
-
-  CriteriaStatement:
-    is_a: EcoStatement
-    class_uri: warp:CriteriaStatement
-    description: >-
-      That a site or project meets (or does not meet) a named, versioned
-      definition, for an assessed period. The subject is a particular: a site
-      individual (degradation) or a project individual (effectiveness), so no
-      subject_proposition and no exactly_one_of rule (decision D17; R7 and R18
-      go away). The verdict is the statement's evidential direction (supports,
-      disputes, neutral) and is required: criteria statements are the one
-      annotated statement that fills it. "Degraded" with no definition named
-      is context, not a criteria statement. Annotator's test: is someone
-      applying a named, versioned definition to a site or project?
-    annotations:
-      warp_group: criteria
-      warp_requires_lists: criteria_sets site_definitions
-      warp_statements_slot: criteria_statements
-      warp_propositions_slot: criteria_propositions
-      warp_proposition_class: CriteriaProposition
-      warp_identity_rule: warp-criteria-identity/1
-      warp_identity_extras: predicate_qualifiers.criteria_set predicate_qualifiers.assessed_period
-    slot_usage:
-      subject:
-        range: CausalNode
-        required: true
-        description: "A site (site:) or project (proj:) individual."
-      predicate:
-        range: CriteriaPredicateEnum
-        required: true
-      object:
-        range: CriteriaConceptEnum
-        required: true
-        description: "The concept. In RDF the relation's object is the criteria set instead (D16)."
-      direction:
-        range: EvidenceDirectionEnum
-        required: true
-        description: "The verdict: supports (qualifies), disputes (does not qualify), neutral."
-    attributes:
-      predicate_qualifiers:
-        description: "Which definition, for which period, by which method."
-        range: CriteriaQualifiers
-        inlined: true
-        required: true
-
-  CriteriaQualifiers:
-    class_uri: warp:CriteriaQualifiers
-    attributes:
-      criteria_set:
-        description: "The definition applied. In the identity key."
-        range: CriteriaSet
-        inlined: false
-        required: true
-      assessed_period:
-        description: "The period assessed: condition changes over time. In the identity key."
-        range: Period
-        inlined: true
-        required: true
-      assessment_method:
-        description: "field_assessment, remote_sensing, rule_applied, expert_judgement, self_reported."
-        range: AssessmentMethodEnum
-
-  CriteriaIdentityQualifiers:
-    class_uri: warp:CriteriaIdentityQualifiers
-    description: "The qualifiers a criteria proposition was grouped by: criteria set and assessed period."
-    attributes:
-      criteria_set:
-        range: CriteriaSet
-        inlined: false
-      assessed_period:
-        range: Period
-        inlined: true
-
-  CriteriaProposition:
-    is_a: EcoProposition
-    class_uri: warp:CriteriaProposition
-    description: >-
-      A proposition put forward by criteria statements: this site or project,
-      this concept, this criteria set, this period. Two assessors applying the
-      same definition and disagreeing share one, one supporting and one
-      disputing; "qualifies under A" and "does not qualify under B" are two,
-      and do not contradict.
-    slot_usage:
-      subject:
-        range: CausalNode
-      predicate:
-        range: CriteriaPredicateEnum
-      object:
-        range: CriteriaConceptEnum
-    attributes:
-      predicate_qualifiers:
-        description: "The identity extras this proposition was grouped by."
-        range: CriteriaIdentityQualifiers
-        inlined: true
-
-  # ---------------------------------------------------------------------------
-  # Node definitions: a CAMO node filled from a node template
-  # ---------------------------------------------------------------------------
-
   NodeDefinition:
-    description: >-
-      Says which node template a node fills and with which terms. The CAMO
-      node stays the annotation record; this is its logical definition.
+    description: Says which node template a node fills and with which terms. The CAMO node stays the annotation
+      record; this is its logical definition.
     attributes:
       node:
-        description: "The CAMO node being defined."
+        description: The CAMO node being defined.
         range: CausalNode
         identifier: true
         required: true
       template:
-        description: "Id of a template in templates/node_templates.yaml."
+        description: Id of a template in templates/node_templates.yaml.
         required: true
       fillers:
-        description: >-
-          One filler per template variable. Required for class_expression
-          templates (checked by scripts/expand_nodes.py); strategies and sites
-          have no variables.
+        description: One filler per template variable. Required for class_expression templates (checked
+          by scripts/expand_nodes.py); strategies and sites have no variables.
         range: TemplateFiller
         multivalued: true
         inlined_as_list: true
       depth:
-        description: >-
-          A refinement (templates' `refinements`): the depth interval the node
-          is about, e.g. 0 to 15 cm. Part of what the node is, but with no
-          ontology class, so the node is a subclass of the template's
-          expression rather than equivalent to it. Only for templates that
-          list it (quality_of_environmental_material).
+        description: 'A refinement (templates'' `refinements`): the depth interval the node is about,
+          e.g. 0 to 15 cm. Part of what the node is, but with no ontology class, so the node is a subclass
+          of the template''s expression rather than equivalent to it. Only for templates that list it
+          (quality_of_environmental_material).'
         range: QuantityRange
         inlined: true
       season:
-        description: >-
-          A refinement: the season the node is about ("growing season",
-          "spring freshet"). As for depth.
-
-  StrategyDefinition:
-    is_a: NodeDefinition
-    class_uri: warp:StrategyDefinition
-    description: >-
-      A management strategy: a set of management actions carried out together,
-      in a stated order. Its parts are references to ordinary action nodes
-      (or to another strategy, nested one level deep); the strategy holds only
-      their order. Annotators give each definition a local node ID;
-      scripts/derive_strategies.py (warp-strategy-identity/1) computes the
-      canonical node from the sorted (step, action) pairs of the required
-      parts after flattening, records it here, and rewrites references so
-      statements about two descriptions of the same work meet in one
-      proposition.
-    comments:
-      - >-
-        No objective field, on purpose. What counts as restoration success is
-        contested, and the same actions are aimed at different outcomes by
-        different people. A node with an objective would build one view of
-        success into the graph. Aims stay on statements, where they belong to
-        a claimant, and in EcoStudyResult.stated_goal.
-    slots:
-      - specified_in
-    slot_usage:
-      template:
-        equals_string: management_strategy
-    attributes:
-      components:
-        description: "The parts, at least two. Parallel parts share a step number."
-        range: StrategyComponent
-        multivalued: true
-        inlined_as_list: true
-        required: true
-        minimum_cardinality: 2
-      identity_key:
-        description: >-
-          DERIVED: the sorted (step, action) pairs of the required components
-          after flattening, as derive_strategies.py wrote them.
-        annotations:
-          loom_role: calculated
-      identity_rule_version:
-        description: "DERIVED: the rule that produced identity_key (warp-strategy-identity/1)."
-        annotations:
-          loom_role: calculated
-      canonical_node:
-        description: >-
-          DERIVED: the strategy's canonical node, node:strategy-<hash of the
-          key>. Definitions with the same key share it.
-        range: CausalNode
-        annotations:
-          loom_role: calculated
-      replaces:
-        description: >-
-          DERIVED: canonical nodes this definition had under earlier
-          derivations, before a component changed. Each is written to OWL as
-          deprecated and replaced by the current one (IAO:0100001).
-        range: uriorcurie
-        multivalued: true
-        annotations:
-          loom_role: calculated
-
-  StrategyComponent:
-    class_uri: warp:StrategyComponent
-    description: >-
-      One part of a strategy. Exported to RDF as an individual of its own
-      (comp:<strategy>/<n>), so order, lag, repeats and role are addressable;
-      in OWL only the action, as `has part some <action>`, and only when the
-      part is required.
-    attributes:
-      action:
-        description: >-
-          The action node, or another strategy's node (nested one level deep
-          only). A reference, never an inline copy.
-        slot_uri: warp:action
-        implements: [owl:AnnotationProperty]   # points at a node class (D12)
-        range: CausalNode
-        required: true
-      step:
-        description: "Position in the sequence, from 1. Parts that run together share a step."
-        range: integer
-        required: true
-        minimum_value: 1
-      lag:
-        description: >-
-          Time after the previous step starts, as an ISO 8601 duration (P2W:
-          two weeks). A string, never xsd:duration (decision D19).
-        pattern: "^P(?!$)([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$"
-      repeat:
-        description: "How the part recurs (yearly mowing for three years)."
-        range: Recurrence
-        inlined: true
-      role:
-        description: "What the part does in the strategy; maps to a cost phase."
-        range: StrategyRoleEnum
-      optional:
-        description: >-
-          True for parts marked "if needed". Left out of the identity key and
-          out of the OWL, kept in RDF.
-        range: boolean
-
-  Recurrence:
-    class_uri: warp:Recurrence
-    description: "A repeating strategy component: every, how many times, until when."
-    attributes:
-      every:
-        description: "ISO 8601 duration between repeats (P1Y: yearly)."
-        pattern: "^P(?!$)([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$"
-      times:
-        description: "Number of times the part is carried out."
-        range: integer
-        minimum_value: 1
-      until:
-        description: "When repeats stop, as text, for open-ended repeats (\"until native cover exceeds 50%\")."
-
+        description: 'A refinement: the season the node is about ("growing season", "spring freshet").
+          As for depth.'
   TemplateFiller:
-    description: "The term filling one template variable."
+    description: The term filling one template variable.
     attributes:
       var:
-        description: "Template variable name."
+        description: Template variable name.
         required: true
       value:
-        description: "The filling term, as a CURIE."
-        slot_uri: warp:filler_term   # not warp:value, which holds literals elsewhere (one IRI, one kind)
+        description: The filling term, as a CURIE.
+        slot_uri: warp:filler_term
         range: uriorcurie
         required: true
       label:
-        description: >-
-          The term's label, used to build the node's generated label. Optional;
-          the CURIE is used if missing.
-
-  # ---------------------------------------------------------------------------
-  # Evidence
-  # ---------------------------------------------------------------------------
-
+        description: The term's label, used to build the node's generated label. Optional; the CURIE is
+          used if missing.
   EcoEvidenceLine:
     is_a: EvidenceLine
     class_uri: warp:EcoEvidenceLine
-    description: >-
-      One argument for or against a proposition, built from evidence items.
-      The evidential basis lives here: study design, evidence object, and
-      non-academic evidence such as practitioner experience and Indigenous
-      knowledge. Direction and strength are a judgement: record who made it
-      as a contribution with role evidence_assessor. Without one, the
-      judgement is attributed to the annotator of the statement that holds
-      the line (or, for a SynthesisAssessment, to its author).
+    description: 'One argument for or against a proposition, built from evidence items. The evidential
+      basis lives here: study design, evidence object, and non-academic evidence such as practitioner
+      experience and Indigenous knowledge. Direction and strength are a judgement: record who made it
+      as a contribution with role evidence_assessor. Without one, the judgement is attributed to the annotator
+      of the statement that holds the line (or, for a SynthesisAssessment, to its author).'
     slot_usage:
       id:
         identifier: true
@@ -2720,6 +1163,7 @@ classes:
       contributions:
         slot_uri: warp:contributions
         range: EcoContribution
+        multivalued: true
         inlined_as_list: true
       description:
         slot_uri: warp:description
@@ -2727,51 +1171,37 @@ classes:
       assertion_method:
         slot_uri: warp:assertion_method
         range: AssertionMethodEnum
-        description: "Who asserted this evidence argument: manual after human confirmation, otherwise automatic; absent means unknown."
+        description: 'Who asserted this evidence argument: manual after human confirmation, otherwise
+          automatic; absent means unknown.'
       evidence_type:
-        description: >-
-          Kind of study or reasoning (CAMO's values, ECO parents as broad
-          mappings, plus not_stated). Specializes SEPIO EvidenceLine.subtype,
-          which is left empty. Use CAMO's expert_judgment for expert opinion
-          (decision D2), and not_stated when the source gives no basis at all.
+        description: Kind of study or reasoning (CAMO's values, ECO parents as broad mappings, plus not_stated).
+          Specializes SEPIO EvidenceLine.subtype, which is left empty. Use CAMO's expert_judgment for
+          expert opinion (decision D2), and not_stated when the source gives no basis at all.
         range: WarpEvidenceTypeEnum
         required: true
       evidence_object:
-        description: >-
-          Whether the evidence bears on correlation (difference-making),
-          mechanism (production), or both (Russo-Williamson). EcoWeaver
-          extension to SEPIO; candidate for an upstream contribution.
-        range: EvidenceObjectEnum   # CAMO
+        description: Whether the evidence bears on correlation (difference-making), mechanism (production),
+          or both (Russo-Williamson). EcoWeaver extension to SEPIO; candidate for an upstream contribution.
+        range: EvidenceObjectEnum
       evidence_item_refs:
-        description: >-
-          Evidence items referenced by identifier: other statements, study
-          results, documents, dataset records. Use instead of SEPIO's
-          hasEvidenceItems, which inlines whole objects. Each must resolve to
-          an id in the files checked together (scripts/check_statements.py).
+        description: 'Evidence items referenced by identifier: other statements, study results, documents,
+          dataset records. Use instead of SEPIO''s hasEvidenceItems, which inlines whole objects. Each
+          must resolve to an id in the files checked together (scripts/check_statements.py).'
         range: uriorcurie
         multivalued: true
       appraisal_refs:
-        description: >-
-          The study appraisals this line's evidence items rest on, normally
-          the consensus appraisal of each study behind them. The line's
-          strength draws on them and cites them; it is not copied from them.
-          scripts/report_appraisals.py lists lines whose items reach an
-          appraised study but that cite none.
+        description: The study appraisals this line's evidence items rest on, normally the consensus appraisal
+          of each study behind them. The line's strength draws on them and cites them; it is not copied
+          from them. scripts/report_appraisals.py lists lines whose items reach an appraised study but
+          that cite none.
         range: StudyAppraisal
         multivalued: true
         inlined: false
-
-  # ---------------------------------------------------------------------------
-  # Agents and contributions (SEPIO provenance)
-  # ---------------------------------------------------------------------------
-
   EcoAgent:
     is_a: Agent
     class_uri: warp:EcoAgent
-    description: >-
-      A person, organization, community or software agent. Use an ORCID or
-      ROR id where one exists and the agent agrees; otherwise a local id
-      (warp:agent/...), which may be a pseudonym.
+    description: A person, organization, community or software agent. Use an ORCID or ROR id where one
+      exists and the agent agrees; otherwise a local id (warp:agent/...), which may be a pseudonym.
     slot_usage:
       id:
         identifier: true
@@ -2780,20 +1210,18 @@ classes:
       label:
         slot_uri: warp:label
       subtype:
-        slot_uri: warp:agent_subtype   # a string here; warp:subtype holds a coding record elsewhere (one IRI, one kind)
+        slot_uri: warp:agent_subtype
       description:
         slot_uri: warp:description
     attributes:
       agent_kind:
-        description: "The kind of knowledge the agent brings."
+        description: The kind of knowledge the agent brings.
         range: AgentKindEnum
-
   EcoContribution:
     is_a: Contribution
     class_uri: warp:EcoContribution
-    description: >-
-      One agent's part in making a statement, judging an evidence line, or
-      recording either. The role says which.
+    description: One agent's part in making a statement, judging an evidence line, or recording either.
+      The role says which.
     slot_usage:
       contributor:
         slot_uri: warp:contributor
@@ -2803,29 +1231,23 @@ classes:
       date:
         slot_uri: warp:date
         range: string
-        pattern: "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
-        description: >-
-          When the contribution was made, as an ISO 8601 year, year-month or
-          date. A string, not LinkML's date type: xsd:date is not in the OWL 2
-          datatype map (decision D19).
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$
+        description: 'When the contribution was made, as an ISO 8601 year, year-month or date. A string,
+          not LinkML''s date type: xsd:date is not in the OWL 2 datatype map (decision D19).'
     attributes:
       role:
-        description: >-
-          What the agent did. Specializes SEPIO Contribution.activityType,
-          which is left empty.
+        description: What the agent did. Specializes SEPIO Contribution.activityType, which is left empty.
         range: ContributionRoleEnum
         required: true
-
   EcoRecordMetadata:
     is_a: RecordMetadata
     class_uri: warp:EcoRecordMetadata
-    description: >-
-      Provenance of a WARP record (not of the knowledge it holds): who
-      annotated it and when.
+    description: 'Provenance of a WARP record (not of the knowledge it holds): who annotated it and when.'
     slot_usage:
       contributions:
         slot_uri: warp:contributions
         range: EcoContribution
+        multivalued: true
         inlined_as_list: true
       dateRecordCreated:
         slot_uri: warp:dateRecordCreated
@@ -2835,29 +1257,28 @@ classes:
         range: float
         minimum_value: 0
         maximum_value: 1
-        description: "Annotator confidence in the annotation, never evidence strength."
+        description: Annotator confidence in the annotation, never evidence strength.
       annotation_notes:
         slot_uri: warp:annotation_notes
-        description: "Annotator notes, preserved from source workflow metadata."
+        description: Annotator notes, preserved from source workflow metadata.
       review_flags:
         slot_uri: warp:review_flags
         multivalued: true
-        description: "Unresolved annotation decisions; quantitative exporters exclude flagged records."
+        description: Unresolved annotation decisions; quantitative exporters exclude flagged records.
   EcoStudyResult:
     is_a: StudyResult
     class_uri: warp:EcoStudyResult
-    description: >-
-      A summary of data from one study arm or plot group about one focus
-      variable (mean, variability, n), traceable to source records. The
-      recommended level of detail for evidence from datasets.
+    description: A summary of data from one study arm or plot group about one focus variable (mean, variability,
+      n), traceable to source records. The recommended level of detail for evidence from datasets.
     slot_usage:
       id:
         identifier: true
       focus:
         slot_uri: warp:focus
-        implements: [owl:AnnotationProperty]   # points at a node class (D12)
+        implements:
+        - owl:AnnotationProperty
         range: CausalNode
-        description: "The CAMO node (variable) the data are about."
+        description: The CAMO node (variable) the data are about.
       dataItems:
         slot_uri: warp:dataItems
         range: EcoDataItem
@@ -2868,7 +1289,7 @@ classes:
         inlined_as_list: true
       reportedIn:
         slot_uri: warp:reportedIn
-        description: "The documents the study result is reported in, by id."
+        description: The documents the study result is reported in, by id.
         range: EcoDocument
         inlined: false
         multivalued: true
@@ -2876,17 +1297,14 @@ classes:
         slot_uri: warp:description
     attributes:
       stated_goal:
-        description: >-
-          The aim of the work as the source states it ("to restore native
-          vegetation", "to reduce larval density"), recorded without judging
-          whether it was met. Shared by every predicate group. Aims belong to
-          the evidence layer: never put them on nodes (what counts as success
-          is contested) or on statements.
-
+        description: 'The aim of the work as the source states it ("to restore native vegetation", "to
+          reduce larval density"), recorded without judging whether it was met. Shared by every predicate
+          group. Aims belong to the evidence layer: never put them on nodes (what counts as success is
+          contested) or on statements.'
   EcoDocument:
     is_a: Document
     class_uri: warp:EcoDocument
-    description: "A source: publication, report, field notebook, transcript, dataset landing page."
+    description: 'A source: publication, report, field notebook, transcript, dataset landing page.'
     slot_usage:
       id:
         identifier: true
@@ -2901,34 +1319,24 @@ classes:
         range: EcoCoding
       urls:
         slot_uri: warp:urls
+        multivalued: true
       license:
         slot_uri: warp:license
-
-  # ---------------------------------------------------------------------------
-  # Critical appraisal (docs/appraisal.md). Three judgements are kept apart:
-  # risk of bias describes a study (StudyAppraisal), applicability a
-  # finding's fit to a proposition (an evidence line, later), and certainty a
-  # body of evidence (SynthesisAssessment.strength). None is copied into
-  # another, and none becomes an OWL axiom.
-  # ---------------------------------------------------------------------------
-
   EcoStudy:
     is_a: InformationEntity
     class_uri: warp:EcoStudy
-    description: >-
-      One study, however many documents report it: the unit CEE appraises
-      (all publications of one study are appraised together). Holds the six
-      design facts (Level 0 appraisal), recorded by the annotator for every
-      study. A local study is minted per document (warp:study/<doc>/s1, more
-      when one paper reports separate experiments); local studies that are
-      the same study are merged by StudyLink decisions, never by hand.
+    description: 'One study, however many documents report it: the unit CEE appraises (all publications
+      of one study are appraised together). Holds the six design facts (Level 0 appraisal), recorded by
+      the annotator for every study. A local study is minted per document (warp:study/<doc>/s1, more when
+      one paper reports separate experiments); local studies that are the same study are merged by StudyLink
+      decisions, never by hand.'
     slot_usage:
       id:
         identifier: true
-        description: "warp:study/<document>/s<n>."
+        description: warp:study/<document>/s<n>.
       reportedIn:
         slot_uri: warp:reportedIn
-        description: "The documents that report the study, by id."
+        description: The documents that report the study, by id.
         range: EcoDocument
         inlined: false
         multivalued: true
@@ -2938,279 +1346,271 @@ classes:
       informationQuality:
         slot_uri: warp:informationQuality
         range: EcoCoding
-        description: >-
-          Never written in data. scripts/export_rdf.py fills it in RDF from
-          the consensus overall rating, as a coding whose system is the
-          scheme IRI, so SEPIO consumers see a quality without anyone
-          recording it twice.
+        description: Never written in data. scripts/export_rdf.py fills it in RDF from the consensus overall
+          rating, as a coding whose system is the scheme IRI, so SEPIO consumers see a quality without
+          anyone recording it twice.
     slots:
-      - place
-      - temporal_extent
+    - place
+    - temporal_extent
     attributes:
       dataset_dois:
         slot_uri: warp:dataset_dois
         multivalued: true
-        description: "Reported dataset DOIs, retained as identifiers for candidate study matching."
+        description: Reported dataset DOIs, retained as identifiers for candidate study matching.
       data_reuse_of:
         slot_uri: warp:data_reuse_of
         range: EcoStudy
         multivalued: true
         inlined: false
-        description: "Source-stated data reuse; a signal for review, never an automatic same-study decision."
+        description: Source-stated data reuse; a signal for review, never an automatic same-study decision.
       study_period:
         slot_uri: warp:study_period
         range: Period
         inlined: true
-        description: "Data-collection period, distinct from publication date and effect duration."
+        description: Data-collection period, distinct from publication date and effect duration.
       study_coordinates:
         slot_uri: warp:study_coordinates
         range: StudyCoordinates
         multivalued: true
         inlined_as_list: true
-        description: "Reported CAMO study coordinates, including their uncertainty and location basis."
+        description: Reported CAMO study coordinates, including their uncertainty and location basis.
       study_country:
         slot_uri: warp:study_country
-        description: "Country as reported; retained source wording, not a canonical place identity."
+        description: Country as reported; retained source wording, not a canonical place identity.
       study_state_or_province:
         slot_uri: warp:study_state_or_province
-        description: "Region as reported; retained source wording."
+        description: Region as reported; retained source wording.
       study_duration_months:
         slot_uri: warp:study_duration_months
         range: float
         minimum_value: 0
-        description: "Reported data-collection duration in months."
+        description: Reported data-collection duration in months.
       study_temporal_note:
         slot_uri: warp:study_temporal_note
-        description: "Source wording about the data-collection period."
+        description: Source wording about the data-collection period.
       source_study_design:
         slot_uri: warp:source_study_design
         range: WarpEvidenceTypeEnum
-        description: "Source-reported design, kept separately from the design derived from recorded facts."
+        description: Source-reported design, kept separately from the design derived from recorded facts.
       sample_size_value:
         slot_uri: warp:sample_size_value
         range: float
         minimum_value: 0
-        description: "Reported sample size or sampling effort; interpret together with sample_size_unit."
+        description: Reported sample size or sampling effort; interpret together with sample_size_unit.
       sample_size_unit:
         slot_uri: warp:sample_size_unit
-        description: "Verbatim source sample-size unit; retained text pending terminology review."
+        description: Verbatim source sample-size unit; retained text pending terminology review.
       sampling_effort_protocol:
         slot_uri: warp:sampling_effort_protocol
-        description: "Source explanation of how sampling effort was measured."
+        description: Source explanation of how sampling effort was measured.
       is_sampling_effort_reported:
         slot_uri: warp:is_sampling_effort_reported
         range: boolean
-        description: "Whether the source reported effort; does not automatically change certainty."
+        description: Whether the source reported effort; does not automatically change certainty.
       label:
         slot_uri: warp:label
-        description: "A short name for the study, e.g. \"Murphy 2005 bloodroot plots\"."
+        description: A short name for the study, e.g. "Murphy 2005 bloodroot plots".
       has_comparator:
-        description: "Was there a control or comparison group?"
+        description: Was there a control or comparison group?
         range: YesNoUnclearEnum
       has_before_period:
-        description: "Were data collected before the intervention or exposure?"
+        description: Were data collected before the intervention or exposure?
         range: YesNoUnclearEnum
       randomised:
-        description: "Were treatments assigned to sites, plots or subjects at random?"
+        description: Were treatments assigned to sites, plots or subjects at random?
         range: YesNoUnclearEnum
       treatments_applied:
-        description: >-
-          Did the researchers or managers apply the treatment, rather than
-          observe it? Yes: an experimental study (CEECAT criterion 3 does not
-          apply). No: an observational study (criterion 4 does not apply).
+        description: 'Did the researchers or managers apply the treatment, rather than observe it? Yes:
+          an experimental study (CEECAT criterion 3 does not apply). No: an observational study (criterion
+          4 does not apply).'
         range: YesNoUnclearEnum
       units_lost:
-        description: "Were any sites, plots or subjects dropped or lost after the start?"
+        description: Were any sites, plots or subjects dropped or lost after the start?
         range: YesNoUnclearEnum
       inferential_statistics:
-        description: "Were statistical tests or models used to estimate the effect?"
+        description: Were statistical tests or models used to estimate the effect?
         range: YesNoUnclearEnum
       study_results:
-        description: "The study results (arms, plot groups) the study produced, by id."
+        description: The study results (arms, plot groups) the study produced, by id.
         range: EcoStudyResult
         multivalued: true
         inlined: false
       study_design:
-        description: "Derived from the design facts (warp-study-design/1). Never written by annotators."
+        description: Derived from the design facts (warp-study-design/1). Never written by annotators.
         range: StudyDesignEnum
       canonical_study:
-        description: >-
-          Derived (warp-study-identity/1): the study this local study is
-          merged into by same_study links. Equals the id for a study merged
-          with no other.
+        description: 'Derived (warp-study-identity/1): the study this local study is merged into by same_study
+          links. Equals the id for a study merged with no other.'
         range: EcoStudy
         inlined: false
       merged_studies:
-        description: "Derived: on a canonical study, the local studies merged into it."
+        description: 'Derived: on a canonical study, the local studies merged into it.'
         range: EcoStudy
         multivalued: true
         inlined: false
       derived_by:
-        description: "Derived: the rule versions that wrote this record's derived fields."
+        description: 'Derived: the rule versions that wrote this record''s derived fields.'
         multivalued: true
-
   StudyLink:
     class_uri: warp:StudyLink
-    description: >-
-      A recorded decision on how two local studies relate, its basis, and who
-      made it. Candidates come from signals (a shared dataset DOI, a stated
-      re-use of data, the same site and period); a link is only ever made by
-      a person. same_study links merge studies; the others are kept for
-      synthesis checks.
+    description: A recorded decision on how two local studies relate, its basis, and who made it. Candidates
+      come from signals (a shared dataset DOI, a stated re-use of data, the same site and period); a link
+      is only ever made by a person. same_study links merge studies; the others are kept for synthesis
+      checks.
     attributes:
       id:
         identifier: true
-        description: "warp:studylink/<n>."
+        description: warp:studylink/<n>.
       study:
-        description: "One local study."
+        description: One local study.
         range: EcoStudy
         inlined: false
         required: true
       other_study:
-        description: "The other local study."
+        description: The other local study.
         range: EcoStudy
         inlined: false
         required: true
       relation:
+        description: How the two local studies relate (same_study, overlapping_data, continuation, or
+          distinct).
         slot_uri: warp:study_relation
         range: StudyLinkRelationEnum
         required: true
       basis:
         slot_uri: warp:link_basis
-        description: >-
-          Why: the signal or statement behind the decision ("shared dataset
-          DOI", "data previously reported in ...", "same site and years").
+        description: 'Why: the signal or statement behind the decision ("shared dataset DOI", "data previously
+          reported in ...", "same site and years").'
         required: true
       contributions:
         slot_uri: warp:contributions
-        description: "Who decided, and when: a contribution with role author."
+        description: 'Who decided, and when: a contribution with role author.'
         range: EcoContribution
         multivalued: true
         inlined_as_list: true
         required: true
-
   AppraisalScheme:
     class_uri: warp:AppraisalScheme
-    description: >-
-      An appraisal tool at one version (CEECAT v0.3): its criteria, signalling
-      questions, the evidence types it applies to, and the names of the rules
-      that turn answers into proposed ratings. A versioned information record,
-      like CriteriaSet: a new tool or version adds a record, enum values and
-      rules, and never changes an existing appraisal. Kept in vocab/appraisal/.
+    description: 'An appraisal tool at one version (CEECAT v0.3): its criteria, signalling questions,
+      the evidence types it applies to, and the names of the rules that turn answers into proposed ratings.
+      A versioned information record, like CriteriaSet: a new tool or version adds a record, enum values
+      and rules, and never changes an existing appraisal. Kept in vocab/appraisal/.'
     attributes:
       id:
         identifier: true
-        description: "warp:scheme/<tool>/<version>, e.g. warp:scheme/ceecat/0.3."
+        description: warp:scheme/<tool>/<version>, e.g. warp:scheme/ceecat/0.3.
       name:
         slot_uri: warp:name
         required: true
       version:
         required: true
       source_citation:
-        description: "The tool as published, cited by its date (the 24 October 2021 workbook for CEECAT v0.3)."
+        description: The tool as published, cited by its date (the 24 October 2021 workbook for CEECAT
+          v0.3).
         required: true
       source_url:
+        description: URL of the published appraisal tool or workbook.
         range: uri
       applies_to_evidence_types:
-        description: >-
-          The evidence types the scheme may be used on. An appraisal of a
-          study whose evidence lines have any other type is rejected
-          (scripts/check_appraisals.py): no risk-of-bias tool is used on
-          Indigenous knowledge or practitioner reports.
+        description: 'The evidence types the scheme may be used on. An appraisal of a study whose evidence
+          lines have any other type is rejected (scripts/check_appraisals.py): no risk-of-bias tool is
+          used on Indigenous knowledge or practitioner reports.'
         range: WarpEvidenceTypeEnum
         multivalued: true
         required: true
       rules:
-        description: "The rule versions that derive proposed ratings under this scheme (warp-ceecat-0.3/1)."
+        description: The rule versions that derive proposed ratings under this scheme (warp-ceecat-0.3/1).
         multivalued: true
         required: true
       overall_rule:
-        description: "How criterion ratings combine into the suggested overall rating, in words."
+        description: How criterion ratings combine into the suggested overall rating, in words.
         required: true
       reading_answers:
-        description: "How answers are read by the rules, in words (which answers count as yes, which as no)."
+        description: How answers are read by the rules, in words (which answers count as yes, which as
+          no).
       criteria:
+        description: Ordered criteria defined by this appraisal scheme.
         range: SchemeCriterion
         multivalued: true
         inlined_as_list: true
         required: true
-
   SchemeCriterion:
     class_uri: warp:SchemeCriterion
-    description: "One criterion of an appraisal scheme, with its signalling questions and rating rule."
+    description: One criterion of an appraisal scheme, with its signalling questions and rating rule.
     attributes:
       criterion:
+        description: Controlled criterion identifier from AppraisalCriterionEnum.
         slot_uri: warp:appraisal_criterion
         range: AppraisalCriterionEnum
         required: true
       number:
+        description: Ordinal number of the criterion within the scheme.
         slot_uri: warp:criterion_number
         range: integer
         required: true
       name:
+        description: Human-readable name of the criterion.
         slot_uri: warp:name
         required: true
       applies_to:
-        description: "Which studies the criterion applies to, as the scheme says it (all; observational studies only; ...)."
+        description: Which studies the criterion applies to, as the scheme says it (all; observational
+          studies only; ...).
         required: true
       rating_rule:
-        description: "The scheme's rule from answers to a suggested rating, in one or two sentences."
+        description: The scheme's rule from answers to a suggested rating, in one or two sentences.
         required: true
       notes:
+        description: Additional guidance or applicability notes for this criterion.
         slot_uri: warp:criterion_notes
       questions:
+        description: Signalling questions belonging to this criterion.
         range: SchemeQuestion
         multivalued: true
         inlined_as_list: true
         required: true
-
   SchemeQuestion:
     class_uri: warp:SchemeQuestion
-    description: "One signalling question, with when to ask it and which answer signals a concern."
+    description: One signalling question, with when to ask it and which answer signals a concern.
     attributes:
       question:
         slot_uri: warp:appraisal_question
-        description: "The question's number in the scheme, e.g. 1.2."
+        description: The question's number in the scheme, e.g. 1.2.
         required: true
       short_text:
-        description: "The question in short, plain wording (help text in Loom)."
+        description: The question in short, plain wording (help text in Loom).
         required: true
       question_text:
-        description: "The question as the tool words it."
+        description: The question as the tool words it.
         required: true
       ask_when:
-        description: "When to ask it: always, optional, or a condition on earlier answers or the design."
+        description: 'When to ask it: always, optional, or a condition on earlier answers or the design.'
         required: true
       concern_if:
-        description: "The answer (yes or no) that signals a concern."
+        description: The answer (yes or no) that signals a concern.
       changes_rating:
-        description: "False for questions that never change the suggested rating (context only)."
+        description: False for questions that never change the suggested rating (context only).
         range: boolean
         required: true
       unclear_counts_as:
-        description: "Which branch an unclear answer follows (yes or no); absent when unclear is not offered."
+        description: Which branch an unclear answer follows (yes or no); absent when unclear is not offered.
       responses:
-        description: "The response options as the tool words them."
+        description: The response options as the tool words them.
         multivalued: true
         required: true
-
   StudyAppraisal:
     is_a: InformationEntity
     class_uri: warp:StudyAppraisal
-    description: >-
-      One appraiser's (or the consensus) risk-of-bias appraisal of one study
-      under one scheme: a rating and a reason for each criterion, finding
-      ratings where an outcome differs, and the overall rating. An
-      information record, not a statement in Proposition Assessment Mode: it
-      derives no proposition, never edits or hides the statements it bears
-      on, and is never an OWL axiom.
+    description: 'One appraiser''s (or the consensus) risk-of-bias appraisal of one study under one scheme:
+      a rating and a reason for each criterion, finding ratings where an outcome differs, and the overall
+      rating. An information record, not a statement in Proposition Assessment Mode: it derives no proposition,
+      never edits or hides the statements it bears on, and is never an OWL axiom.'
     slot_usage:
       id:
         identifier: true
-        description: "warp:appraisal/<study>/<appraiser or consensus>."
+        description: warp:appraisal/<study>/<appraiser or consensus>.
       contributions:
         slot_uri: warp:contributions
-        description: "The appraisers: contributions with role appraiser (and any model, with its own role)."
+        description: 'The appraisers: contributions with role appraiser (and any model, with its own role).'
         range: EcoContribution
         multivalued: true
         inlined_as_list: true
@@ -3219,7 +1619,7 @@ classes:
         slot_uri: warp:description
     attributes:
       appraises:
-        description: "The study appraised."
+        description: The study appraised.
         range: EcoStudy
         inlined: false
         required: true
@@ -3229,151 +1629,148 @@ classes:
         inlined: false
         required: true
       level:
+        description: Appraisal level (criterion_ratings for Level 1, full for Level 2).
         slot_uri: warp:appraisal_level
         range: AppraisalLevelEnum
         required: true
       appraisal_status:
+        description: Workflow status of this appraisal (independent, consensus, adjudicated, superseded).
         range: AppraisalStatusEnum
         required: true
       assertion_method:
+        description: Whether the appraisal was made manually by a person or automatically by a pipeline.
         range: AssertionMethodEnum
         required: true
       calibration:
-        description: "Part of the project's calibration set (pilot studies appraised at both levels)."
+        description: Part of the project's calibration set (pilot studies appraised at both levels).
         range: boolean
       reconciles:
-        description: "For a consensus or adjudicated appraisal: the independent appraisals it settles."
+        description: 'For a consensus or adjudicated appraisal: the independent appraisals it settles.'
         range: StudyAppraisal
         multivalued: true
         inlined: false
       documents_considered:
-        description: >-
-          The documents read for this appraisal. When the study's documents
-          change, the appraisal is reported stale, not deleted.
+        description: The documents read for this appraisal. When the study's documents change, the appraisal
+          is reported stale, not deleted.
         range: EcoDocument
         multivalued: true
         inlined: false
         required: true
       criterion_judgements:
+        description: One judgement per criterion in the appraisal scheme.
         range: CriterionJudgement
         multivalued: true
         inlined_as_list: true
         required: true
       finding_overrides:
-        description: "Ratings for one finding where detection, reporting or statistics differ from the study's (criteria 5 to 7 only)."
+        description: Ratings for one finding where detection, reporting or statistics differ from the
+          study's (criteria 5 to 7 only).
         range: FindingOverride
         multivalued: true
         inlined_as_list: true
       suggested_overall:
-        description: "Derived (warp-appraisal-overall/1): any high gives high, then any medium gives medium, else low."
+        description: 'Derived (warp-appraisal-overall/1): any high gives high, then any medium gives medium,
+          else low.'
         range: RiskOfBiasRatingEnum
       overall_rating:
-        description: "The appraiser's overall rating. May depart from the suggestion, with a reason."
+        description: The appraiser's overall rating. May depart from the suggestion, with a reason.
         range: RiskOfBiasRatingEnum
         required: true
       deviation_reason:
-        description: "Why a rating departs from its proposal. Required whenever it does."
+        description: Why a rating departs from its proposal. Required whenever it does.
       derived_by:
-        description: "Derived: the rule versions that wrote this record's derived fields."
+        description: 'Derived: the rule versions that wrote this record''s derived fields.'
         multivalued: true
-
   CriterionJudgement:
     class_uri: warp:CriterionJudgement
-    description: >-
-      One criterion's rating with its reason. The proposed rating is derived
-      (from the design facts at Level 1, from the answers at Level 2); the
-      rating is the appraiser's, and departs from the proposal in either
-      direction only with a written reason.
+    description: One criterion's rating with its reason. The proposed rating is derived (from the design
+      facts at Level 1, from the answers at Level 2); the rating is the appraiser's, and departs from
+      the proposal in either direction only with a written reason.
     attributes:
       criterion:
+        description: The appraisal criterion being judged.
         slot_uri: warp:appraisal_criterion
         range: AppraisalCriterionEnum
         required: true
       rating:
+        description: The appraiser's risk-of-bias rating for this criterion.
         slot_uri: warp:bias_rating
         range: RiskOfBiasRatingEnum
         required: true
       justification:
         slot_uri: warp:appraisal_justification
-        description: "Why, in a line or more. Required for every criterion."
+        description: Why, in a line or more. Required for every criterion.
         required: true
       proposed_rating:
-        description: "Derived: the rating the rule proposes, if any."
+        description: 'Derived: the rating the rule proposes, if any.'
         range: RiskOfBiasRatingEnum
       proposed_by:
-        description: "Derived: the rule version that proposed it (warp-design-prefill/1, warp-ceecat-0.3/1)."
+        description: 'Derived: the rule version that proposed it (warp-design-prefill/1, warp-ceecat-0.3/1).'
       proposal_basis:
-        description: "Derived: what the proposal rests on, e.g. \"has_comparator = no\" or \"answers 1.1, 1.2, 1.5\"."
+        description: 'Derived: what the proposal rests on, e.g. "has_comparator = no" or "answers 1.1,
+          1.2, 1.5".'
       deviation_reason:
-        description: "Why the rating differs from the proposal. Required whenever it does."
+        description: Why the rating differs from the proposal. Required whenever it does.
       answers:
-        description: "Level 2 only: the criterion's signalling questions answered."
+        description: 'Level 2 only: the criterion''s signalling questions answered.'
         range: QuestionAnswer
         multivalued: true
         inlined_as_list: true
       predicted_bias:
+        description: Optional predicted direction and magnitude of bias for this criterion.
         range: PredictedBiasEnum
       source_spans:
-        description: "Passages of the study's documents the judgement rests on."
-        range: TextSpan           # CAMO
+        description: Passages of the study's documents the judgement rests on.
+        range: TextSpan
         multivalued: true
         inlined_as_list: true
-
   FindingOverride:
     class_uri: warp:FindingOverride
-    description: >-
-      Ratings for one finding where they differ from the study's: criteria 5,
-      6 or 7 only. The finding's effective rating for any other criterion is
-      the study's.
+    description: 'Ratings for one finding where they differ from the study''s: criteria 5, 6 or 7 only.
+      The finding''s effective rating for any other criterion is the study''s.'
     attributes:
       findings:
-        description: "The finding: one statement annotated from the study, or the pair of study results it compares, by id."
+        description: 'The finding: one statement annotated from the study, or the pair of study results
+          it compares, by id.'
         range: uriorcurie
         multivalued: true
         required: true
       criterion_judgements:
+        description: Finding-specific criterion judgements (criteria 5 to 7 only).
         range: CriterionJudgement
         multivalued: true
         inlined_as_list: true
         required: true
       suggested_overall:
-        description: "Derived: the finding's overall rating from its own ratings and the study's for the other criteria."
+        description: 'Derived: the finding''s overall rating from its own ratings and the study''s for
+          the other criteria.'
         range: RiskOfBiasRatingEnum
-
   QuestionAnswer:
     class_uri: warp:QuestionAnswer
-    description: "One signalling question answered (Level 2)."
+    description: One signalling question answered (Level 2).
     attributes:
       question:
         slot_uri: warp:appraisal_question
-        description: "The question's number in the scheme, e.g. 1.2."
+        description: The question's number in the scheme, e.g. 1.2.
         required: true
       response:
         slot_uri: warp:signalling_response
         range: SignallingResponseEnum
         required: true
       variant:
-        description: "Which alternative of a two-part question was answered (CEECAT 2.1: a or b)."
+        description: 'Which alternative of a two-part question was answered (CEECAT 2.1: a or b).'
       note:
+        description: Free-text justification or note supporting the signalling question answer.
         slot_uri: warp:answer_note
       source_spans:
-        description: "Passages the answer rests on."
-        range: TextSpan           # CAMO
+        description: Passages the answer rests on.
+        range: TextSpan
         multivalued: true
         inlined_as_list: true
-
-  # ---------------------------------------------------------------------------
-  # SEPIO value classes used directly by WARP data. Subclassed only to give
-  # their slots WARP IRIs (Q13): SEPIO's own resolve under the placeholder
-  # https://example.org/sepio-model/, so nothing using them could be
-  # published. When SEPIO grounds its terms, an owl:equivalentProperty
-  # mapping file replaces these IRIs without any data changing.
-  # ---------------------------------------------------------------------------
-
   EcoDataItem:
     is_a: DataItem
     class_uri: warp:EcoDataItem
-    description: "A SEPIO DataItem with WARP IRIs for its slots: one summary statistic of a study result."
+    description: 'A SEPIO DataItem with WARP IRIs for its slots: one summary statistic of a study result.'
     slot_usage:
       id:
         identifier: true
@@ -3389,11 +1786,10 @@ classes:
         slot_uri: warp:description
       label:
         slot_uri: warp:label
-
   EcoDataSet:
     is_a: DataSet
     class_uri: warp:EcoDataSet
-    description: "A SEPIO DataSet with WARP IRIs for its slots: the dataset a study result summarizes."
+    description: 'A SEPIO DataSet with WARP IRIs for its slots: the dataset a study result summarizes.'
     slot_usage:
       id:
         identifier: true
@@ -3405,11 +1801,10 @@ classes:
         slot_uri: warp:description
       label:
         slot_uri: warp:label
-
   EcoCoding:
     is_a: Coding
     class_uri: warp:EcoCoding
-    description: "A SEPIO Coding (a code or label from some system) with WARP IRIs for its slots."
+    description: A SEPIO Coding (a code or label from some system) with WARP IRIs for its slots.
     slot_usage:
       code:
         slot_uri: warp:code
@@ -3419,134 +1814,44 @@ classes:
         slot_uri: warp:system
       systemVersion:
         slot_uri: warp:systemVersion
-
-  # ---------------------------------------------------------------------------
-  # Value types shared by several predicate groups
-  # Units are verified UO CURIEs, or QUDT where UO has no term:
-  # never placeholders or bare tokens (decision D18, docs/values.md).
-  # ---------------------------------------------------------------------------
-
-  Quantity:
-    class_uri: warp:Quantity
-    description: >-
-      A number with a unit. Where a proposal sketch says QuantityValue, it
-      means this (R1). A count of things (46 protected areas) is a Count, not
-      a Quantity: "protected area" is not a unit.
-    attributes:
-      value:
-        range: float
-        required: true
-      unit:
-        description: >-
-          The unit, as a CURIE: UO (numeric IDs: UO:0000008, never
-          UO:hectare), QUDT (unit:), or a scale scheme (scale:) when the number
-          is a position on a source's scale.
-        range: uriorcurie
-        required: true
-        annotations:
-          warp_allowed_prefixes: "UO unit scale"
-
   QuantityRange:
     class_uri: warp:QuantityRange
-    description: >-
-      An interval with a unit. Either end may be absent (one-sided ranges:
-      "tolerates pH above 5.5"), but not both. When both are present, min is
-      at most max (checked by scripts/check_values.py).
+    description: 'An interval with a unit. Either end may be absent (one-sided ranges: "tolerates pH above
+      5.5"), but not both. When both are present, min is at most max (checked by scripts/check_values.py).'
     attributes:
       min:
+        description: Lower bound of the quantity range (optional for upper-bounded ranges).
         range: float
       max:
+        description: Upper bound of the quantity range (optional for lower-bounded ranges).
         range: float
       unit:
-        description: "As for Quantity.unit."
+        slot_uri: warp:unit_iri
+        description: As for Quantity.unit.
         range: uriorcurie
         required: true
         annotations:
-          warp_allowed_prefixes: "UO unit scale"
+          warp_allowed_prefixes: UO unit scale
     any_of:
-      - slot_conditions:
-          min:
-            required: true
-      - slot_conditions:
-          max:
-            required: true
-
-  ScaledValue:
-    class_uri: warp:ScaledValue
-    description: >-
-      A value on a source's own ordinal or categorical scale: DFO's
-      High / Medium / Low priority, a USDA tolerance rating, a wetland
-      indicator status. `value` is the source's wording, verbatim. `scale` is
-      the IRI of a SKOS scheme in vocab/scales.yaml (scale:dfo-recovery-priority,
-      never the bare token), and `concept` the IRI of the value inside it, so
-      "medium" can be compared with "high" without a script knowing the
-      order (decision D18). A practitioner's "wet" is on no scale: it has a
-      value and nothing else.
-    attributes:
-      value:
-        description: "The source's own wording, verbatim."
-        required: true
-      scale:
-        description: "IRI of the scale's SKOS concept scheme (vocab/scales.yaml)."
-        range: uriorcurie
-        annotations:
-          warp_allowed_prefixes: "scale"
-      concept:
-        description: >-
-          IRI of the value inside the scheme. Optional only while a scheme is
-          still unregistered.
-        range: uriorcurie
-        annotations:
-          warp_allowed_prefixes: "scale"
-
-  CurvePoint:
-    class_uri: warp:CurvePoint
-    description: >-
-      One breakpoint of a habitat suitability response curve: the value of
-      the variable (in the unit of the statement's range) and the suitability
-      there, between 0 and 1.
-    attributes:
-      x:
-        range: float
-        required: true
-      suitability:
-        range: float
-        required: true
-        minimum_value: 0
-        maximum_value: 1
-
-  Count:
-    class_uri: warp:Count
-    description: >-
-      A number of things, where a unit would be wrong: 46 protected areas,
-      12 culverts. `entity` is a CURIE for the kind of thing counted.
-    attributes:
-      value:
-        range: integer
-        required: true
-        minimum_value: 0
-      entity:
-        description: "The kind of thing counted, as a CURIE (a node, an ENVO term, or a local node)."
-        range: uriorcurie
-        required: true
-
+    - slot_conditions:
+        min:
+          required: true
+    - slot_conditions:
+        max:
+          required: true
   Period:
     class_uri: warp:Period
-    description: >-
-      A calendar period. CAMO's TemporalExtent has no start or end, so this is
-      a separate class (R2). Start and end are ISO 8601 strings at whatever
-      granularity the source gives: a year (2023), a year and month (2024-05)
-      or a full date (2026-03-31). An absent end means open or ongoing.
-      Exporters write normalized xsd:dateTime bounds beside the verbatim
-      strings; xsd:date, xsd:gYear and xsd:duration never reach a generated
-      file, because they are not in the OWL 2 datatype map (decision D19).
-      Overlap is computed on the bounds (scripts/warp_time.py), never by
-      comparing strings.
+    description: 'A calendar period. CAMO''s TemporalExtent has no start or end, so this is a separate
+      class (R2). Start and end are ISO 8601 strings at whatever granularity the source gives: a year
+      (2023), a year and month (2024-05) or a full date (2026-03-31). An absent end means open or ongoing.
+      Exporters write normalized xsd:dateTime bounds beside the verbatim strings; xsd:date, xsd:gYear
+      and xsd:duration never reach a generated file, because they are not in the OWL 2 datatype map (decision
+      D19). Overlap is computed on the bounds (scripts/warp_time.py), never by comparing strings.'
     attributes:
       start:
-        description: "ISO 8601 year, year-month or date."
+        description: ISO 8601 year, year-month or date.
         required: true
-        pattern: "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$
       end:
-        description: "ISO 8601 year, year-month or date. Absent if open or ongoing."
-        pattern: "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
+        description: ISO 8601 year, year-month or date. Absent if open or ongoing.
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$

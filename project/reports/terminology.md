@@ -17,68 +17,19 @@ None in the audited inputs.
 | concept:effective_restoration | concept | not_appropriate |  |
 | term:example_native_seed_mix_a | class | not_appropriate |  |
 | term:example_weedy_vegetation | class | not_appropriate |  |
-| place:europe | concept | accepted | wd:Q46 |
-| place:mediterranean-coastal-israel | concept | not_appropriate |  |
-| place:northern-great-plains | concept | not_appropriate |  |
-| place:nwpl-great-plains | concept | not_appropriate |  |
-| place:nwpl-midwest | concept | not_appropriate |  |
-| place:milk-river-drainage | concept | not_appropriate |  |
-| place:illustrative-project-x-site | concept | not_appropriate |  |
+| wplace:europe | concept | accepted | wd:Q46 |
+| wplace:mediterranean-coastal-israel | concept | not_appropriate |  |
+| wplace:northern-great-plains | concept | not_appropriate |  |
+| wplace:nwpl-great-plains | concept | not_appropriate |  |
+| wplace:nwpl-midwest | concept | not_appropriate |  |
+| wplace:milk-river-drainage | concept | not_appropriate |  |
+| wplace:illustrative-project-x-site | concept | not_appropriate |  |
 
 ## Retained source text
 
 These explicit fallback fields preserve source wording; other CURIE fields remain subject to schema/value checks.
 
-- `examples\cost_statements.yaml:nodes[0].entity_term`: Acacia saligna control
-- `examples\cost_statements.yaml:nodes[1].entity_term`: native vegetation cover
-- `examples\cost_statements.yaml:nodes[3].entity_term`: invasive plant control
-- `examples\cost_statements.yaml:nodes[4].entity_term`: drill seeding
-- `examples\cost_statements.yaml:nodes[5].entity_term`: plug planting
-- `examples\cost_statements.yaml:nodes[6].entity_term`: Acacia saligna removal
-- `examples\implementation_statements.yaml:nodes[0].entity_term`: site
-- `examples\implementation_statements.yaml:nodes[1].entity_term`: site
-- `examples\implementation_statements.yaml:site_definitions[0].jurisdiction`: CA-SK
-- `examples\implementation_statements.yaml:site_definitions[1].jurisdiction`: CA-SK
-- `examples\kramer1995_statements.yaml:nodes[0].entity_term`: tidal restoration
-- `examples\recommendation_statements.yaml:nodes[0].entity_term`: stocking of sportfish
-- `examples\recommendation_statements.yaml:nodes[3].entity_term`: water extraction
-- `examples\recommendation_statements.yaml:nodes[4].entity_term`: habitat quantity
-- `examples\recommendation_statements.yaml:nodes[5].entity_term`: water conservation
-- `examples\recommendation_statements.yaml:nodes[6].entity_term`: habitat quantity
-- `examples\recommendation_statements.yaml:nodes[7].entity_term`: road salting
-- `examples\recommendation_statements.yaml:nodes[9].entity_term`: prescribed burning
-- `examples\recommendation_statements.yaml:nodes[10].entity_term`: shrub cover
-- `examples\recommendation_statements.yaml:nodes[11].entity_term`: shrub cover
-- `examples\recommendation_statements.yaml:recommendation_statements[0].predicate_qualifiers.priority.value`: Medium
-- `examples\recommendation_statements.yaml:recommendation_statements[0].predicate_qualifiers.timing_of_influence.value`: Medium
-- `examples\recommendation_statements.yaml:recommendation_statements[1].predicate_qualifiers.priority.value`: High
-- `examples\recommendation_statements.yaml:recommendation_statements[1].predicate_qualifiers.timing_of_influence.value`: Immediate
-- `examples\strategy_statements.yaml:nodes[0].entity_term`: earthworks
-- `examples\strategy_statements.yaml:nodes[1].entity_term`: hand seeding
-- `examples\strategy_statements.yaml:nodes[2].entity_term`: mowing
-- `examples\strategy_statements.yaml:nodes[3].entity_term`: fill removal
-- `examples\strategy_statements.yaml:nodes[4].entity_term`: plug planting
-- `examples\strategy_statements.yaml:nodes[5].entity_term`: spot spraying
-- `examples\strategy_statements.yaml:nodes[6].entity_term`: shrub removal
-- `examples\strategy_statements.yaml:nodes[7].entity_term`: strategy
-- `examples\strategy_statements.yaml:nodes[8].entity_term`: strategy
-- `examples\strategy_statements.yaml:nodes[9].entity_term`: strategy
-- `examples\strategy_statements.yaml:nodes[10].entity_term`: strategy
-- `examples\strategy_statements.yaml:nodes[11].entity_term`: strategy
-- `examples\strategy_statements.yaml:nodes[12].entity_term`: native plant cover
-- `examples\tolerance_statements.yaml:nodes[4].entity_term`: soil pH
-- `examples\tolerance_statements.yaml:nodes[5].entity_term`: soil pH
-- `examples\tolerance_statements.yaml:nodes[6].entity_term`: soil moisture
-- `examples\tolerance_statements.yaml:nodes[7].entity_term`: soil texture
-- `examples\tolerance_statements.yaml:nodes[8].entity_term`: water temperature
-- `examples\tolerance_statements.yaml:nodes[9].entity_term`: wet meadow
-- `examples\tolerance_statements.yaml:nodes[10].entity_term`: root anoxia
-- `examples\tolerance_statements.yaml:tolerance_statements[3].predicate_qualifiers.class_value.value`: 6.8
-- `examples\tolerance_statements.yaml:tolerance_statements[4].predicate_qualifiers.class_value.value`: wet
-- `examples\tolerance_statements.yaml:tolerance_statements[5].predicate_qualifiers.class_value.value`: sand
-- `examples\tolerance_statements.yaml:tolerance_statements[6].predicate_qualifiers.class_value.value`: FACW
-- `examples\tolerance_statements.yaml:tolerance_statements[7].predicate_qualifiers.class_value.value`: FAC
-- `examples\tolerance_statements.yaml:tolerance_statements[9].predicate_qualifiers.class_value.value`: saturated
+- `examples/kramer1995_statements.yaml:nodes[0].entity_term`: tidal restoration
 
 ## WARP enum values without exact meanings
 
@@ -136,95 +87,6 @@ An absent exact mapping is not permission to invent one. Workflow enums may legi
 - `WarpEvidenceTypeEnum.indigenous_knowledge`
 - `WarpEvidenceTypeEnum.practitioner_experience`
 - `WarpEvidenceTypeEnum.not_stated`
-- `GuidanceEnum.do`
-- `GuidanceEnum.avoid`
-- `GuidanceEnum.consider`
-- `DeonticForceEnum.required`
-- `DeonticForceEnum.recommended`
-- `DeonticForceEnum.suggested`
-- `DeonticForceEnum.optional`
-- `ContributionEnum.direct`
-- `ContributionEnum.precursor`
-- `StrategyRoleEnum.site_preparation`
-- `StrategyRoleEnum.establishment`
-- `StrategyRoleEnum.follow_up`
-- `StrategyRoleEnum.maintenance`
-- `StrategyRoleEnum.monitoring`
-- `ToleranceResponseEnum.occurrence`
-- `ToleranceResponseEnum.germination`
-- `ToleranceResponseEnum.establishment`
-- `ToleranceResponseEnum.growth`
-- `ToleranceResponseEnum.survival`
-- `ToleranceResponseEnum.reproduction`
-- `CostCategoryEnum.total`
-- `CostCategoryEnum.labour`
-- `CostCategoryEnum.capital_equipment`
-- `CostCategoryEnum.consumables`
-- `CostCategoryEnum.overhead`
-- `CostCategoryEnum.unknown`
-- `CostBehaviourEnum.fixed`
-- `CostBehaviourEnum.variable`
-- `CostBehaviourEnum.mixed`
-- `CostPhaseEnum.initial`
-- `CostPhaseEnum.follow_up`
-- `CostPhaseEnum.maintenance`
-- `CostPhaseEnum.monitoring`
-- `CostPhaseEnum.whole_project`
-- `ReportingLevelEnum.intervention`
-- `ReportingLevelEnum.program`
-- `ReportingLevelEnum.organization`
-- `CostBasisEnum.actual_expenditure`
-- `CostBasisEnum.budget_allocation`
-- `CostBasisEnum.estimate`
-- `CostBasisEnum.quote`
-- `CostBasisEnum.payment_rate`
-- `CostAdjustmentEnum.none`
-- `CostAdjustmentEnum.inflation`
-- `CostAdjustmentEnum.discounted`
-- `GeometryPrecisionEnum.exact`
-- `GeometryPrecisionEnum.generalized`
-- `GeometryPrecisionEnum.centroid`
-- `GeometryPrecisionEnum.withheld`
-- `AreaSourceEnum.reported`
-- `AreaSourceEnum.computed`
-- `TenureEnum.public`
-- `TenureEnum.private`
-- `TenureEnum.indigenous`
-- `TenureEnum.mixed`
-- `TenureEnum.unknown`
-- `ImplementationStatusEnum.planned`
-- `ImplementationStatusEnum.in_progress`
-- `ImplementationStatusEnum.completed`
-- `ImplementationStatusEnum.maintained`
-- `ImplementationStatusEnum.abandoned`
-- `CriteriaStatusEnum.draft`
-- `CriteriaStatusEnum.adopted`
-- `CriteriaStatusEnum.superseded`
-- `ReferenceBasisEnum.reference_ecosystem`
-- `ReferenceBasisEnum.historical_baseline`
-- `ReferenceBasisEnum.potential_natural_state`
-- `ReferenceBasisEnum.policy_target`
-- `EcosystemAttributeEnum.absence_of_threats`
-- `EcosystemAttributeEnum.physical_conditions`
-- `EcosystemAttributeEnum.species_composition`
-- `EcosystemAttributeEnum.structural_diversity`
-- `EcosystemAttributeEnum.ecosystem_function`
-- `EcosystemAttributeEnum.external_exchanges`
-- `ThresholdKindEnum.any_decline`
-- `ThresholdKindEnum.fraction_of_reference`
-- `ThresholdKindEnum.categorical_state`
-- `ThresholdKindEnum.expert_judgement`
-- `AssessmentUnitEnum.site`
-- `AssessmentUnitEnum.ecosystem_unit`
-- `AssessmentUnitEnum.jurisdiction`
-- `AssessmentBasisEnum.process`
-- `AssessmentBasisEnum.trajectory`
-- `AssessmentBasisEnum.outcome`
-- `AssessmentMethodEnum.field_assessment`
-- `AssessmentMethodEnum.remote_sensing`
-- `AssessmentMethodEnum.rule_applied`
-- `AssessmentMethodEnum.expert_judgement`
-- `AssessmentMethodEnum.self_reported`
 - `YesNoUnclearEnum.yes`
 - `YesNoUnclearEnum.no`
 - `YesNoUnclearEnum.unclear`

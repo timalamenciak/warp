@@ -115,7 +115,7 @@ def cluster(statements):
     groups = defaultdict(list)
     for i, s in enumerate(statements):
         groups[uf.find(i)].append(s)
-    return [groups[k] for k in sorted(groups)]
+    return [sorted(groups[k], key=lambda s: s["id"]) for k in sorted(groups)]
 
 
 def project_local_id(members):
@@ -157,16 +157,17 @@ def aggregate(members):
     for s in members:
         q = s.get("predicate_qualifiers") or {}
         who = claimant(s)
-        rep = q.get("reported_on")
-        key = warp_time.bounds(rep)[0] if rep else None
-        prev = statuses.get(who)
-        if prev is None or (key is not None and (prev[0] is None or key > prev[0])):
-            entry = {"claimant": who, "status": q.get("status"), "statement": s["id"]}
-            if rep:
-                entry["reported_on"] = rep
-            statuses[who] = (key, entry)
-        if q.get("area_treated"):
-            areas.append({"claimant": who, "area": q["area_treated"], "statement": s["id"]})
+        if who is not None:
+            rep = q.get("reported_on")
+            key = warp_time.bounds(rep)[0] if rep else None
+            prev = statuses.get(who)
+            if prev is None or (key is not None and (prev[0] is None or key > prev[0])):
+                entry = {"claimant": who, "status": q.get("status"), "statement": s["id"]}
+                if rep:
+                    entry["reported_on"] = rep
+                statuses[who] = (key, entry)
+            if q.get("area_treated"):
+                areas.append({"claimant": who, "area": q["area_treated"], "statement": s["id"]})
     union = lambda field: sorted({a for s in members for a in (s.get("predicate_qualifiers") or {}).get(field) or []})  # noqa: E731
     ext = sorted({e for s in members for e in ext_ids(s)})
     return {

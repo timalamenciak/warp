@@ -18,30 +18,30 @@
 # question is an open question with a readable ID, written by people.
 
 id: warp:statementset/recommendation-example
-profile_version: 0.8.0
+profile_version: 0.8.1
 
 agents:
-  - id: org:dfo
+  - id: worg:dfo
     type: EcoAgent
     name: Fisheries and Oceans Canada
     subtype: organization
     agent_kind: organization
-  - id: org:eccc
+  - id: worg:eccc
     type: EcoAgent
     name: Environment and Climate Change Canada
     subtype: organization
     agent_kind: organization
-  - id: org:grassland-plan-authors
+  - id: worg:grassland-plan-authors
     type: EcoAgent
     name: "TODO: authors of a grassland management plan"
     subtype: organization
     agent_kind: organization
-  - id: org:air-quality-agency
+  - id: worg:air-quality-agency
     type: EcoAgent
     name: "TODO: a regional air quality agency"
     subtype: organization
     agent_kind: organization
-  - id: person:practitioner-2
+  - id: wperson:practitioner-2
     type: EcoAgent
     name: "TODO: practitioner name or pseudonym"
     subtype: person
@@ -63,22 +63,22 @@ agents:
     agent_kind: researcher
 
 documents:
-  - id: doc:dfo-mountain-sucker-recovery-strategy
+  - id: wdoc:dfo-mountain-sucker-recovery-strategy
     type: EcoDocument
     title: "TODO: Recovery Strategy for the Mountain Sucker (Catostomus platyrhynchus), Milk River populations"
-  - id: doc:eccc-spring-salamander-recovery-strategy
+  - id: wdoc:eccc-spring-salamander-recovery-strategy
     type: EcoDocument
     title: "TODO: Recovery Strategy for the Spring Salamander (Gyrinophilus porphyriticus), Adirondack / Appalachian population (proposed)"
-  - id: doc:grassland-plan
+  - id: wdoc:grassland-plan
     type: EcoDocument
     title: "TODO: a grassland management plan"
-  - id: doc:air-quality-guidance
+  - id: wdoc:air-quality-guidance
     type: EcoDocument
     title: "TODO: an air quality agency's guidance on prescribed fire"
-  - id: doc:notebook-entry-2
+  - id: wdoc:notebook-entry-2
     type: EcoDocument
     subtype: {label: field notebook}
-  - id: doc:burn-study
+  - id: wdoc:burn-study
     type: EcoDocument
     title: "TODO: a field study of prescribed burning and shrub cover"
 
@@ -145,7 +145,7 @@ causal_propositions:
   - id: prop:question-road-salt-spring-salamander
     type: CausalProposition
     subject: node:road_salt_application
-    predicate: prevents
+    predicate: decreases
     object: node:abundance_of_spring_salamander
     scope: contingent
     status: open_question
@@ -158,7 +158,7 @@ causal_statements:
   - id: stmt:ms-11-causal
     type: CausalStatement
     subject: node:stocking_of_predacious_sportfish_milk_river
-    predicate: prevents
+    predicate: decreases
     object: node:abundance_of_mountain_sucker_milk_river
     scope: contingent
     modality: anticipated
@@ -166,25 +166,25 @@ causal_statements:
     statementText: Stocking competitive or predacious sportfish can reduce the abundance of the Milk River Mountain Sucker population.
     original_text: "TODO: verbatim wording of Table 4, approach 11"
     contributions:
-      - {id: warp:contrib/ms-11-causal-author, type: EcoContribution, role: author, contributor: org:dfo}
+      - {id: warp:contrib/ms-11-causal-author, type: EcoContribution, role: author, contributor: worg:dfo}
     recordMetadata:
       contributions:
         - {id: warp:contrib/ms-11-causal-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["place:milk-river-drainage"]
+    reportedIn: [wdoc:dfo-mountain-sucker-recovery-strategy]
+    place: ["wplace:milk-river-drainage"]
     hasEvidenceLines:
       - id: warp:el/ms-11-causal-1
         type: EcoEvidenceLine
         evidence_type: expert_judgment
         directionOfEvidenceProvided: supports
         strengthOfEvidenceProvided: not_assessed
-        evidence_item_refs: [doc:dfo-mountain-sucker-recovery-strategy]
+        evidence_item_refs: [wdoc:dfo-mountain-sucker-recovery-strategy]
 
   # Mountain Sucker, approach 9: a prediction asserted with no basis given.
   - id: stmt:ms-09-causal
     type: CausalStatement
     subject: node:water_extraction_milk_river
-    predicate: prevents
+    predicate: decreases
     object: node:habitat_quantity_of_mountain_sucker_milk_river
     scope: contingent
     modality: anticipated
@@ -192,12 +192,12 @@ causal_statements:
     statementText: Water extraction or degradation could reduce habitat quantity and quality for the Milk River Mountain Sucker.
     original_text: "TODO: verbatim wording of Table 4, approach 9"
     contributions:
-      - {id: warp:contrib/ms-09-causal-author, type: EcoContribution, role: author, contributor: org:dfo}
+      - {id: warp:contrib/ms-09-causal-author, type: EcoContribution, role: author, contributor: worg:dfo}
     recordMetadata:
       contributions:
         - {id: warp:contrib/ms-09-causal-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["place:milk-river-drainage"]
+    reportedIn: [wdoc:dfo-mountain-sucker-recovery-strategy]
+    place: ["wplace:milk-river-drainage"]
     hasEvidenceLines:
       - id: warp:el/ms-09-causal-1
         type: EcoEvidenceLine
@@ -210,7 +210,7 @@ causal_statements:
   - id: stmt:burn-study-c1
     type: CausalStatement
     subject: node:prescribed_burning_of_grassland
-    predicate: prevents
+    predicate: decreases
     object: node:shrub_cover_in_grassland
     scope: prototypical
     modality: observed
@@ -222,7 +222,7 @@ causal_statements:
     recordMetadata:
       contributions:
         - {id: warp:contrib/burn-study-c1-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:burn-study]
+    reportedIn: [wdoc:burn-study]
     hasEvidenceLines:
       - id: warp:el/burn-study-c1-1
         type: EcoEvidenceLine
@@ -230,7 +230,7 @@ causal_statements:
         evidence_object: correlation
         directionOfEvidenceProvided: supports
         strengthOfEvidenceProvided: not_assessed
-        evidence_item_refs: [doc:burn-study]
+        evidence_item_refs: [wdoc:burn-study]
 
 recommendation_statements:
 
@@ -243,7 +243,6 @@ recommendation_statements:
     predicate: suggested_to
     object: node:decrease_in_abundance_of_mountain_sucker_milk_river
     scope: contingent
-    modality: anticipated
     statementText: Avoid stocking competitive or predacious sportfish in the Milk River drainage, because it can reduce Mountain Sucker abundance.
     original_text: "TODO: verbatim wording of Table 4, approach 11"
     predicate_qualifiers:
@@ -252,14 +251,14 @@ recommendation_statements:
       priority: {value: Medium, scale: "scale:dfo-recovery-priority", concept: "scale:dfo-recovery-priority/medium"}
       timing_of_influence: {value: Medium, scale: "scale:dfo-timing-of-influence", concept: "scale:dfo-timing-of-influence/medium"}
       contribution: direct
-    justified_by: [warp:prop/4f9905a0d7a2]          # derived from stmt:ms-11-causal
+    justified_by: [warp:prop/23b2343891b4]          # derived from stmt:ms-11-causal
     contributions:
-      - {id: warp:contrib/ms-11-rec-author, type: EcoContribution, role: author, contributor: org:dfo}
+      - {id: warp:contrib/ms-11-rec-author, type: EcoContribution, role: author, contributor: worg:dfo}
     recordMetadata:
       contributions:
         - {id: warp:contrib/ms-11-rec-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["place:milk-river-drainage"]
+    reportedIn: [wdoc:dfo-mountain-sucker-recovery-strategy]
+    place: ["wplace:milk-river-drainage"]
     hasEvidenceLines:
       - id: warp:el/ms-11-rec-1
         type: EcoEvidenceLine
@@ -275,7 +274,6 @@ recommendation_statements:
     predicate: suggested_to
     object: node:maintained_habitat_quantity_of_mountain_sucker_milk_river
     scope: contingent
-    modality: anticipated
     statementText: Carry out water management and conservation in the Milk River drainage, to maintain habitat quantity and quality for Mountain Sucker.
     original_text: "TODO: verbatim wording of Table 4, approach 9"
     predicate_qualifiers:
@@ -284,14 +282,14 @@ recommendation_statements:
       priority: {value: High, scale: "scale:dfo-recovery-priority", concept: "scale:dfo-recovery-priority/high"}
       timing_of_influence: {value: Immediate, scale: "scale:dfo-timing-of-influence", concept: "scale:dfo-timing-of-influence/immediate"}
       contribution: direct
-    justified_by: [warp:prop/c16be9de6aa6]          # derived from stmt:ms-09-causal
+    justified_by: [warp:prop/9e1e586a60ed]          # derived from stmt:ms-09-causal
     contributions:
-      - {id: warp:contrib/ms-09-rec-author, type: EcoContribution, role: author, contributor: org:dfo}
+      - {id: warp:contrib/ms-09-rec-author, type: EcoContribution, role: author, contributor: worg:dfo}
     recordMetadata:
       contributions:
         - {id: warp:contrib/ms-09-rec-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["place:milk-river-drainage"]
+    reportedIn: [wdoc:dfo-mountain-sucker-recovery-strategy]
+    place: ["wplace:milk-river-drainage"]
 
   # The prescribed burning pair: "do" from a grassland plan, "avoid" from an
   # air quality agency, same action, same outcome, citing the same causal
@@ -304,13 +302,13 @@ recommendation_statements:
     scope: prototypical
     statementText: Use prescribed burning to reduce shrub cover in grassland.
     predicate_qualifiers: {guidance: do, deontic_force: recommended}
-    justified_by: [warp:prop/247fc9907bf5]          # derived from stmt:burn-study-c1
+    justified_by: [warp:prop/e9485857e31c]          # derived from stmt:burn-study-c1
     contributions:
-      - {id: warp:contrib/burn-do-plan-author, type: EcoContribution, role: author, contributor: org:grassland-plan-authors}
+      - {id: warp:contrib/burn-do-plan-author, type: EcoContribution, role: author, contributor: worg:grassland-plan-authors}
     recordMetadata:
       contributions:
         - {id: warp:contrib/burn-do-plan-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:grassland-plan]
+    reportedIn: [wdoc:grassland-plan]
   - id: stmt:burn-avoid-agency
     type: RecommendationStatement
     subject: node:prescribed_burning_of_grassland
@@ -319,13 +317,13 @@ recommendation_statements:
     scope: prototypical
     statementText: Avoid prescribed burning as a means of reducing shrub cover, because of the smoke it produces.
     predicate_qualifiers: {guidance: avoid, deontic_force: suggested}
-    justified_by: [warp:prop/247fc9907bf5]          # the same causal proposition
+    justified_by: [warp:prop/e9485857e31c]          # the same causal proposition
     contributions:
-      - {id: warp:contrib/burn-avoid-agency-author, type: EcoContribution, role: author, contributor: org:air-quality-agency}
+      - {id: warp:contrib/burn-avoid-agency-author, type: EcoContribution, role: author, contributor: worg:air-quality-agency}
     recordMetadata:
       contributions:
         - {id: warp:contrib/burn-avoid-agency-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:air-quality-guidance]
+    reportedIn: [wdoc:air-quality-guidance]
 
   # A practitioner gives the same guidance as the plan, with no reason: it
   # joins the plan's "do" proposition (two claimants, one proposition), and
@@ -340,13 +338,13 @@ recommendation_statements:
     original_text: "TODO: notebook wording"
     predicate_qualifiers: {guidance: do}
     contributions:
-      - {id: warp:contrib/burn-do-practitioner-author, type: EcoContribution, role: author, contributor: person:practitioner-2}
+      - {id: warp:contrib/burn-do-practitioner-author, type: EcoContribution, role: author, contributor: wperson:practitioner-2}
     recordMetadata:
       contributions:
         - {id: warp:contrib/burn-do-practitioner-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:notebook-entry-2]
+    reportedIn: [wdoc:notebook-entry-2]
     care:
-      knowledge_holders: [person:practitioner-2]
+      knowledge_holders: [wperson:practitioner-2]
       access_level: attribution_required
 
 # A synthesis assessment of the burning study's proposition (illustrative
@@ -355,7 +353,7 @@ recommendation_statements:
 assessments:
   - id: warp:assessment/burning-shrub-cover-1
     type: SynthesisAssessment
-    proposition: warp:prop/247fc9907bf5
+    proposition: warp:prop/e9485857e31c
     statementText: "Illustrative: the evidence that prescribed burning typically reduces shrub cover is supportive, of moderate certainty."
     contributions:
       - {id: warp:contrib/burning-shrub-cover-1-author, type: EcoContribution, role: author, contributor: warp:agent/ecoweaver-synthesis}
@@ -365,7 +363,7 @@ assessments:
     hasEvidenceLines:
       - id: warp:el/burning-shrub-cover-1-study
         type: EcoEvidenceLine
-        targetProposition: warp:prop/247fc9907bf5
+        targetProposition: warp:prop/e9485857e31c
         evidence_type: randomized_experiment
         evidence_object: correlation
         directionOfEvidenceProvided: supports

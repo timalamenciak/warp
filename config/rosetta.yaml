@@ -1,6 +1,6 @@
 # How a whole statement is said in English (Rosetta Statements).
 #
-# Read by scripts/render_statements.py (rule warp-rosetta/2), which writes
+# Read by scripts/render_statements.py (rule warp-rosetta/3), which writes
 # project/reports/statements.md and, with --check, fails when anything a
 # statement can record has no place here. docs/rosetta.md explains the format.
 #
@@ -56,10 +56,11 @@ claim:
 # form (for "does not ...") and its past. "is" and "was" are built in.
 verbs:
   causes: {base: cause, past: caused}
+  increases: {base: increase, past: increased}
+  decreases: {base: decrease, past: decreased}
   contributes: {base: contribute, past: contributed}
-  prevents: {base: prevent, past: prevented}
-  reduces: {base: reduce, past: reduced}
   enables: {base: enable, past: enabled}
+  inhibits: {base: inhibit, past: inhibited}
   disrupts: {base: disrupt, past: disrupted}
   regulates: {base: regulate, past: regulated}
   mediates: {base: mediate, past: mediated}

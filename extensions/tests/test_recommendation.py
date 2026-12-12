@@ -10,11 +10,10 @@ import derive_propositions as dp
 import export_rdf
 import project_owl
 import report_guidance
-from conftest import EXAMPLES, ROOT, SCHEMA, load_yaml
+from conftest import EXAMPLES, RELATIONS, ROOT, SCHEMA, load_yaml
 
 WARP = Namespace("https://w3id.org/ecoweaver/warp/")
 NODE = Namespace("https://w3id.org/causal-mosaic/node/")
-RELATIONS = ROOT / "src" / "warp" / "owl" / "warp-relations.ttl"
 SUBPROPERTY = {"do": WARP.recommended_to_achieve, "avoid": WARP.advised_against_for,
                "consider": WARP.suggested_for_consideration}
 
@@ -133,7 +132,7 @@ def test_recommendations_never_project(schemaview):
 # --- the guidance report ------------------------------------------------------------
 
 def test_guidance_report_findings(derived):
-    rows = {r["statement"]: r for r in report_guidance.findings(report_guidance.Index([derived]))}
+    rows = {r["statement"]: r for r in report_guidance.findings(report_guidance.Index([derived], schema=SCHEMA))}
     assert rows["stmt:burn-do-practitioner"]["findings"] == "unsupported"
     assert rows["stmt:ms-11-rec"]["findings"] == "self-supporting"
     assert rows["stmt:ms-09-rec"]["findings"] == "self-supporting"
@@ -144,6 +143,6 @@ def test_guidance_report_findings(derived):
 def test_guidance_is_not_self_supporting_when_another_claimant_backs_it(derived):
     data = copy.deepcopy(derived)
     causal = next(s for s in data["causal_statements"] if s["id"] == "stmt:ms-11-causal")
-    causal["contributions"][0]["contributor"] = "org:eccc"
-    rows = {r["statement"]: r for r in report_guidance.findings(report_guidance.Index([data]))}
+    causal["contributions"][0]["contributor"] = "worg:eccc"
+    rows = {r["statement"]: r for r in report_guidance.findings(report_guidance.Index([data], schema=SCHEMA))}
     assert rows["stmt:ms-11-rec"]["findings"] == ""

@@ -172,9 +172,11 @@ of a study whose evidence has any other type.
 | indigenous_knowledge | No | See below |
 | theoretical, not_stated | No | Evidence-line strength |
 
-Indigenous knowledge: TODO. The wording of this section is for knowledge
-holders to settle ([handoffs.md](handoffs.md), packet 5). Until then: WARP applies no risk-of-bias scheme to Indigenous knowledge,
-and the check above enforces that.
+**Indigenous knowledge governance (pending consultation).** The wording and
+governance approach for this section will be settled in partnership with
+knowledge holders ([handoffs.md](handoffs.md), packet 5). Until then, WARP
+applies no risk-of-bias scheme to Indigenous knowledge, and `check_appraisals.py`
+enforces that rule.
 
 ## 6. Checks, reports and outputs
 

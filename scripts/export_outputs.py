@@ -20,23 +20,69 @@ RULE = "warp-output-prototypes/1"
 RESTRICTED = {"restricted", "community_restricted"}
 
 
-def strings(value):
+def strings(value, skip_keys=frozenset({"id"})):
     if isinstance(value, str):
         yield value
     elif isinstance(value, dict):
         for key, item in value.items():
-            if key != "id":
-                yield from strings(item)
+            if key not in skip_keys:
+                yield from strings(item, skip_keys)
     elif isinstance(value, list):
         for item in value:
-            yield from strings(item)
+            yield from strings(item, skip_keys)
 
 
 def restricted_closure(sets):
-    records = {identifier: record for data in sets for identifier, record, _ in id_records(data)}
+    """Compute the transitive set of restricted record IDs.
+
+    Propagation follows dependency edges: a restricted site taints projects and
+    statements at that site; a restricted statement taints evidence lines,
+    assessments, and transferred/justified records that depend on it. Sharing
+    an EcoProposition with a restricted statement does NOT taint an unrelated
+    open statement; a proposition becomes restricted only if its subject/object
+    is restricted or all of its derived_from_statements are restricted.
+    """
+    records = {}
+    kinds = {}
+    for data in sets:
+        for identifier, record, path in id_records(data):
+            records[identifier] = record
+            top = path.split(".", 1)[0].split("[", 1)[0]
+            rtype = str(record.get("type") or "")
+            if rtype.endswith("Proposition") or top.endswith("_propositions"):
+                kinds[identifier] = "proposition"
+            elif rtype.endswith("Statement") or top.endswith("_statements"):
+                kinds[identifier] = "statement"
+            else:
+                kinds[identifier] = "other"
+        for site in data.get("site_definitions") or []:
+            if isinstance(site, dict) and isinstance(site.get("node"), str):
+                records[site["node"]] = site
+                kinds[site["node"]] = "site"
     restricted = {i for i, r in records.items() if (r.get("care") or {}).get("access_level") in RESTRICTED}
     while True:
-        found = {i for i, r in records.items() if set(strings(r)) & restricted} - restricted
+        found = set()
+        for i, r in records.items():
+            if i in restricted:
+                continue
+            kind = kinds.get(i, "other")
+            if kind == "proposition":
+                # A proposition is restricted if its subject/object/project is
+                # restricted, or if every statement supporting it is restricted.
+                members = r.get("derived_from_statements") or []
+                anchors = {r.get("subject"), r.get("object"), r.get("about_project")}
+                if (anchors & restricted) or (members and all(m in restricted for m in members)):
+                    found.add(i)
+                    if isinstance(r.get("about_project"), str):
+                        found.add(r["about_project"])
+            elif kind == "statement":
+                # Ignore back-pointer to shared proposition; check all dependencies.
+                if set(strings(r, skip_keys=frozenset({"id", "proposition"}))) & restricted:
+                    found.add(i)
+            else:
+                if set(strings(r)) & restricted:
+                    found.add(i)
+        found -= restricted
         if not found:
             return restricted
         restricted.update(found)

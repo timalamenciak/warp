@@ -27,8 +27,8 @@ Kramer et al. 1995 (`examples/kramer1995_statements.yaml`), abridged:
 
 > According to Kramer, Collins, Malamud-Roam and Beesley (…) (1995), as
 > reported in Reduction of Aedes dorsalis by enhancing tidal action in a
-> northern California marsh, in a particular case Tidal restoration of marsh
-> prevented Larval density of Aedes (Ochlerotatus) dorsalis, by approximately
+> northern California marsh, in a particular case tidal restoration of marsh
+> decreased larval density of Aedes (Ochlerotatus) dorsalis, by approximately
 > 98.7% reduction in seasonal mean 4th-instar larvae per dip (3.6 to 0.05), a
 > strong effect (stated), the direction of causation asserted (shown by
 > experimental evidence), …, compared with a pre-treatment baseline: Same site
@@ -134,8 +134,8 @@ verb (`suggested_to`) is negated as "it is not the case that …".
   authority; the sentence is for people.
 - Mid-sentence, a node name loses its capital only when its first word is a
   known common noun (`scripts/text_labels.py`), so genus names keep theirs.
-  On a measured quantity, CAMO's `prevents` reads as "reduces". The stored
-  predicate and the proposition's ID are unchanged.
+  Causal direction is encoded directly in `WarpCausalPredicateEnum`
+  (`increases`, `decreases`, `inhibits`, etc.).
 - Long free-text fields (comparator descriptions, `duration_text`) are copied
   in whole, which is most of the length of the longest sentences.
 - Values that are machine copies of others (`quantitative_numeric`) and links

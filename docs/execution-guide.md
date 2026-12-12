@@ -1,8 +1,9 @@
 # Working with the existing WARP model
 
-Decisions implemented during the December 2026 TODO execution. WARP succeeds
-CAMO; the pinned CAMO definitions are an implementation dependency, not a
-dataset migration requirement. No CAMO import script is provided.
+Operational guide to building, merging, validating and exporting WARP datasets.
+WARP succeeds CAMO; the pinned CAMO definitions are an implementation
+dependency, not a dataset migration requirement. No CAMO import script is
+provided.
 
 ## Build and merge
 
@@ -95,9 +96,9 @@ python scripts/report_terminology.py --check
 ```
 
 Local search supports RDF files with `--local`; local imports are subsets.
-A failed search cannot prove a term is absent from every ontology. No ecoskos
-concept was minted during this execution: the user's certainty condition was
-not established. Verified terms are recorded in `config/verified-terms.yaml`.
+A failed search cannot prove a term is absent from every ontology; mint new
+external `ecoskos` concepts only after verifying that no standard ontology
+covers them. Verified terms are recorded in `config/verified-terms.yaml`.
 Scenario-specific local classes describe the fictional seed mix and vegetation
 target; they are not proposed replacements for general ontology terms.
 
@@ -112,9 +113,11 @@ concepts remain distinct kinds; an exact SKOS mapping does not make a concept
 usable as an OWL class filler. `gen_vocab.py` retains accepted local terms as
 valid and emits their mappings.
 
-Non-neutral node-state qualifiers on causal participants are errors. Desired
-target states in recommendations can retain qualifiers. Causal context remains
-outside proposition identity. Causal language and philosophical accounts remain
-optional. Rendering normalizes common-noun initials conservatively and preserves
-genus names; `prevents` reads as `reduces` for explicitly measured nodes. These
-wording changes do not alter identity keys.
+Non-neutral node-state qualifiers on participants in any statement group are
+errors, except for desired target states in `RecommendationStatement.object`.
+Causal context remains outside proposition identity. Causal language and
+philosophical accounts remain optional. WARP owns its causal predicates in
+`WarpCausalPredicateEnum` (including explicit `increases`, `decreases`, and
+`inhibits`; CAMO's `prevents` is retired). Rendering normalizes common-noun
+initials conservatively and preserves genus names. These wording rules do not
+alter identity keys.

@@ -1,7 +1,7 @@
 # GENERATED from templates/node_templates.yaml by scripts/gen_dosdp.py. Do not edit.
 pattern_name: disturbance_or_stressor_with_intensity
 pattern_iri: https://w3id.org/ecoweaver/patterns/disturbance_or_stressor_with_intensity.yaml
-description: As disturbance_or_stressor, with an intensity in node identity (severe drought; Cu and Ni at a stated concentration). Numeric intensities are minted under node:, as for intervention levels.
+description: 'As disturbance_or_stressor, with an intensity in node identity (severe drought; Cu and Ni at a stated concentration). Numeric intensities are minted under node:, as for intervention levels. BFO caveat: RO:0000053 (has characteristic) has domain independent continuant in BFO/RO while process is an occurrent; review alongside quality_of_process_of_population (BFO 2020 process profile).'
 status: development
 classes:
   process: BFO:0000015

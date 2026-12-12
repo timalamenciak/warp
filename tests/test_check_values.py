@@ -59,7 +59,7 @@ def test_obo_ids_are_numeric(checker_factory):
     (["ISO3166-2:US-FL"], True),
     (["wd:Q812"], True),
     (["geonames:4155751"], True),
-    (["place:mediterranean-coastal-israel"], True),
+    (["wplace:mediterranean-coastal-israel"], True),
     (["florida-usa"], False),                 # bare token: not a CURIE
     (["node:planting_of_sanguinaria_canadensis"], False),   # not a place scheme
 ])
@@ -71,7 +71,7 @@ def test_place_schemes(checker_factory, place, ok):
 def test_unit_must_be_a_curie(checker_factory, schemaview):
     c = checker_factory()
     from warp_schema import induced_slots
-    unit_slot = induced_slots(schemaview, "Quantity")["unit"]
+    unit_slot = induced_slots(schemaview, "QuantityRange")["unit"]
     allowed = set("UO unit scale TODO".split())
     c.curie("q.unit", "ha", allowed)
     c.curie("q.unit", "UO:hectare", allowed)

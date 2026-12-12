@@ -13,13 +13,12 @@ vendored upstreams, which are never edited. Each job is one function, runs in
 the order below, and reports every change it makes. Anything else in the
 graph is left alone.
 
-1. predicate_enums: the predicate enums of registered groups that come from
-   an upstream (CAMO's CausalPredicateEnum) cannot carry
-   `implements: [owl:ObjectProperty]`, so gen-owl types their values as
-   individuals of the enum. Retype them as object properties, turn
-   value-to-value rdfs:subClassOf into rdfs:subPropertyOf, and drop the
-   enum's covering axiom (what gen-owl does for the profile's own predicate
-   enums). (R13)
+1. predicate_enums: any predicate enum of a registered group that comes from
+   an upstream and cannot carry `implements: [owl:ObjectProperty]` has its
+   values typed by gen-owl as individuals of the enum. Retype them as object
+   properties, turn value-to-value rdfs:subClassOf into rdfs:subPropertyOf,
+   and drop the enum's covering axiom (what gen-owl does for WARP's own
+   predicate enums). (R13)
 2. sentinels: permissible values that denote absence (not_stated, unknown,
    unclear, not_reported, not_addressed) are removed. They record that
    something is missing; an IRI asserting "there is evidence, of type
@@ -38,17 +37,22 @@ graph is left alone.
    upstreams (CAMO `id`, SEPIO `subtype`) are declared both object and
    datatype property, which OWL 2 DL forbids. Keep the kind most
    restrictions use and drop the restrictions of the other kind.
-8. relative_iris (runs last): element metadata such as SEPIO's `status:
-   Draft` comes out as a relative IRI (<Draft>). It is a word, not a thing,
-   so it becomes a literal.
 7. covering_axioms: gen-owl writes owl:unionOf / owl:oneOf directly on the
    named enum class. Those constructors are only legal on an anonymous class
    expression, so move each to `<enum> owl:equivalentClass [ a owl:Class ;
    owl:oneOf (...) ]` (R15). This is the one real LinkML defect; the dev
    guide's appendix has the upstream patch. One-value enums get an explicit
    one-item list, never `Enum owl:equivalentClass <value>`.
+8. boolean_expressions: simplify singleton or empty owl:intersectionOf /
+   owl:unionOf lists left behind after earlier jobs drop restrictions.
+9. metadata_properties: declare annotation properties used on schema entities
+   and redirect LinkML annotation predicates that collide with logical
+   property IRIs to `<prop>/schema_annotation` so OWL 2 DL punning rules hold.
+10. relative_iris (runs last): element metadata such as SEPIO's `status:
+    Draft` comes out as a relative IRI (<Draft>). It is a word, not a thing,
+    so it becomes a literal.
 
-Jobs 3 to 8 are candidate upstream LinkML issues (docs/handoffs.md, packet 7).
+Jobs 3 to 10 are candidate upstream LinkML issues (docs/handoffs.md, packet 7).
 """
 
 import argparse
@@ -198,8 +202,13 @@ class Cleaner:
     def predicate_enums(self):
         import derive_propositions as dp
         groups = dp.load_groups(Path(self.sv.schema.source_file), all_groups=True)
-        for grp in groups:
-            ename = self.sv.induced_slot("predicate", grp["statement_class"]).range
+        enum_names = [self.sv.induced_slot("predicate", grp["statement_class"]).range for grp in groups]
+        # Also retype vendored CAMO's legacy CausalPredicateEnum (still imported
+        # via upstream/causalmosaic) so its is_a relation between values never
+        # introduces a class/individual pun in warp.owl.ttl.
+        if "CausalPredicateEnum" in self.sv.all_enums() and "CausalPredicateEnum" not in enum_names:
+            enum_names.append("CausalPredicateEnum")
+        for ename in enum_names:
             enum = self.sv.get_enum(ename)
             if "owl:ObjectProperty" in (enum.implements or []):
                 continue   # the profile said so; gen-owl already did the right thing
@@ -283,7 +292,9 @@ class Cleaner:
         # Honor WARP's RDF contract: uriorcurie and enum values are IRIs,
         # even when gen-owl emitted an xsd:anyURI or string restriction.
         expected = defaultdict(set)
-        for cname in self.sv.schema.classes:
+        for cname, cdef in self.sv.all_classes().items():
+            if not str(cdef.from_schema or "").startswith("https://w3id.org/ecoweaver/warp"):
+                continue
             for slot in self.sv.class_induced_slots(cname):
                 if slot.identifier or "owl:AnnotationProperty" in (slot.implements or []):
                     continue

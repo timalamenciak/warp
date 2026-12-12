@@ -13,22 +13,22 @@
 # transcribed (TODO).
 
 id: warp:statementset/cost-example
-profile_version: 0.8.0
+profile_version: 0.8.1
 
 agents:
-  - {id: org:israel-nature-parks-authority, type: EcoAgent, name: Israel Nature and Parks Authority, subtype: organization, agent_kind: organization}
-  - {id: org:florida-fwc, type: EcoAgent, name: Florida Fish and Wildlife Conservation Commission, subtype: organization, agent_kind: organization}
-  - {id: org:land-trust-a, type: EcoAgent, name: "TODO: a land trust (source A)", subtype: organization, agent_kind: organization}
-  - {id: org:agency-c, type: EcoAgent, name: "TODO: a regional conservation agency", subtype: organization, agent_kind: organization}
-  - {id: person:practitioner-b, type: EcoAgent, name: "TODO: practitioner name or pseudonym", subtype: person, agent_kind: practitioner}
+  - {id: worg:israel-nature-parks-authority, type: EcoAgent, name: Israel Nature and Parks Authority, subtype: organization, agent_kind: organization}
+  - {id: worg:florida-fwc, type: EcoAgent, name: Florida Fish and Wildlife Conservation Commission, subtype: organization, agent_kind: organization}
+  - {id: worg:land-trust-a, type: EcoAgent, name: "TODO: a land trust (source A)", subtype: organization, agent_kind: organization}
+  - {id: worg:agency-c, type: EcoAgent, name: "TODO: a regional conservation agency", subtype: organization, agent_kind: organization}
+  - {id: wperson:practitioner-b, type: EcoAgent, name: "TODO: practitioner name or pseudonym", subtype: person, agent_kind: practitioner}
   - {id: orcid:0000-0000-0000-0000, type: EcoAgent, name: "TODO: annotator", subtype: person, agent_kind: researcher}
 
 documents:
-  - {id: doc:oron-hamod-2008, type: EcoDocument, title: "Oron and Hamod 2008, golden wreath wattle control on Israel's coast, as reported in Iacona et al. 2018 (TODO: full citation)"}
-  - {id: doc:fwc-program-report, type: EcoDocument, title: "TODO: Florida invasive plant management program allocations, 1999-2010, as reported by Iacona et al."}
-  - {id: doc:project-report-x, type: EcoDocument, title: "TODO: project report X (source A)"}
-  - {id: doc:agency-c-costings, type: EcoDocument, title: "TODO: an agency's wattle removal costings"}
-  - {id: doc:notebook-entry-4, type: EcoDocument, subtype: {label: field notebook}}
+  - {id: wdoc:oron-hamod-2008, type: EcoDocument, title: "Oron and Hamod 2008, golden wreath wattle control on Israel's coast, as reported in Iacona et al. 2018 (TODO: full citation)"}
+  - {id: wdoc:fwc-program-report, type: EcoDocument, title: "TODO: Florida invasive plant management program allocations, 1999-2010, as reported by Iacona et al."}
+  - {id: wdoc:project-report-x, type: EcoDocument, title: "TODO: project report X (source A)"}
+  - {id: wdoc:agency-c-costings, type: EcoDocument, title: "TODO: an agency's wattle removal costings"}
+  - {id: wdoc:notebook-entry-4, type: EcoDocument, subtype: {label: field notebook}}
 
 nodes:
   - {id: node:cut_treat_acacia_saligna_coastal_reserves, name: "Cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas", entity_type: management_intervention, entity_term: "Acacia saligna control"}
@@ -43,7 +43,7 @@ study_results:
   - id: warp:result/inpa-wattle-project
     type: EcoStudyResult
     focus: node:native_vegetation_cover_coastal_reserves
-    reportedIn: ["doc:oron-hamod-2008"]
+    reportedIn: ["wdoc:oron-hamod-2008"]
     description: The costed wattle control work, as the evidence layer records it.
     stated_goal: "TODO: the project's aim, in Oron and Hamod's words"
 
@@ -59,26 +59,26 @@ causal_statements:
     modality: observed
     causal_language: associational
     statementText: After treatment, native vegetation regenerated in the treated areas.
-    contributions: [{id: warp:contrib/inpa-natives-author, type: EcoContribution, role: author, contributor: org:israel-nature-parks-authority}]
+    contributions: [{id: warp:contrib/inpa-natives-author, type: EcoContribution, role: author, contributor: worg:israel-nature-parks-authority}]
     recordMetadata: {contributions: [{id: warp:contrib/inpa-natives-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:oron-hamod-2008]
-    place: ["place:mediterranean-coastal-israel"]
+    reportedIn: [wdoc:oron-hamod-2008]
+    place: ["wplace:mediterranean-coastal-israel"]
     hasEvidenceLines:
       - {id: warp:el/inpa-natives-1, type: EcoEvidenceLine, evidence_type: case_study, directionOfEvidenceProvided: supports}
   - id: stmt:inpa-wattle-seedlings-persist
     type: CausalStatement
     subject: node:cut_treat_acacia_saligna_coastal_reserves
-    predicate: prevents
+    predicate: decreases
     object: node:abundance_of_acacia_saligna_seedlings
     negated: true
     scope: assertional
     modality: observed
     causal_language: no_relationship
     statementText: Treatment did not prevent wattle seedlings from persisting.
-    contributions: [{id: warp:contrib/inpa-seedlings-author, type: EcoContribution, role: author, contributor: org:israel-nature-parks-authority}]
+    contributions: [{id: warp:contrib/inpa-seedlings-author, type: EcoContribution, role: author, contributor: worg:israel-nature-parks-authority}]
     recordMetadata: {contributions: [{id: warp:contrib/inpa-seedlings-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:oron-hamod-2008]
-    place: ["place:mediterranean-coastal-israel"]
+    reportedIn: [wdoc:oron-hamod-2008]
+    place: ["wplace:mediterranean-coastal-israel"]
     hasEvidenceLines:
       - {id: warp:el/inpa-seedlings-1, type: EcoEvidenceLine, evidence_type: case_study, directionOfEvidenceProvided: supports}
 
@@ -92,7 +92,7 @@ cost_statements:
     predicate: incurs_cost
     object: total
     scope: assertional
-    place: ["place:mediterranean-coastal-israel"]      # a place, not a functional group
+    place: ["wplace:mediterranean-coastal-israel"]      # a place, not a functional group
     statementText: Treating about 600 ha of golden wreath wattle cost about NIS 17,600.
     predicate_qualifiers:
       amount: {value: 17600, currency: ILS, price_year: 2008, adjustment: none}   # price year assumed from the report date
@@ -102,9 +102,9 @@ cost_statements:
       reporting_level: intervention
       cost_basis: actual_expenditure
     outcome_reported: [stmt:inpa-wattle-natives-regenerate, stmt:inpa-wattle-seedlings-persist]
-    contributions: [{id: warp:contrib/inpa-wattle-cost-author, type: EcoContribution, role: author, contributor: org:israel-nature-parks-authority}]
+    contributions: [{id: warp:contrib/inpa-wattle-cost-author, type: EcoContribution, role: author, contributor: worg:israel-nature-parks-authority}]
     recordMetadata: {contributions: [{id: warp:contrib/inpa-wattle-cost-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:oron-hamod-2008]
+    reportedIn: [wdoc:oron-hamod-2008]
 
   # Program-level budget with unknown categories (Iacona et al.'s second
   # example). The amount and price year are not transcribed yet (TODO); 46
@@ -126,9 +126,9 @@ cost_statements:
       phase: maintenance
       reporting_level: program
       cost_basis: budget_allocation
-    contributions: [{id: warp:contrib/fwc-invasive-program-author, type: EcoContribution, role: author, contributor: org:florida-fwc}]
+    contributions: [{id: warp:contrib/fwc-invasive-program-author, type: EcoContribution, role: author, contributor: worg:florida-fwc}]
     recordMetadata: {contributions: [{id: warp:contrib/fwc-invasive-program-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:fwc-program-report]
+    reportedIn: [wdoc:fwc-program-report]
 
   # A practitioner's relative cost: drill seeding about a third of plugs.
   - id: stmt:practitioner-drill-vs-plugs
@@ -137,17 +137,17 @@ cost_statements:
     predicate: costs_relative_to
     object: node:planting_plugs_native_grassland
     scope: contingent
-    place: ["place:northern-great-plains"]
+    place: ["wplace:northern-great-plains"]
     statementText: Drill seeding a native mix costs about a third of planting plugs, per hectare.
     original_text: "TODO: notebook wording"
     predicate_qualifiers:
       ratio: {value: 0.33, basis: per_hectare}
       phase: initial
       cost_basis: estimate
-    contributions: [{id: warp:contrib/practitioner-drill-vs-plugs-author, type: EcoContribution, role: author, contributor: person:practitioner-b}]
+    contributions: [{id: warp:contrib/practitioner-drill-vs-plugs-author, type: EcoContribution, role: author, contributor: wperson:practitioner-b}]
     recordMetadata: {contributions: [{id: warp:contrib/practitioner-drill-vs-plugs-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:notebook-entry-4]
-    care: {knowledge_holders: [person:practitioner-b], access_level: attribution_required}
+    reportedIn: [wdoc:notebook-entry-4]
+    care: {knowledge_holders: [wperson:practitioner-b], access_level: attribution_required}
 
   # A whole-project cost on the earthworks-seed-mow strategy, by its
   # canonical node (examples/strategy_statements.yaml). Illustrative figures
@@ -158,7 +158,7 @@ cost_statements:
     predicate: incurs_cost
     object: total
     scope: assertional
-    place: ["place:illustrative-project-x-site"]
+    place: ["wplace:illustrative-project-x-site"]
     statementText: "Illustrative: recontouring, seeding and three years of mowing on 42 ha cost $48,000."
     predicate_qualifiers:
       amount: {value: 48000, currency: CAD, price_year: 2025}
@@ -167,9 +167,9 @@ cost_statements:
       phase: whole_project
       reporting_level: intervention
       cost_basis: actual_expenditure
-    contributions: [{id: warp:contrib/land-trust-strategy-total-author, type: EcoContribution, role: author, contributor: org:land-trust-a}]
+    contributions: [{id: warp:contrib/land-trust-strategy-total-author, type: EcoContribution, role: author, contributor: worg:land-trust-a}]
     recordMetadata: {contributions: [{id: warp:contrib/land-trust-strategy-total-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:project-report-x]
+    reportedIn: [wdoc:project-report-x]
 
   # A phase-level cost of the same strategy, in effort, naming the components
   # it covers by role. Illustrative figures.
@@ -179,7 +179,7 @@ cost_statements:
     predicate: incurs_cost
     object: labour
     scope: assertional
-    place: ["place:illustrative-project-x-site"]
+    place: ["wplace:illustrative-project-x-site"]
     statementText: "Illustrative: the three years of mowing took 96 hours of labour (12 eight-hour days)."
     predicate_qualifiers:
       effort: [{value: 96, unit: "UO:0000032"}]
@@ -188,9 +188,9 @@ cost_statements:
       covers_roles: [follow_up]
       reporting_level: intervention
       cost_basis: actual_expenditure
-    contributions: [{id: warp:contrib/land-trust-follow-up-author, type: EcoContribution, role: author, contributor: org:land-trust-a}]
+    contributions: [{id: warp:contrib/land-trust-follow-up-author, type: EcoContribution, role: author, contributor: worg:land-trust-a}]
     recordMetadata: {contributions: [{id: warp:contrib/land-trust-follow-up-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:project-report-x]
+    reportedIn: [wdoc:project-report-x]
 
   # Two intervention-level initial costings in the same region derive one
   # proposition; a maintenance costing of the same action does not join it.
@@ -200,7 +200,7 @@ cost_statements:
     predicate: incurs_cost
     object: total
     scope: assertional
-    place: ["place:mediterranean-coastal-israel"]
+    place: ["wplace:mediterranean-coastal-israel"]
     statementText: "Placeholder: an initial costing of manual wattle removal (site 1)."
     predicate_qualifiers:
       amount: {currency: ILS}                          # TODO: value and price year
@@ -209,16 +209,16 @@ cost_statements:
       phase: initial
       reporting_level: intervention
       cost_basis: actual_expenditure
-    contributions: [{id: warp:contrib/agency-c-initial-1-author, type: EcoContribution, role: author, contributor: org:agency-c}]
+    contributions: [{id: warp:contrib/agency-c-initial-1-author, type: EcoContribution, role: author, contributor: worg:agency-c}]
     recordMetadata: {contributions: [{id: warp:contrib/agency-c-initial-1-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:agency-c-costings]
+    reportedIn: [wdoc:agency-c-costings]
   - id: stmt:agency-c-removal-initial-2
     type: CostStatement
     subject: node:manual_removal_of_acacia_saligna
     predicate: incurs_cost
     object: total
     scope: assertional
-    place: ["place:mediterranean-coastal-israel"]
+    place: ["wplace:mediterranean-coastal-israel"]
     statementText: "Placeholder: an initial costing of manual wattle removal (site 2)."
     predicate_qualifiers:
       amount: {currency: ILS}                          # TODO: value and price year
@@ -227,16 +227,16 @@ cost_statements:
       phase: initial
       reporting_level: intervention
       cost_basis: actual_expenditure
-    contributions: [{id: warp:contrib/agency-c-initial-2-author, type: EcoContribution, role: author, contributor: org:agency-c}]
+    contributions: [{id: warp:contrib/agency-c-initial-2-author, type: EcoContribution, role: author, contributor: worg:agency-c}]
     recordMetadata: {contributions: [{id: warp:contrib/agency-c-initial-2-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:agency-c-costings]
+    reportedIn: [wdoc:agency-c-costings]
   - id: stmt:agency-c-removal-maintenance
     type: CostStatement
     subject: node:manual_removal_of_acacia_saligna
     predicate: incurs_cost
     object: total
     scope: assertional
-    place: ["place:mediterranean-coastal-israel"]
+    place: ["wplace:mediterranean-coastal-israel"]
     statementText: "Placeholder: a maintenance costing of manual wattle removal."
     predicate_qualifiers:
       amount: {currency: ILS}                          # TODO: value and price year
@@ -245,6 +245,6 @@ cost_statements:
       phase: maintenance
       reporting_level: intervention
       cost_basis: actual_expenditure
-    contributions: [{id: warp:contrib/agency-c-maintenance-author, type: EcoContribution, role: author, contributor: org:agency-c}]
+    contributions: [{id: warp:contrib/agency-c-maintenance-author, type: EcoContribution, role: author, contributor: worg:agency-c}]
     recordMetadata: {contributions: [{id: warp:contrib/agency-c-maintenance-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:agency-c-costings]
+    reportedIn: [wdoc:agency-c-costings]

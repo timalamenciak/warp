@@ -24,15 +24,17 @@ def main(argv=None):
     parser.add_argument("--robot", default=os.environ.get("ROBOT", "robot"))
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--out-dir", type=Path, default=Path("build/owl-profiles"))
+    parser.add_argument("--project-dir", type=Path, default=Path("project"))
+    parser.add_argument("--relations", type=Path, default=Path("src/warp/owl/warp-relations.ttl"))
     args = parser.parse_args(argv)
     cmd = robot_command(args.robot)
     if cmd is None:
         print("ROBOT unavailable: OWL profile checks NOT RUN", file=sys.stderr)
         return 1 if args.require else 0
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    logical = [Path("project") / (name + ".ttl") for name in ("nodes", "axioms", "sites", "projects", "local_classes")]
+    logical = [args.project_dir / (name + ".ttl") for name in ("nodes", "axioms", "sites", "projects", "local_classes")]
     for profile, paths in (("EL", [p for p in logical if p.exists()]),
-                           ("DL", [Path("project/warp.owl.ttl"), Path("src/warp/owl/warp-relations.ttl")])):
+                           ("DL", [args.project_dir / "warp.owl.ttl", args.relations])):
         inputs = [x for p in paths for x in ("--input", str(p))]
         result = subprocess.run(cmd + ["merge", "--catalog", "src/warp/owl/catalog-v001.xml"] + inputs +
                                 ["validate-profile", "--profile", profile, "--output", str(args.out_dir / f"profile-{profile.lower()}.txt")])

@@ -15,7 +15,7 @@ marked `not_a_scale` are not emitted.
 
 Local terms (docs/terminology.md). Each file in vocab/local/ is one scheme of
 terms WARP mints because no ontology has them, each with its upstream status.
-A `concept` scheme (prefix concept: or place:) is written as SKOS to
+A `concept` scheme (prefix concept: or wplace:) is written as SKOS to
 --local-out; a `class` scheme (prefix term:) as OWL classes to --classes-out,
 so a local term used as a template filler is a class and never a punned
 concept. A term whose upstream status is `accepted` is written as
@@ -56,7 +56,7 @@ TERM_REPLACED_BY = OBO.IAO_0100001
 
 # The prefixes a local scheme may use, and the kind of term each holds
 # (docs/terminology.md, section 3). Each is declared in warp.yaml.
-REGISTER_PREFIXES = {"concept": "concept", "place": "concept", "term": "class"}
+REGISTER_PREFIXES = {"concept": "concept", "wplace": "concept", "term": "class"}
 # What each upstream status needs (docs/terminology.md, section 4.2).
 UPSTREAM_STATUS = {
     "not_checked": (),

@@ -2,7 +2,38 @@
 
 All notable changes to WARP.
 
-## 0.8.0 (unreleased)
+## 0.8.1 (2026-12-12)
+
+### Modular Core / Extensions split
+
+- **Core WARP** (`src/warp/schema/warp.yaml`, 34 classes, 22 enums, 7 slots)
+  now focuses on the shared core, critical appraisal, and the **causal** and
+  **interaction** predicate groups, with `CoreSetMixin` holding shared
+  `StatementSet` slots so extension modules can re-attach cleanly without
+  altering any WARP IRI.
+- **Parked extension modules** (`src/warp/schema/extensions/`):
+  `warp_values.yaml`, `warp_strategies.yaml`, `warp_recommendation.yaml`,
+  `warp_tolerance.yaml`, `warp_cost.yaml`, `warp_implementation.yaml`,
+  `warp_criteria.yaml`, and the composed `warp_full.yaml`. Matching OWL
+  relations live in `src/warp/owl/extensions/` (`warp-relations-extensions.ttl`
+  and `warp-relations-full.ttl`), worked examples in `extensions/examples/`,
+  and pytest suites in `extensions/tests/`.
+- **Build & validation**: `make all` / `python scripts/build.py all` builds,
+  validates, checks OWL 2 EL/DL, and tests core WARP (`bloodroot`,
+  `kramer1995`, `murphy2005_appraisal`, plus the `causal` profile of 31 of 34
+  classes). `make extensions` / `python scripts/build.py extensions` builds,
+  validates, checks OWL 2 EL/DL, and tests all parked extensions together into
+  `build/extensions/`.
+- **Prefix and causal predicate cleanup**: renamed colliding internal prefixes
+  (`doc:` → `wdoc:`, `org:` → `worg:`, `person:` → `wperson:`,
+  `site:` → `wsite:`, `comp:` → `wcomp:`, `place:` → `wplace:`), retired
+  `camo:prevents` in favor of WARP-owned `WarpCausalPredicateEnum`, integrated
+  `docs/html/schema-map.html`, and captured deferred Lars Vogt semantic-unit
+  enhancements in `TODOS.md`.
+
+## 0.8.0
+
+### Critical appraisal
 
 Critical appraisal of studies, following CEE Guidelines Section 7 and the CEE
 Critical Appraisal Tool (CEECAT) v0.3. Schema version 0.8.0; examples'
@@ -122,7 +153,7 @@ recommendation) and `docs/handoffs.md` (drafts for people outside).
 - **Tools.** `build.py` (the build without make), `find_term.py`,
   `merge_statements.py`, `report_study_candidates.py` (suggests links, never
   makes them), `report_terminology.py` (fails on unresolved terms) and
-  `export_outputs.py` (four prototype outputs, driven by
+  `export_outputs.py` (five prototype outputs, driven by
   `config/output-policy.example.yaml`). The derivation
   scripts refuse to overwrite an authored file. `report_target2.py` now requires `--policy`, and stops on mixed area
   units or a treated area larger than its site.
@@ -130,10 +161,67 @@ recommendation) and `docs/handoffs.md` (drafts for people outside).
   evidence-suggestion issue template, and HTML guides corrected against the
   schema. The CAMO page's side-by-side edge now validates against CAMO 0.10.0.
 
-## 0.7.0 (unreleased)
+### Schema, OWL, pipeline and documentation hardening
 
-First public release. Schema version 0.7.0; examples' `profile_version`
-0.7.0.
+- **Causal predicates owned by WARP (`WarpCausalPredicateEnum`).** Replaced
+  CAMO's `CausalPredicateEnum` on `CausalStatement` and `CausalProposition`
+  with WARP's own `WarpCausalPredicateEnum` (`implements: [owl:ObjectProperty]`,
+  declared in `src/warp/owl/warp-relations.ttl`). Retired `camo:prevents` in
+  favor of explicit `warp:increases`, `warp:decreases`, and `warp:inhibits`,
+  and removed the `prevents` → `reduces` rendering workaround.
+- **Prefix de-collision.** Renamed six internal CURIE prefixes (`doc:` → `wdoc:`,
+  `org:` → `worg:`, `person:` → `wperson:`, `site:` → `wsite:`, `comp:` →
+  `wcomp:`, `place:` → `wplace:`) to clear all `linkml-lint` `canonical_prefixes`
+  warnings without altering underlying expanded IRIs.
+- **OWL and BFO fixes.** Restated `multivalued: true` on `slot_usage` overrides
+  (`EcoStatement.contributions`, `EcoEvidenceLine.contributions`,
+  `EcoRecordMetadata.contributions`, `EcoDocument.urls`) to eliminate erroneous
+  `owl:maxCardinality 1` axioms; set `range: float` on `EcoStatement.score`;
+  assigned `slot_uri: warp:unit_iri` on `Quantity.unit` and `QuantityRange.unit`
+  to avoid colliding with `EcoDataItem.unit`; added missing descriptions on all
+  20 WARP-owned elements flagged by `linkml-lint`. Replaced `RO:0001025` (*located
+  in*) with `BFO:0000066` (*occurs in*) on project individuals (`projects.ttl`)
+  and `RO:0002491` with `BFO:0000056` (*participates in*) in life-stage node
+  templates (`templates/node_templates.yaml`). Hardened `project_owl.py` gate
+  (`warp-projection-gate/2`) to block disputed/weak/conflicting assessments,
+  spatially/contextually/dose-scoped propositions, and existential projection of
+  `inhibits`. `expand_nodes.py` now errors on conflicting duplicate
+  `node_definitions` across files and renders human-readable depth unit labels.
+- **Pipeline and checker fixes.** `report_target2.py` selects the latest
+  `assessed_period` on or before the reporting year, validates claimant area unit
+  consistency before taking `max()`, excludes `assertion_method: automatic` when
+  `automated_verdicts: exclude`, and normalizes `ISO3166-2:` jurisdictions.
+  `transfer_costs.py` guards against inflation double-adjustment (using
+  `adjustment_base_year` or refusing), sets `assertion_method: automatic`, and
+  preserves `care` metadata. `check_appraisals.py` checks `not_applicable`
+  against `treatments_applied`, deduplicates `reconciles`, and requires distinct
+  independent appraisers (and an independent adjudicator). `derive_projects.py`
+  sorts cluster members deterministically and guards missing claimants;
+  `derive_studies.py` parses link dates via `warp_time.bounds()`.
+  `export_outputs.py` fixes `restricted_closure()` so restricted statements no
+  longer taint unrelated open statements sharing a proposition.
+  `check_statements.py` enforces neutral node qualifiers across all groups
+  (except `RecommendationStatement.object`); `check_sites.py` requires `care` on
+  `indigenous`/`private` sites; `check_tolerance.py` validates organism subject
+  templates and requires `range` units for `response_curve`. Wired
+  `report_terminology.py` into `Makefile` reports with POSIX paths.
+- **Derived IDs that changed.** Replacing `prevents` with `decreases` moved
+  derived causal proposition IDs: `warp:prop/aea4ac8269ae` → `warp:prop/6a8b39e1c03f`
+  (`bloodroot_statements`), `warp:prop/9f0b068ca33b` → `warp:prop/3c7266b4622e`
+  (`kramer1995_statements`), `warp:prop/4f9905a0d7a2` → `warp:prop/23b2343891b4`,
+  `warp:prop/c16be9de6aa6` → `warp:prop/9e1e586a60ed`, and
+  `warp:prop/247fc9907bf5` → `warp:prop/e9485857e31c`
+  (`recommendation_statements`). Renaming `site:0517` → `wsite:0517` moved the
+  unnumbered project ID `proj:71e3dff9f480` → `proj:b8e70e93ac26`
+  (`implementation_statements`).
+- **Documentation.** Cleaned internal execution wording and local paths from
+  external docs, fixed stale counts and contradictions across Markdown and HTML
+  guides, and integrated the interactive `docs/html/schema-map.html` into the
+  documentation site navigation.
+
+## 0.7.0 (superseded by 0.8.0 draft)
+
+Draft 0.7.0 baseline (never tagged separately; rolled into 0.8.0). Schema version 0.7.0; examples' `profile_version` 0.7.0.
 
 ### Schema
 

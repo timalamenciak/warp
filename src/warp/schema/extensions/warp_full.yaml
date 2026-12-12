@@ -1,0 +1,106 @@
+# Composed WARP schema: core (causal + interaction) + all parked extension modules.
+
+id: https://w3id.org/ecoweaver/warp/extensions/warp_full
+name: warp_full
+title: EcoWeaver WARP Profile (Core + All Parked Extensions)
+description: Full WARP composition importing core warp.yaml (causal + interaction) plus all temporarily
+  parked extension modules (strategies, recommendation, tolerance, cost, implementation, criteria).
+version: 0.8.1
+license: CC0
+default_prefix: warp
+default_range: string
+annotations:
+  warp_text_fallback_slots: CausalNode.entity_term SiteDefinition.jurisdiction ScaledValue.value EcoStudy.sample_size_unit
+    EcoStudy.study_country EcoStudy.study_state_or_province
+prefixes:
+  linkml: https://w3id.org/linkml/
+  warp: https://w3id.org/ecoweaver/warp/
+  camo: https://w3id.org/camo/
+  causal_mosaic: https://w3id.org/causal-mosaic/
+  node: https://w3id.org/causal-mosaic/node/
+  IAO: http://purl.obolibrary.org/obo/IAO_
+  RO: http://purl.obolibrary.org/obo/RO_
+  ECO: http://purl.obolibrary.org/obo/ECO_
+  BFO: http://purl.obolibrary.org/obo/BFO_
+  PATO: http://purl.obolibrary.org/obo/PATO_
+  wd: http://www.wikidata.org/entity/
+  orcid: https://orcid.org/
+  doi: https://doi.org/
+  ENVO: http://purl.obolibrary.org/obo/ENVO_
+  NCBITaxon: http://purl.obolibrary.org/obo/NCBITaxon_
+  OBI: http://purl.obolibrary.org/obo/OBI_
+  PCO: http://purl.obolibrary.org/obo/PCO_
+  UBERON: http://purl.obolibrary.org/obo/UBERON_
+  PO: http://purl.obolibrary.org/obo/PO_
+  GO: http://purl.obolibrary.org/obo/GO_
+  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+  ELMO: https://w3id.org/elmo/elmo_
+  UO: http://purl.obolibrary.org/obo/UO_
+  unit: http://qudt.org/vocab/unit/
+  ISO3166-2: 'https://www.iso.org/obp/ui/#iso:code:3166:'
+  geonames: https://sws.geonames.org/
+  tgn: http://vocab.getty.edu/tgn/
+  prop: https://w3id.org/ecoweaver/warp/prop/
+  stmt: https://w3id.org/ecoweaver/warp/statement/
+  wdoc: https://w3id.org/ecoweaver/warp/doc/
+  worg: https://w3id.org/ecoweaver/warp/agent/org/
+  wperson: https://w3id.org/ecoweaver/warp/agent/person/
+  wsite: https://w3id.org/ecoweaver/warp/site/
+  proj: https://w3id.org/ecoweaver/warp/project/
+  wcomp: https://w3id.org/ecoweaver/warp/component/
+  crit: https://w3id.org/ecoweaver/warp/criteria/
+  concept: https://w3id.org/ecoweaver/warp/concept/
+  scale: https://w3id.org/ecoweaver/warp/scale/
+  wplace: https://w3id.org/ecoweaver/warp/place/
+  term: https://w3id.org/ecoweaver/warp/term/
+  AGRO: http://purl.obolibrary.org/obo/AGRO_
+  CRO: http://purl.obolibrary.org/obo/CRO_
+  SEVCO: 'https://fevir.net/sevco#SEVCO:'
+  TODO: https://w3id.org/ecoweaver/warp/TODO/
+  skos: http://www.w3.org/2004/02/skos/core#
+  owl: http://www.w3.org/2002/07/owl#
+imports:
+- ../warp
+- warp_values
+- warp_strategies
+- warp_recommendation
+- warp_tolerance
+- warp_cost
+- warp_implementation
+- warp_criteria
+classes:
+  StatementSet:
+    tree_root: true
+    class_uri: warp:StatementSet
+    description: A set of statements with the nodes, propositions, evidence and sources they refer to.
+      The unit of exchange (one file, one export).
+    mixins:
+    - CoreSetMixin
+    - StrategySetMixin
+    - RecommendationSetMixin
+    - ToleranceSetMixin
+    - CostSetMixin
+    - ImplementationSetMixin
+    - CriteriaSetMixin
+    attributes:
+      causal_statements:
+        description: Causal statements as annotated (one per source assertion).
+        range: CausalStatement
+        multivalued: true
+        inlined_as_list: true
+      causal_propositions:
+        description: 'Causal propositions: derived by scripts/derive_propositions.py, or written by people
+          as open questions.'
+        range: CausalProposition
+        multivalued: true
+        inlined_as_list: true
+      interaction_statements:
+        description: Biotic interaction statements as annotated.
+        range: InteractionStatement
+        multivalued: true
+        inlined_as_list: true
+      interaction_propositions:
+        description: Biotic interaction propositions (derived or open questions).
+        range: InteractionProposition
+        multivalued: true
+        inlined_as_list: true

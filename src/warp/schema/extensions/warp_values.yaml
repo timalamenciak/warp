@@ -1,0 +1,127 @@
+# WARP optional extension module: warp_values.
+# Temporarily retired from core warp.yaml; composed via warp_full.yaml.
+
+id: https://w3id.org/ecoweaver/warp/extensions/warp_values
+name: warp_values
+title: 'WARP Extension: Shared Value Types'
+description: Shared value classes (Quantity, ScaledValue, CurvePoint, Count) used by WARP extension modules.
+version: 0.8.1
+license: CC0
+default_prefix: warp
+default_range: string
+prefixes:
+  linkml: https://w3id.org/linkml/
+  warp: https://w3id.org/ecoweaver/warp/
+  camo: https://w3id.org/camo/
+  causal_mosaic: https://w3id.org/causal-mosaic/
+  node: https://w3id.org/causal-mosaic/node/
+  IAO: http://purl.obolibrary.org/obo/IAO_
+  RO: http://purl.obolibrary.org/obo/RO_
+  ECO: http://purl.obolibrary.org/obo/ECO_
+  BFO: http://purl.obolibrary.org/obo/BFO_
+  PATO: http://purl.obolibrary.org/obo/PATO_
+  wd: http://www.wikidata.org/entity/
+  orcid: https://orcid.org/
+  doi: https://doi.org/
+  ENVO: http://purl.obolibrary.org/obo/ENVO_
+  NCBITaxon: http://purl.obolibrary.org/obo/NCBITaxon_
+  OBI: http://purl.obolibrary.org/obo/OBI_
+  PCO: http://purl.obolibrary.org/obo/PCO_
+  UBERON: http://purl.obolibrary.org/obo/UBERON_
+  PO: http://purl.obolibrary.org/obo/PO_
+  GO: http://purl.obolibrary.org/obo/GO_
+  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+  ELMO: https://w3id.org/elmo/elmo_
+  UO: http://purl.obolibrary.org/obo/UO_
+  unit: http://qudt.org/vocab/unit/
+  ISO3166-2: 'https://www.iso.org/obp/ui/#iso:code:3166:'
+  geonames: https://sws.geonames.org/
+  tgn: http://vocab.getty.edu/tgn/
+  prop: https://w3id.org/ecoweaver/warp/prop/
+  stmt: https://w3id.org/ecoweaver/warp/statement/
+  wdoc: https://w3id.org/ecoweaver/warp/doc/
+  worg: https://w3id.org/ecoweaver/warp/agent/org/
+  wperson: https://w3id.org/ecoweaver/warp/agent/person/
+  wsite: https://w3id.org/ecoweaver/warp/site/
+  proj: https://w3id.org/ecoweaver/warp/project/
+  wcomp: https://w3id.org/ecoweaver/warp/component/
+  crit: https://w3id.org/ecoweaver/warp/criteria/
+  concept: https://w3id.org/ecoweaver/warp/concept/
+  scale: https://w3id.org/ecoweaver/warp/scale/
+  wplace: https://w3id.org/ecoweaver/warp/place/
+  term: https://w3id.org/ecoweaver/warp/term/
+  AGRO: http://purl.obolibrary.org/obo/AGRO_
+  CRO: http://purl.obolibrary.org/obo/CRO_
+  SEVCO: 'https://fevir.net/sevco#SEVCO:'
+  TODO: https://w3id.org/ecoweaver/warp/TODO/
+  skos: http://www.w3.org/2004/02/skos/core#
+  owl: http://www.w3.org/2002/07/owl#
+imports:
+- ../warp
+classes:
+  Quantity:
+    class_uri: warp:Quantity
+    description: 'A number with a unit. Where a proposal sketch says QuantityValue, it means this (R1).
+      A count of things (46 protected areas) is a Count, not a Quantity: "protected area" is not a unit.'
+    attributes:
+      value:
+        range: float
+        required: true
+      unit:
+        slot_uri: warp:unit_iri
+        description: 'The unit, as a CURIE: UO (numeric IDs: UO:0000008, never UO:hectare), QUDT (unit:),
+          or a scale scheme (scale:) when the number is a position on a source''s scale.'
+        range: uriorcurie
+        required: true
+        annotations:
+          warp_allowed_prefixes: UO unit scale
+  ScaledValue:
+    class_uri: warp:ScaledValue
+    description: 'A value on a source''s own ordinal or categorical scale: DFO''s High / Medium / Low
+      priority, a USDA tolerance rating, a wetland indicator status. `value` is the source''s wording,
+      verbatim. `scale` is the IRI of a SKOS scheme in vocab/scales.yaml (scale:dfo-recovery-priority,
+      never the bare token), and `concept` the IRI of the value inside it, so "medium" can be compared
+      with "high" without a script knowing the order (decision D18). A practitioner''s "wet" is on no
+      scale: it has a value and nothing else.'
+    attributes:
+      value:
+        description: The source's own wording, verbatim.
+        required: true
+      scale:
+        description: IRI of the scale's SKOS concept scheme (vocab/scales.yaml).
+        range: uriorcurie
+        annotations:
+          warp_allowed_prefixes: scale
+      concept:
+        description: IRI of the value inside the scheme. Optional only while a scheme is still unregistered.
+        range: uriorcurie
+        annotations:
+          warp_allowed_prefixes: scale
+  CurvePoint:
+    class_uri: warp:CurvePoint
+    description: 'One breakpoint of a habitat suitability response curve: the value of the variable (in
+      the unit of the statement''s range) and the suitability there, between 0 and 1.'
+    attributes:
+      x:
+        description: Value of the environmental variable at this breakpoint (in the unit of range).
+        range: float
+        required: true
+      suitability:
+        description: Suitability score at x, between 0 and 1.
+        range: float
+        required: true
+        minimum_value: 0
+        maximum_value: 1
+  Count:
+    class_uri: warp:Count
+    description: 'A number of things, where a unit would be wrong: 46 protected areas, 12 culverts. `entity`
+      is a CURIE for the kind of thing counted.'
+    attributes:
+      value:
+        range: integer
+        required: true
+        minimum_value: 0
+      entity:
+        description: The kind of thing counted, as a CURIE (a node, an ENVO term, or a local node).
+        range: uriorcurie
+        required: true

@@ -115,10 +115,10 @@ Work down this list and stop at the first that has the place:
      `tgn:<id>`.
 4. **An ENVO ecoregion individual**, for an ecoregion as such (ENVO has the
    WWF ecoregions as named individuals): `ENVO:<number>`.
-5. **A local concept**, failing all of these: `place:<slug>`, registered in
+5. **A local concept**, failing all of these: `wplace:<slug>`, registered in
    `vocab/local/places.yaml` with a label, a definition, the place it nests
    inside (`broader`) where known, and its upstream status
-   (`docs/terminology.md`). `check_values.py` refuses a `place:` IRI that is
+   (`docs/terminology.md`). `check_values.py` refuses a `wplace:` IRI that is
    not registered. Use this rather than inventing a Wikidata QID.
 
 For Indigenous territories, prefer the IRI the nation itself uses or

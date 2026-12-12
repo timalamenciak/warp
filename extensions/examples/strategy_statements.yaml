@@ -10,15 +10,15 @@
 # terms are verified ELMO and AGRO terms (config/verified-terms.yaml).
 
 id: warp:statementset/strategy-example
-profile_version: 0.8.0
+profile_version: 0.8.1
 
 agents:
-  - id: org:land-trust-a
+  - id: worg:land-trust-a
     type: EcoAgent
     name: "TODO: a land trust (source A)"
     subtype: organization
     agent_kind: organization
-  - id: org:consultancy-b
+  - id: worg:consultancy-b
     type: EcoAgent
     name: "TODO: a restoration consultancy (source B)"
     subtype: organization
@@ -30,10 +30,10 @@ agents:
     agent_kind: researcher
 
 documents:
-  - id: doc:project-report-x
+  - id: wdoc:project-report-x
     type: EcoDocument
     title: "TODO: project report X (source A)"
-  - id: doc:practice-note-b
+  - id: wdoc:practice-note-b
     type: EcoDocument
     title: "TODO: practice note (source B)"
 
@@ -80,7 +80,7 @@ strategy_definitions:
   # later, then mowing yearly for three years.
   - node: node:earthworks-seed-mow
     template: management_strategy
-    specified_in: [doc:project-report-x]
+    specified_in: [wdoc:project-report-x]
     components:
       - {action: node:earthworks_recontouring, step: 1, role: site_preparation}
       - {action: node:hand_seeding_native_mix_a, step: 2, lag: P2W, role: establishment}
@@ -91,7 +91,7 @@ strategy_definitions:
   # pairs, so it merges with source A's.
   - node: node:recontour-seed-mow-b
     template: management_strategy
-    specified_in: [doc:practice-note-b]
+    specified_in: [wdoc:practice-note-b]
     components:
       - {action: node:earthworks_recontouring, step: 1}
       - {action: node:hand_seeding_native_mix_a, step: 2, lag: P3W}
@@ -134,11 +134,11 @@ causal_statements:
     causal_language: associational
     statementText: "TODO: after earthworks, seeding and three years of mowing, native cover increased on the project site."
     contributions:
-      - {id: warp:contrib/strategy-a-native-cover-author, type: EcoContribution, role: author, contributor: org:land-trust-a}
+      - {id: warp:contrib/strategy-a-native-cover-author, type: EcoContribution, role: author, contributor: worg:land-trust-a}
     recordMetadata:
       contributions:
         - {id: warp:contrib/strategy-a-native-cover-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:project-report-x]
+    reportedIn: [wdoc:project-report-x]
     hasEvidenceLines:
       - id: warp:el/strategy-a-native-cover-1
         type: EcoEvidenceLine
@@ -155,11 +155,11 @@ causal_statements:
     causal_language: associational
     statementText: "TODO: recontouring and seeding, then mowing, increased native cover."
     contributions:
-      - {id: warp:contrib/strategy-b-native-cover-author, type: EcoContribution, role: author, contributor: org:consultancy-b}
+      - {id: warp:contrib/strategy-b-native-cover-author, type: EcoContribution, role: author, contributor: worg:consultancy-b}
     recordMetadata:
       contributions:
         - {id: warp:contrib/strategy-b-native-cover-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
-    reportedIn: [doc:practice-note-b]
+    reportedIn: [wdoc:practice-note-b]
     hasEvidenceLines:
       - id: warp:el/strategy-b-native-cover-1
         type: EcoEvidenceLine

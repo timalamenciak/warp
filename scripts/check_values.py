@@ -19,7 +19,7 @@ covered without code changes. Errors (exit status 1):
     be UO, QUDT or a scale; places must come from a registered place
     scheme (docs/values.md).
   - QuantityRange with min greater than max.
-  - A local IRI (under concept:, place: or term:) that is not in the local
+  - A local IRI (under concept:, wplace: or term:) that is not in the local
     term register (vocab/local/). A term accepted upstream keeps its local
     IRI and gains a mapping, so it stays valid (docs/terminology.md).
   - ScaledValue whose scale is not registered in vocab/scales.yaml, whose

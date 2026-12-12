@@ -163,8 +163,8 @@ class Exporter:
         self.pm = ws.prefix_map(sv)
         self.g = Graph()
         self.g.bind("warp", WARP)
-        for p in ("node", "camo", "causal_mosaic", "RO", "BFO", "IAO", "ECO", "orcid", "prop", "stmt", "doc", "site", "proj",
-                  "comp", "crit", "scale", "place", "TODO", "wd", "ENVO", "NCBITaxon", "UO"):
+        for p in ("node", "camo", "causal_mosaic", "RO", "BFO", "IAO", "ECO", "orcid", "prop", "stmt", "wdoc", "wsite", "proj",
+                  "wcomp", "crit", "scale", "wplace", "worg", "wperson", "TODO", "wd", "ENVO", "NCBITaxon", "UO"):
             if p in self.pm:
                 self.g.bind(p, self.pm[p])
         self.bound_props = set()
@@ -319,14 +319,14 @@ class Exporter:
                     self.record(obj, slot.range, self.iri(obj["id"]))
 
     def components(self, defn):
-        """A strategy's parts, each as its own individual comp:<strategy>/<n>
+        """A strategy's parts, each as its own individual wcomp:<strategy>/<n>
         (D11): its order, lag, repeats and role stay addressable here, while
         nodes.ttl holds only `has part some <action>`. The definition itself
         is not exported: its node is a class."""
         local = defn["node"].split(":", 1)[-1]
         strategy = self.iri(defn.get("canonical_node") or defn["node"])
         for i, comp in enumerate(defn.get("components") or [], start=1):
-            iri = self.iri(f"comp:{local}/{i}")
+            iri = self.iri(f"wcomp:{local}/{i}")
             self.record(comp, "StrategyComponent", iri)
             self.g.add((iri, WARP.component_of, strategy))
             self.counts["components"] += 1
@@ -391,7 +391,7 @@ def main(argv=None):
     sets = [yaml.safe_load(f.read_text(encoding="utf-8")) or {} for f in args.files]
     g, counts = export(ws.load(args.schema), sets)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    g.serialize(args.out, format="turtle")
+    args.out.write_text(g.serialize(format="turtle"), encoding="utf-8")
     print(f"wrote {args.out}: {len(g)} triples, {counts['records']} record(s), "
           f"{counts['relations']} relation triple(s), {counts['negated']} negated statement(s) "
           f"with no relation triple, {counts['sentinels']} sentinel value(s) not exported")

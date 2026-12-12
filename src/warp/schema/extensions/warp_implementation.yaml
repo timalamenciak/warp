@@ -1,0 +1,363 @@
+# WARP optional extension module: warp_implementation.
+# Temporarily retired from core warp.yaml; composed via warp_full.yaml.
+
+id: https://w3id.org/ecoweaver/warp/extensions/warp_implementation
+name: warp_implementation
+title: 'WARP Extension: Sites and Implementation Predicate Group'
+description: Site particulars and implementation statements deriving projects.
+version: 0.8.1
+license: CC0
+default_prefix: warp
+default_range: string
+prefixes:
+  linkml: https://w3id.org/linkml/
+  warp: https://w3id.org/ecoweaver/warp/
+  camo: https://w3id.org/camo/
+  causal_mosaic: https://w3id.org/causal-mosaic/
+  node: https://w3id.org/causal-mosaic/node/
+  IAO: http://purl.obolibrary.org/obo/IAO_
+  RO: http://purl.obolibrary.org/obo/RO_
+  ECO: http://purl.obolibrary.org/obo/ECO_
+  BFO: http://purl.obolibrary.org/obo/BFO_
+  PATO: http://purl.obolibrary.org/obo/PATO_
+  wd: http://www.wikidata.org/entity/
+  orcid: https://orcid.org/
+  doi: https://doi.org/
+  ENVO: http://purl.obolibrary.org/obo/ENVO_
+  NCBITaxon: http://purl.obolibrary.org/obo/NCBITaxon_
+  OBI: http://purl.obolibrary.org/obo/OBI_
+  PCO: http://purl.obolibrary.org/obo/PCO_
+  UBERON: http://purl.obolibrary.org/obo/UBERON_
+  PO: http://purl.obolibrary.org/obo/PO_
+  GO: http://purl.obolibrary.org/obo/GO_
+  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+  ELMO: https://w3id.org/elmo/elmo_
+  UO: http://purl.obolibrary.org/obo/UO_
+  unit: http://qudt.org/vocab/unit/
+  ISO3166-2: 'https://www.iso.org/obp/ui/#iso:code:3166:'
+  geonames: https://sws.geonames.org/
+  tgn: http://vocab.getty.edu/tgn/
+  prop: https://w3id.org/ecoweaver/warp/prop/
+  stmt: https://w3id.org/ecoweaver/warp/statement/
+  wdoc: https://w3id.org/ecoweaver/warp/doc/
+  worg: https://w3id.org/ecoweaver/warp/agent/org/
+  wperson: https://w3id.org/ecoweaver/warp/agent/person/
+  wsite: https://w3id.org/ecoweaver/warp/site/
+  proj: https://w3id.org/ecoweaver/warp/project/
+  wcomp: https://w3id.org/ecoweaver/warp/component/
+  crit: https://w3id.org/ecoweaver/warp/criteria/
+  concept: https://w3id.org/ecoweaver/warp/concept/
+  scale: https://w3id.org/ecoweaver/warp/scale/
+  wplace: https://w3id.org/ecoweaver/warp/place/
+  term: https://w3id.org/ecoweaver/warp/term/
+  AGRO: http://purl.obolibrary.org/obo/AGRO_
+  CRO: http://purl.obolibrary.org/obo/CRO_
+  SEVCO: 'https://fevir.net/sevco#SEVCO:'
+  TODO: https://w3id.org/ecoweaver/warp/TODO/
+  skos: http://www.w3.org/2004/02/skos/core#
+  owl: http://www.w3.org/2002/07/owl#
+imports:
+- ../warp
+- warp_values
+enums:
+  GeometryPrecisionEnum:
+    implements:
+    - owl:NamedIndividual
+    description: 'How precise a site''s recorded geometry is. Required: matching and area sums need to
+      know.'
+    permissible_values:
+      exact: null
+      generalized: null
+      centroid: null
+      withheld:
+        description: No geometry is recorded at all (under care).
+  AreaSourceEnum:
+    implements:
+    - owl:NamedIndividual
+    description: Whether a site's area was reported by the source or computed from its geometry.
+    permissible_values:
+      reported: null
+      computed: null
+  TenureEnum:
+    implements:
+    - owl:NamedIndividual
+    description: Land tenure of a site; drives the default access level.
+    permissible_values:
+      public: null
+      private: null
+      indigenous: null
+      mixed: null
+      unknown:
+        description: 'Not known. A sentinel: never exported.'
+  ImplementationPredicateEnum:
+    implements:
+    - owl:ObjectProperty
+    description: The implementation group's predicate, declared in src/warp/owl/warp-relations.ttl.
+    permissible_values:
+      carried_out_at:
+        description: The subject strategy or action was carried out at the object site.
+        meaning: warp:carried_out_at
+        annotations:
+          rosetta_template: '{subject} was carried out at {object}'
+  ImplementationStatusEnum:
+    implements:
+    - owl:NamedIndividual
+    description: The state of the work as of reported_on. Later reports supersede, within one claimant.
+    permissible_values:
+      planned:
+        description: Committed to a specific site but not started. Otherwise it is guidance (a recommendation).
+      in_progress: null
+      completed: null
+      maintained: null
+      abandoned: null
+classes:
+  ImplementationSetMixin:
+    mixin: true
+    description: StatementSet container slots contributed by warp_implementation.
+    attributes:
+      site_definitions:
+        description: 'Sites: particulars, each one piece of ground. Emitted as OWL individuals under wsite:
+          in project/sites.ttl, never classes; geometry is never exported. Their own list for the same
+          reason as strategies.'
+        range: SiteDefinition
+        multivalued: true
+        inlined_as_list: true
+      implementation_statements:
+        description: 'Implementation statements: that a strategy or action was carried out at a site.'
+        range: ImplementationStatement
+        multivalued: true
+        inlined_as_list: true
+      implementation_propositions:
+        description: Derived projects (grouping records) by scripts/derive_projects.py (warp-impl-identity/1).
+          Each is about a project individual, proj:<id>.
+        range: ImplementationProposition
+        multivalued: true
+        inlined_as_list: true
+  SiteDefinition:
+    is_a: NodeDefinition
+    class_uri: warp:SiteDefinition
+    description: 'One piece of ground: the place a strategy is carried out, or whose condition is assessed.
+      A node, so any group can point at it, but unlike every other node a particular, not a kind of thing
+      (decisions D7, D11). Its ID is under wsite:, never node:, and it is written to OWL as a named individual
+      in project/sites.ttl, typed by its ecosystem types, with its label and jurisdiction. Geometry never
+      goes into a generated output. Checked by scripts/check_sites.py.'
+    slots:
+    - specified_in
+    slot_usage:
+      template:
+        equals_string: site
+    attributes:
+      label:
+        description: The site's name as the source gives it.
+      geometry:
+        description: GeoJSON or WKT, or a reference to one. May be generalized or withheld under care.
+          GeoJSON must parse as JSON. Never exported.
+      geometry_precision:
+        description: exact, generalized, centroid, or withheld (then no geometry at all).
+        range: GeometryPrecisionEnum
+        required: true
+      area:
+        description: The site's area.
+        range: Quantity
+        inlined: true
+      area_source:
+        description: Whether the area was reported or computed.
+        range: AreaSourceEnum
+      ecosystem_type:
+        description: 'ENVO environmental system classes; mixed sites are common. Exported as rdf:type:
+          the site is an instance of each.'
+        range: uriorcurie
+        multivalued: true
+        annotations:
+          warp_allowed_prefixes: ENVO
+      jurisdiction:
+        description: An ISO 3166-2 code (CA-SK) where one exists, exported as an IRI; or text where none
+          does, as for many Indigenous territories, exported as a literal.
+      tenure:
+        description: public, private, indigenous, mixed or unknown.
+        range: TenureEnum
+      care:
+        description: 'Governance metadata: private agreements and Indigenous lands need it from the first
+          record.'
+        range: CareMetadata
+        inlined: true
+  ImplementationStatement:
+    is_a: EcoStatement
+    class_uri: warp:ImplementationStatement
+    description: 'That a strategy (or action) was carried out at a site, over a period, as reported by
+      an implementer, funder, program or researcher (the claimant). Scope is always assertional. Statements
+      about the same work are grouped into a derived project by scripts/derive_projects.py (warp-impl-identity/1),
+      not by the shared identity key. Annotator''s test: does the source say this was done, or that it
+      should be done? Planned work is an implementation statement only when committed to a specific site;
+      otherwise it is a recommendation.'
+    annotations:
+      warp_group: implementation
+      warp_requires_lists: site_definitions
+      warp_statements_slot: implementation_statements
+      warp_propositions_slot: implementation_propositions
+      warp_proposition_class: ImplementationProposition
+      warp_identity_rule: warp-impl-identity/1
+      warp_derived_by: derive_projects.py
+    slot_usage:
+      subject:
+        range: CausalNode
+        required: true
+        description: A strategy node (canonical) or an action node.
+      predicate:
+        range: ImplementationPredicateEnum
+        required: true
+      object:
+        range: CausalNode
+        required: true
+        description: A site (wsite:<id>), checked by scripts/check_sites.py.
+      scope:
+        equals_string: assertional
+        required: true
+    attributes:
+      predicate_qualifiers:
+        description: Period, status, area treated, who implemented and funded it, and registry IDs.
+        range: ImplementationQualifiers
+        inlined: true
+        required: true
+  ImplementationQualifiers:
+    class_uri: warp:ImplementationQualifiers
+    description: The predicate layer of an implementation statement. The plan document is the statement's
+      specified_in.
+    attributes:
+      period:
+        description: When the work was carried out; an open end means ongoing.
+        range: Period
+        inlined: true
+        required: true
+      status:
+        description: As of reported_on.
+        range: ImplementationStatusEnum
+        required: true
+      reported_on:
+        description: 'When the claimant reported the status, as an ISO 8601 date string (never LinkML
+          date: xsd:date is not an OWL 2 datatype, D19). Later reports supersede within one claimant.'
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$
+      area_treated:
+        description: May be less than the site. Never divide a site's area among strategies.
+        range: Quantity
+        inlined: true
+      implemented_by:
+        description: Who did the work. Distinct from the claimant.
+        range: EcoAgent
+        multivalued: true
+        inlined: false
+      funded_by:
+        description: Who paid for it.
+        range: EcoAgent
+        multivalued: true
+        inlined: false
+      external_ids:
+        description: 'Registry IDs and agreement numbers, as {scheme, value} (D20): not CURIEs, because
+          agreement:0412 is an IRI nobody can resolve, and the matching rule needs the scheme. The strongest
+          matching signal for deriving projects.'
+        range: ExternalId
+        multivalued: true
+        inlined_as_list: true
+  ExternalId:
+    class_uri: warp:ExternalId
+    description: An identifier in some registry or agreement scheme.
+    attributes:
+      scheme:
+        description: The registry or numbering scheme ("agreement", a program's registry name).
+        required: true
+      value:
+        required: true
+  ClaimantStatus:
+    class_uri: warp:ClaimantStatus
+    description: One claimant's latest reported status of a project (latest reported_on within that claimant
+      only).
+    attributes:
+      claimant:
+        description: The agent reporting this status.
+        range: EcoAgent
+        inlined: false
+        required: true
+      status:
+        description: The latest implementation status reported by this claimant.
+        range: ImplementationStatusEnum
+        required: true
+      reported_on:
+        description: ISO 8601 date on which the claimant reported this status.
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$
+      statement:
+        description: The statement it comes from.
+        range: ImplementationStatement
+        inlined: false
+  ClaimantArea:
+    class_uri: warp:ClaimantArea
+    description: 'One claimant''s reported area treated: disagreements are kept, attributed, not resolved.'
+    attributes:
+      claimant:
+        description: The agent reporting this treated area.
+        range: EcoAgent
+        inlined: false
+        required: true
+      area:
+        description: The treated area reported by this claimant.
+        range: Quantity
+        inlined: true
+        required: true
+      statement:
+        description: The statement this area report comes from.
+        range: ImplementationStatement
+        inlined: false
+  ImplementationProposition:
+    is_a: EcoProposition
+    class_uri: warp:ImplementationProposition
+    description: 'A derived project, as a grouping record: which implementation statements describe the
+      same work (shared external ID, or same strategy, same site and overlapping periods), with each claimant''s
+      status and area kept and attributed, the union of implementers and funders, and the envelope of
+      periods. It is about (IAO:0000136) the project individual, proj:<id>, which is the work itself:
+      an occurrent, typed in project/projects.ttl by its strategy class and located at its site (decision
+      D17). The record and the individual share their local ID.'
+    slot_usage:
+      subject:
+        range: CausalNode
+      predicate:
+        range: ImplementationPredicateEnum
+      object:
+        range: CausalNode
+    attributes:
+      about_project:
+        description: 'DERIVED: the project individual, proj:<id>, this record is about.'
+        slot_uri: IAO:0000136
+        range: uriorcurie
+      period:
+        description: 'DERIVED: the envelope of the member statements'' periods (open if any is open).'
+        range: Period
+        inlined: true
+      status_by_claimant:
+        description: 'DERIVED: each claimant''s latest status.'
+        range: ClaimantStatus
+        multivalued: true
+        inlined_as_list: true
+      area_by_claimant:
+        description: 'DERIVED: each claimant''s area treated.'
+        range: ClaimantArea
+        multivalued: true
+        inlined_as_list: true
+      implemented_by:
+        description: 'DERIVED: the union of the member statements'' implementers.'
+        range: EcoAgent
+        multivalued: true
+        inlined: false
+      funded_by:
+        description: 'DERIVED: the union of their funders.'
+        range: EcoAgent
+        multivalued: true
+        inlined: false
+      external_ids:
+        description: 'DERIVED: the union of their external IDs.'
+        range: ExternalId
+        multivalued: true
+        inlined_as_list: true
+      replaces:
+        description: 'DERIVED: earlier IDs of this project (when a joining statement moved its anchor).
+          Written to OWL as deprecated and replaced by this one.'
+        range: uriorcurie
+        multivalued: true

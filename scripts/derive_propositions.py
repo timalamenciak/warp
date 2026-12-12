@@ -75,7 +75,7 @@ Usage:
 """
 
 import argparse
-from text_labels import in_sentence, measured_nodes, NodeNames
+from text_labels import in_sentence
 import copy
 import hashlib
 import json
@@ -234,7 +234,7 @@ def proposition_id(key):
 def names_from(*statement_sets):
     """{node id: name} from the `nodes` of each set; the first set to name an
     id wins."""
-    names = NodeNames(measured=measured_nodes(*statement_sets))
+    names = {}
     for s in statement_sets:
         for n in (s or {}).get("nodes") or []:
             if isinstance(n, dict) and n.get("id") and n.get("name"):
@@ -260,8 +260,6 @@ class _Blank(dict):
 
 def render(templates, node_names, subject, predicate, obj, negated, scope, extras=None):
     template = templates.get(predicate, "{subject} " + predicate.replace("_", " ") + " {object}")
-    if predicate == "prevents" and obj in getattr(node_names, "measured", ()):
-        template = "{subject} reduces {object}"
     fields = _Blank(subject=in_sentence(word(subject, node_names)), object=in_sentence(word(obj, node_names)))
     for path, value in (extras or {}).items():
         if isinstance(value, str):
@@ -288,7 +286,6 @@ def set_evidence_targets(statement, proposition_id):
 def derive_group(statement_set, g, node_names):
     """Derive one group's propositions in place. Returns (propositions,
     ungrouped statement ids, statement ids grouped with missing key fields)."""
-    node_names = NodeNames(node_names, measured=set(getattr(node_names, "measured", ())) | measured_nodes(statement_set))
     rule = g.get("rule", RULE_VERSION)
     # Keep propositions people raised as questions (stable ids, never deleted).
     # Purely derived propositions are rebuilt from scratch, so the identity
@@ -368,8 +365,7 @@ def derive_all(statement_set, schema_path=DEFAULT_SCHEMA, names=None):
     `names` ({node id: name}) names nodes defined in other sets; the set's
     own nodes win."""
     own_names = names_from(statement_set)
-    node_names = NodeNames({**(names or {}), **own_names},
-                          measured=set(getattr(names, "measured", ())) | own_names.measured)
+    node_names = {**(names or {}), **own_names}
     report = []
     for g in load_groups(schema_path):
         props, skipped, incomplete = derive_group(statement_set, g, node_names)

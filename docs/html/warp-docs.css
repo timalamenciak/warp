@@ -21,6 +21,7 @@
   --advanced: #3d5f9a;
   --mechanic: #8a4b22;
   --camo: #6b4a9a;
+  --map: #256d6b;
   --shadow: 0 1px 2px rgba(30, 40, 30, .06), 0 2px 8px rgba(30, 40, 30, .05);
   color-scheme: light;
 }
@@ -47,6 +48,7 @@
     --advanced: #8eaee6;
     --mechanic: #e3a274;
     --camo: #bfa2e8;
+    --map: #6cc2bf;
     --shadow: none;
     color-scheme: dark;
   }
@@ -72,6 +74,7 @@
   --advanced: #8eaee6;
   --mechanic: #e3a274;
   --camo: #bfa2e8;
+  --map: #6cc2bf;
   --shadow: none;
   color-scheme: dark;
 }
@@ -116,6 +119,7 @@ a:hover { text-decoration-thickness: 2px; }
 .levels a.l-advanced[aria-current="page"] { background: var(--advanced); }
 .levels a.l-mechanic[aria-current="page"] { background: var(--mechanic); }
 .levels a.l-camo[aria-current="page"] { background: var(--camo); }
+.levels a.l-map[aria-current="page"] { background: var(--map); }
 
 /* --- Layout ------------------------------------------------------------- */
 
@@ -165,6 +169,7 @@ li { margin: .25rem 0; }
 .eyebrow.advanced { background: var(--advanced); }
 .eyebrow.mechanic { background: var(--mechanic); }
 .eyebrow.camo { background: var(--camo); }
+.eyebrow.map { background: var(--map); }
 .muted { color: var(--muted); }
 small { font-size: .85rem; }
 
@@ -211,6 +216,7 @@ a.card.basic { border-top-color: var(--basic); }
 a.card.advanced { border-top-color: var(--advanced); }
 a.card.mechanic { border-top-color: var(--mechanic); }
 a.card.camo { border-top-color: var(--camo); }
+a.card.map { border-top-color: var(--map); }
 a.card .go { color: var(--link); font-weight: 600; }
 
 /* --- Diagrams (pure CSS so they follow the theme) ----------------------- */

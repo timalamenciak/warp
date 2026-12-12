@@ -16,8 +16,9 @@ Sources for the Vogt material:
   Knowledge*, arXiv:2508.08959
 - Vogt et al. 2026, *Rosetta Statements*
 
-Open work listed in TODOS.md as of commit `5cd7510` is referenced as `TODOS §n`
-rather than repeated.
+Open work is tracked in `TODOS.md`, `docs/decisions.md` and `docs/handoffs.md`.
+(Historical references `TODOS §n` below refer to the archived list at commit
+`5cd7510`.)
 
 ## What "semantically complete" means here
 
@@ -126,8 +127,8 @@ Tasks:
 - [ ] Pin ROBOT and dosdp-tools versions in the Makefile/CI.
 - [ ] Decide whether generated files are committed. If yes, add a CI
       check that regenerating them produces no diff.
-- [ ] Add a Python task runner (or document a make install) for
-      Windows (TODOS §7.2).
+- [x] Add a Python task runner (`scripts/build.py`) for Windows and
+      document `make` setup.
 
 Done when: a clean checkout on CI and on your machine produce identical
 `project/` output.
@@ -209,9 +210,10 @@ definitions in the enum.
 Labels: `area:semantic-units`, `type:decision`
 Depends on: 2.1
 
-Scope is part of proposition identity, but it currently changes nothing
-in the OWL output. Semantic completeness needs each scope to have a
-formal reading, or an explicit statement that it has none.
+Scope is part of proposition identity, and currently only `universal`
+propositions pass the projection gate (`project_owl.py`). Semantic completeness
+needs every scope to have a formal reading, or an explicit statement that it
+has none.
 
 Tasks:
 - [ ] Write `docs/scope-semantics.md` with, for each scope, the RDF/OWL
@@ -457,31 +459,31 @@ variables with the sign on the predicate, while CAMO keeps
 `state_or_change_qualifier` (TODOS §3, §4).
 
 Tasks:
-- [ ] Decide: forbid, ignore or map `state_or_change_qualifier` in WARP;
-      add the matching check and fixture.
-- [ ] Decide how FCM weights are derived without it.
-- [ ] Decide on the rename (`CausalNode` → `Node`) and open the CAMO
-      issue/PR; until it lands, add a WARP alias class if it helps
-      readability.
+- [x] Forbid non-neutral `state_or_change_qualifier` on statement participant
+      nodes (enforced in `check_statements.py`, except `RecommendationStatement.object`).
+- [x] Enforce explicit per-statement FCM weights (no derivation from
+      `state_or_change_qualifier` or confidence; `export_outputs.py`).
+- [ ] Decide on the WARP node class rename (`CausalNode` → `Node`) as CAMO
+      is sunset.
 - [ ] Decide whether a `NodeDefinition` is required for every node in a
       release-quality statement set, and add the check (warn first).
-- [ ] Add `camo_entity_type` consistency: the node's `entity_type`
-      must equal its template's `camo_entity_type`.
+- [x] Enforce `camo_entity_type` consistency in `expand_nodes.py`.
 
-Done when: these four questions have recorded answers and checks.
+Done when: these questions have recorded answers and checks.
 
 ### 3.7 Template coverage and lifecycle
 
 Labels: `area:nodes`
 
-There are 21 templates, all `draft`.
+There are 24 templates (22 `class_expression`, 1 `composite`, 1 `particular`), all `draft`.
 
 Tasks:
 - [ ] For each template, add a valid filling to the test corpus and run
       it through 3.2–3.4.
-- [ ] BFO review of `quality_of_process_of_population` (TODOS §4); apply
-      the outcome to other quality-of-process templates
-      (`rate_of_ecosystem_process`).
+- [ ] BFO review of the four process-characteristic templates
+      (`quality_of_process_of_population`, `rate_of_ecosystem_process`,
+      `intervention_with_level`, `disturbance_or_stressor_with_intensity`;
+      see `docs/handoffs.md` packet 4).
 - [ ] Define what moves a template from `draft` → `testing` →
       `released` (e.g. reviewed, used on real data, passes 3.2–3.4) and
       `deprecated` (with `replaced_by`). Add `replaced_by` to the
@@ -585,7 +587,7 @@ Tasks:
       per-scope variants; test the rendered text for every fixture.
       Done for whole statements: `render_statements.py`,
       `config/rosetta.yaml`, `docs/rosetta.md` (open points in TODOS §6.1).
-- [ ] Fix capitalisation in rendered text (TODOS §7.2).
+- [x] Fix capitalisation in rendered text (`scripts/text_labels.py`).
 - [ ] Decide whether WARP publishes its groups as Rosetta statement
       type definitions (for ORKG reuse), and if so, generate them.
 
@@ -722,19 +724,12 @@ Tasks:
 Done when: `warp.owl.ttl` loaded with the SEPIO OWL file shows WARP
 classes under SEPIO classes.
 
-### 5.4 Land the CAMO refactors
+### 5.4 ~~Land the CAMO refactors~~ (Retired)
 
-Labels: `area:upstream`
-
-Tasks:
-- [ ] Promote `CausalEdge` attributes to top-level slots.
-- [ ] Rename `direction`/`strength` on edges; replace `token_or_type`
-      with `scope`; rename `ClaimStrengthEnum`; the node rename from 3.6.
-- [ ] Release CAMO, re-vendor with `scripts/update_upstream.sh`, remove
-      the WARP workarounds and allowlist entries (1.4).
-
-Done when: WARP's `CausalPredicateQualifiers` reuses CAMO slots instead
-of re-listing them, and the `gen-owl` ambiguity warnings are gone.
+**Retired:** CAMO is being sunset and WARP succeeds it. WARP now owns its own
+causal predicates (`WarpCausalPredicateEnum`); remaining CAMO dependency removal
+(promoting imported qualifier classes into WARP natively) replaces upstream
+CAMO refactoring.
 
 ### 5.5 Schema completeness report
 
@@ -767,31 +762,19 @@ Done when: the request is filed and linked.
 
 ## Month 6 (April 2027): real data and 1.0.0-rc1
 
-### 6.1 CAMO 0.8 → WARP migration script
+### 6.1 ~~CAMO 0.8 → WARP migration script~~ (Retired)
+
+**Retired:** WARP succeeds CAMO; no CAMO dataset migration is planned
+(`docs/execution-guide.md`).
+
+### 6.2 Multi-file derivation (Completed)
 
 Labels: `area:validation`
 
-Tasks:
-- [ ] Write `scripts/migrate_camo.py` following README §5: one
-      `CausalStatement` per edge, `token_or_type` → scope (flagged for
-      review), evidence lines per evidence type, annotator to
-      `recordMetadata`, `camo_edge_id` kept.
-- [ ] Test on existing CAMO annotations; list fields that do not map.
-- [ ] Map `annotation_confidence`/`annotation_notes` and `SourceDocument`
-      study metadata (TODOS §4), since migration will need them.
-
-Done when: a real CAMO export migrates, validates and checks.
-
-### 6.2 Multi-file derivation
-
-Labels: `area:validation`
-
-Tasks: TODOS §7.1 (merge vs. union decision, merge script, cross-file
-duplicate ids) plus: warn on hand-written propositions that derivation
-drops; decide about YAML comment loss (TODOS §7.2).
-
-Done when: deriving over many files gives one proposition per identity
-key.
+Completed in 0.8.0: `scripts/merge_statements.py` merges authored inputs with
+cross-file duplicate/conflict detection, `derive_propositions.py` warns on
+hand-written asserted propositions, and `docs/execution-guide.md` documents the
+merge-then-derive workflow and YAML comment policy.
 
 ### 6.3 Stress test on a real annotated corpus
 
@@ -827,10 +810,10 @@ Done when: the reviewers' comments are answered.
 Labels: `type:decision`
 
 Tasks: decide and record, using the corpus from 6.3:
-- [ ] context in the identity rule (TODOS §4);
-- [ ] `certainty_grade` placement (TODOS §1.3);
-- [ ] `assertion_method` (TODOS §1.1) and study quality (TODOS §1.2);
-- [ ] contribution roles → CRO, agent identity (TODOS §4).
+- [x] context in the identity rule (outside causal identity; `docs/execution-guide.md`);
+- [x] `certainty_grade` placement (`source_reported_certainty` on `EcoStatement`);
+- [x] `assertion_method` and study quality (`StudyAppraisal` / CEECAT v0.3);
+- [x] contribution roles → CRO (`warp.yaml`); remaining open: agent identity policy (`docs/decisions.md` D5/D15).
 
 Done when: no `type:decision` issue blocks 1.0.
 

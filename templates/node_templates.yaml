@@ -49,7 +49,7 @@ terms:
   - {id: "RO:0000057", label: has participant, kind: object_property}
   - {id: "RO:0002351", label: has member, kind: object_property}
   - {id: "RO:0000053", label: has characteristic, kind: object_property}
-  - {id: "RO:0002491", label: existence starts and ends during, kind: object_property}
+  - {id: "BFO:0000056", label: participates in, kind: object_property}
   - {id: "RO:0001025", label: located in, kind: object_property}
   - {id: "RO:0002233", label: has input, kind: object_property}
   - {id: "RO:0002092", label: happens during, kind: object_property}
@@ -221,9 +221,11 @@ templates:
     description: >-
       As attribute_of_population, restricted to members at one life stage.
       Seedling survival and sapling growth are different nodes. Members are
-      organisms whose existence starts and ends during the stage, the usual
-      OBO way of naming a stage-specific organism. Example: survival of Picea
-      glauca at seedling stage.
+      organisms participating in the developmental or life-cycle stage
+      (BFO:0000056 participates in, domain continuant, range occurrent),
+      avoiding RO:0002491 (existence starts and ends during) because organisms
+      persist across life stages. Example: survival of Picea glauca at seedling
+      stage.
     camo_entity_type: taxon
     vars:
       - name: attribute
@@ -239,7 +241,7 @@ templates:
     name: "{attribute} of {taxon} population at {life_stage}"
     definition: >-
       The {attribute} of a population of organisms whose members are {taxon}
-      at the {life_stage}.
+      participating in the {life_stage}.
     equivalent_to:
       var: attribute
       restrictions:
@@ -251,7 +253,7 @@ templates:
                 filler:
                   var: taxon
                   restrictions:
-                    - property: "RO:0002491"
+                    - property: "BFO:0000056"
                       filler: {var: life_stage}
     examples:
       - "attribute=PATO:<survival> taxon=NCBITaxon:<Picea glauca> life_stage=PO:<seedling development stage>"
@@ -439,9 +441,11 @@ templates:
       An intervention with a level: deer density reduction to 7.5 km-2;
       environmental flow with increased minimum flow. A numeric level has no
       ontology class: mint it under node: (deer density of 7.5 per km2) as a
-      subclass of the attribute it sets. The level is attached with has
-      characteristic; review whether it should instead characterize the
-      target's resulting state.
+      subclass of the attribute it sets. BFO caveat: RO:0000053 (has
+      characteristic) has domain independent continuant in BFO/RO while action
+      is a process (occurrent), so merging with BFO/RO makes this template
+      unsatisfiable; review alongside quality_of_process_of_population (BFO
+      2020 process profile or characterizing the target's resulting state).
     camo_entity_type: management_intervention
     vars:
       - name: action
@@ -562,7 +566,10 @@ templates:
     description: >-
       As disturbance_or_stressor, with an intensity in node identity (severe
       drought; Cu and Ni at a stated concentration). Numeric intensities are
-      minted under node:, as for intervention levels.
+      minted under node:, as for intervention levels. BFO caveat: RO:0000053
+      (has characteristic) has domain independent continuant in BFO/RO while
+      process is an occurrent; review alongside quality_of_process_of_population
+      (BFO 2020 process profile).
     camo_entity_type: environmental_process
     vars:
       - name: process
@@ -622,11 +629,11 @@ templates:
         range: "BFO:0000003"
         allowed_prefixes: [PO, UBERON]
     name: "{taxon} at {life_stage}"
-    definition: "An organism of {taxon} whose existence starts and ends during the {life_stage}."
+    definition: "An organism of {taxon} participating in the {life_stage}."
     equivalent_to:
       var: taxon
       restrictions:
-        - property: "RO:0002491"
+        - property: "BFO:0000056"
           filler: {var: life_stage}
     examples:
       - "taxon=NCBITaxon:<Clinostomus elongatus> life_stage=UBERON:<embryo stage>"

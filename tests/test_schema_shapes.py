@@ -42,7 +42,7 @@ def test_stated_goal_only_on_study_results(schemaview):
         assert "stated_goal" not in {s.name for s in schemaview.class_induced_slots(cls)}
 
 
-@pytest.mark.parametrize("cls", ["Quantity", "QuantityRange", "ScaledValue", "CurvePoint", "Count", "Period"])
+@pytest.mark.parametrize("cls", ["QuantityRange", "Period"])
 def test_value_classes_exist(schemaview, cls):
     assert schemaview.get_class(cls) is not None
 
@@ -71,11 +71,6 @@ def test_quantity_range_needs_an_end(validator):
     assert not validator.validate({"min": 5.5, "unit": "UO:0000196"}, "QuantityRange").results
     assert validator.validate({"unit": "UO:0000196"}, "QuantityRange").results
     assert data   # the example itself is untouched
-
-
-def test_curve_point_suitability_bounded(validator):
-    assert not validator.validate({"x": 1.0, "suitability": 0.5}, "CurvePoint").results
-    assert validator.validate({"x": 1.0, "suitability": 1.5}, "CurvePoint").results
 
 
 def test_period_pattern(validator):

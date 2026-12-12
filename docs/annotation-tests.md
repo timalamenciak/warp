@@ -11,7 +11,7 @@ examples in `examples/` show each in full.
 another, or that organisms of one population act on another?**
 
 - "Planting bloodroot reduced garlic mustard growth" → **causal**
-  (`prevents`), subject and object node variables.
+  (`decreases`), subject and object node variables.
 - "Deer do not browse garlic mustard" → **interaction** (`eats`, negated),
   subject and object population nodes.
 

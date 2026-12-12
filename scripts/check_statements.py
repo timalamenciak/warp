@@ -205,10 +205,19 @@ def main(argv=None):
     checker.verdict_slots = verdict_slots(args.schema, groups)
     checker.errors += dupes
     for _, data in sets:
-        causal_nodes = {s[field] for s in data.get("causal_statements") or []
-                        for field in ("subject", "object") if field in s}
+        # Enforce no non-neutral state_or_change_qualifier on nodes used in any
+        # registered statement group, except RecommendationStatement.object
+        # (which may name a desired target state/change, e.g. decrease_in_*).
+        checked_nodes = set()
+        for g in groups:
+            for s in data.get(g["statements_slot"]) or []:
+                for field in ("subject", "object"):
+                    if g["group"] == "recommendation" and field == "object":
+                        continue
+                    if field in s and isinstance(s[field], str):
+                        checked_nodes.add(s[field])
         for node in data.get("nodes") or []:
-            if node["id"] in causal_nodes and node.get("state_or_change_qualifier") not in (None, "unspecified"):
+            if node["id"] in checked_nodes and node.get("state_or_change_qualifier") not in (None, "unspecified"):
                 checker.error(node["id"], "state_or_change_qualifier is not allowed on WARP variable nodes; "
                               "resolve the source meaning and encode direction in the predicate")
         for g in groups:

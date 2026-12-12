@@ -2,7 +2,7 @@ id: illustrative-output-policy
 version: '1'
 description: Explicit demonstration policy, not a scientific recommendation.
 counting_unit: studies
-causal_predicates: [causes, contributes_to, prevents]
+causal_predicates: [causes, contributes_to, increases, decreases]
 tolerance_aggregation: intersection
 # FCM deliberately requires the caller to provide a justified weight per statement.
 statement_weights: {}

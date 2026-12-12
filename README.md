@@ -7,22 +7,28 @@ Core Information Model and reuses the
 [Causal Mosaic (CAMO)](https://github.com/timalamenciak/causalmosaic) for
 causal statements.
 
-Status: draft 0.8.0. Seven predicate groups (causal, interaction,
-recommendation, tolerance, cost, implementation, criteria), management
-strategies and sites as nodes, criteria sets as versioned definitions,
+Status: draft 0.8.1. **Core WARP** (`src/warp/schema/warp.yaml`, 34 classes, 22 enums)
+focuses on **causal** and **interaction** statements, node templates,
 critical appraisal of studies (CEECAT v0.3, [docs/appraisal.md](docs/appraisal.md)),
-and an RDF and OWL output with a projection gate. The worked examples are
-illustrative: their citations, quotes and numbers are placeholders unless a
-comment says otherwise. The design proposals behind the schema, the build
-guide and a reference for every slot and enum are in
+and an RDF and OWL output with a projection gate. Five additional predicate
+groups (**recommendation**, **tolerance**, **cost**, **implementation**,
+**criteria**) plus **strategies** and **sites** are temporarily parked as
+modular LinkML extensions under `src/warp/schema/extensions/` (composed in
+`warp_full.yaml`, with examples and tests under `extensions/`, built via
+`make extensions` or `python scripts/build.py extensions`) so core WARP can
+be exercised and stabilized on causal and interaction knowledge first. The
+worked examples are illustrative: their citations, quotes and numbers are
+placeholders unless a comment says otherwise. The design proposals behind the
+schema, the build guide and a reference for every slot and enum are in
 [docs/proposals/](docs/proposals/) (`warp-proposals-0.4.html`,
 `warp-0.4-dev-guide.md`, `warp-0.4-reference.html`; the "0.4" in their names
 labels the proposal round, not a release). Decision codes such as Q13 or D17
 in the docs refer to the questions and decisions in those documents.
 
 **Start here:** [docs/html/index.html](docs/html/index.html) (draft; open it in
-a browser) has a page each for contributors, CAMO annotators, advanced users and
-maintainers. What is still open is in [TODOS.md](TODOS.md).
+a browser) has a page each for contributors, CAMO annotators, advanced users,
+maintainers, and an interactive [schema map](docs/html/schema-map.html). What
+is still open is in [TODOS.md](TODOS.md).
 
 **How-to guides**
 - [Building, merging, provenance and outputs](docs/execution-guide.md): the
@@ -70,9 +76,9 @@ whose evidence is other people's statements.
 | Part | What it is | Where it lives |
 |---|---|---|
 | **Node shapes** | Fillable templates for what statements are about, e.g. *rate of a process of a population of a taxon* | Templates in `templates/node_templates.yaml` (LinkML-validated), compiled to DOSDP patterns and OWL; CAMO `CausalNode` stays the annotation record |
-| **Predicate groups** | Controlled predicates plus the qualifiers that say what *kind* of relation is asserted | Seven, one per kind of statement: **causal** (CAMO predicates and features), **interaction** (RO), **recommendation** (guidance: do, avoid, consider), **tolerance** (ranges and optima on environmental variables), **cost** (what an action took), **implementation** (work carried out at a site; derives projects), **criteria** (a site or project meets a versioned definition). See [predicate-groups.md](docs/predicate-groups.md) |
-| **Strategies and sites** | Nodes that are not single filled templates | `management_strategy` (an ordered bundle of action nodes, canonicalized by `derive_strategies.py`) and `site` (a particular: an OWL individual under `site:`) |
-| **Definitions** | What "degraded" or "effective" means, per body and version | `CriteriaSet`, an information record that criteria statements name, never an OWL definition |
+| **Predicate groups** | Controlled predicates plus the qualifiers that say what *kind* of relation is asserted | **Core WARP**: **causal** (WARP's `WarpCausalPredicateEnum` and CAMO features) and **interaction** (RO). **Parked extensions** (`src/warp/schema/extensions/`): **recommendation** (guidance: do, avoid, consider), **tolerance** (ranges and optima on environmental variables), **cost** (what an action took), **implementation** (work carried out at a site; derives projects), and **criteria** (a site or project meets a versioned definition). See [predicate-groups.md](docs/predicate-groups.md) |
+| **Strategies and sites** *(parked extensions)* | Nodes that are not single filled templates | `management_strategy` (`warp_strategies.yaml`, canonicalized by `derive_strategies.py`) and `site` (`warp_implementation.yaml`, an OWL individual under `wsite:`) |
+| **Definitions** *(parked extension)* | What "degraded" or "effective" means, per body and version | `CriteriaSet` (`warp_criteria.yaml`), an information record that criteria statements name, never an OWL definition |
 | **Overall shape** | Statement, proposition, evidence line | SEPIO `Statement`, `Proposition`, `EvidenceLine`, upstream |
 | **Scope** | What a statement is about: one case, some cases, typical cases, all cases | `SemanticUnitScopeEnum` (Vogt's semantic unit types), here |
 | **Evidential basis** | Study design, evidence object, practitioner and Indigenous knowledge as evidence | `EcoEvidenceLine`, here |
@@ -83,14 +89,12 @@ same way the seven groups do. The scripts discover groups
 from annotations in the schema, so adding one needs no code changes.
 
 ```
-StatementSet
+StatementSet (Core WARP: src/warp/schema/warp.yaml)
 ├── agents                    EcoAgent               (← SEPIO Agent) people, communities, software
 ├── nodes                     CausalNode             (CAMO) what statements are about
 ├── node_definitions          NodeDefinition         node → template + fillers (→ OWL, DOSDP)
-├── strategy_definitions      StrategyDefinition     ordered parts (→ canonical node, OWL subclass)
-├── site_definitions          SiteDefinition         one piece of ground (→ OWL individual; no geometry exported)
 ├── causal_statements         CausalStatement        (EcoStatement ← SEPIO Statement, Assertion Mode)
-│     ├── subject / predicate / object      → nodes, CAMO predicate
+│     ├── subject / predicate / object      → nodes, WARP causal predicate
 │     ├── predicate_qualifiers              → accounts + causal features
 │     ├── scope, causal_language, comparator, context   (statement level)
 │     ├── contributions     EcoContribution → who made it (role author)
@@ -102,15 +106,19 @@ StatementSet
 │                                             targetProposition (DERIVED)
 ├── causal_propositions       CausalProposition      (EcoProposition ← SEPIO Proposition)
 ├── interaction_statements    InteractionStatement   (and interaction_propositions)
-├── recommendation_statements RecommendationStatement (and _propositions)
-├── tolerance_statements      ToleranceStatement     (and _propositions)
-├── cost_statements           CostStatement          (and _propositions)
-├── implementation_statements ImplementationStatement (and _propositions: DERIVED projects)
-├── criteria_sets             CriteriaSet            versioned definitions (information records)
-├── criteria_statements       CriteriaStatement      (and _propositions)
 ├── assessments               SynthesisAssessment    (EcoStatement, SEPIO Proposition Assessment Mode)
 ├── study_results             EcoStudyResult         (← SEPIO StudyResult) summarized data
-└── documents                 EcoDocument            (← SEPIO Document) sources
+├── documents                 EcoDocument            (← SEPIO Document) sources
+└── studies / study_links / study_appraisals / appraisal_schemes  (critical appraisal)
+
+Parked extensions (src/warp/schema/extensions/, composed in warp_full.yaml via mixins):
+├── warp_strategies.yaml      strategy_definitions
+├── warp_recommendation.yaml  recommendation_statements / _propositions
+├── warp_tolerance.yaml       tolerance_statements / _propositions
+├── warp_cost.yaml            cost_statements / _propositions
+├── warp_implementation.yaml  site_definitions, implementation_statements / _propositions
+├── warp_criteria.yaml        criteria_sets, criteria_statements / _propositions
+└── warp_values.yaml          Quantity, ScaledValue, CurvePoint, Count
 ```
 
 ## 3. Import, don't fork
@@ -154,7 +162,7 @@ season membership. The Kramer example already preserves that exact window in
 | Profile class | Builds on | Changes |
 |---|---|---|
 | `EcoStatement` (abstract) | SEPIO `Statement` | Annotated statements are in SEPIO Assertion Mode (no `direction` / `strength`). IDs become identifiers; `direction` constrained to supports / disputes / neutral; adds `scope`, `original_text`, `source_spans`, `care`. Who made it: `contributions` (role author); who recorded it: `recordMetadata`. `proposition` is marked as derived. |
-| `CausalStatement` | `EcoStatement` | Subject and object must be CAMO nodes; predicate must be a CAMO predicate. Adds `negated`, `causal_language`, `predicate_qualifiers`, `comparator`, `camo_edge_id`. |
+| `CausalStatement` | `EcoStatement` | Subject and object must be CAMO nodes; predicate must be in WARP's `WarpCausalPredicateEnum`. Adds `negated`, `causal_language`, `predicate_qualifiers`, `comparator`, `dose`, `dose_level`, `camo_edge_id`. |
 | Shared statement slots | `EcoStatement` | `modality` (observed / inferred / anticipated), `context`, `ecosystem_context` (CAMO functional group), `place` (a region, as an IRI), `temporal_extent`, `specified_in` (plan documents). See [docs/values.md](docs/values.md). |
 | `Quantity`, `QuantityRange`, `ScaledValue`, `CurvePoint`, `Count`, `Period` | (new) | Shared value types. Units are CURIEs; scales are SKOS schemes in `vocab/scales.yaml`; dates are ISO 8601 strings. |
 | `CausalPredicateQualifiers` | (new) | CAMO's philosophical accounts and causal features, grouped. CAMO's `direction` → `causal_direction` and `strength` → `effect_strength`, so they cannot be confused with SEPIO's evidential direction and strength. |
@@ -279,18 +287,18 @@ make all        # templates → DOSDP patterns, scales → SKOS, nodes → OWL,
                 # (shapes, references, OWL lint), checks, OWL profiles, tests
 ```
 
-The examples, one set per file with its derived file next to it:
+The core examples live in `examples/`, one set per file with its derived file next to it; parked extension examples live in `extensions/examples/` (built and tested with `make extensions` / `python scripts/build.py extensions`):
 
-| Set | Shows |
-|---|---|
-| `bloodroot_statements.yaml` (+ `bloodroot_assessment.yaml`) | Causal and interaction statements, an open question, a synthesis assessment |
-| `kramer1995_statements.yaml` (+ `kramer1995_assessment.yaml`) | One real finding (Kramer et al. 1995), the case-report pattern |
-| `recommendation_statements.yaml` | Guidance from recovery strategies; predictions as causal statements; do and avoid on one action |
-| `strategy_statements.yaml` | Management strategies: merging, parallel and optional parts, nesting |
-| `tolerance_statements.yaml` | Ranges, class values on SKOS scales, regional ratings, a suitability curve, a habitat |
-| `cost_statements.yaml` (+ generated `cost_statements.transferred.yaml`) | Costings after Iacona et al., a relative cost, strategy costs, explicit transfer |
-| `implementation_statements.yaml` | Sites, two reports of one project, criteria sets and verdicts, Target 2 |
-| `murphy2005_appraisal.yaml` | Critical appraisal: a study's design facts, two reports merged into one study, two blind appraisals and their consensus, a Level 2 criterion, a finding rated apart |
+| Set | Where | Shows |
+|---|---|---|
+| `bloodroot_statements.yaml` (+ `bloodroot_assessment.yaml`) | `examples/` (core) | Causal and interaction statements, an open question, a synthesis assessment |
+| `kramer1995_statements.yaml` (+ `kramer1995_assessment.yaml`) | `examples/` (core) | One real finding (Kramer et al. 1995), the case-report pattern |
+| `murphy2005_appraisal.yaml` | `examples/` (core) | Critical appraisal: a study's design facts, two reports merged into one study, two blind appraisals and their consensus, a Level 2 criterion, a finding rated apart |
+| `recommendation_statements.yaml` | `extensions/examples/` | Guidance from recovery strategies; predictions as causal statements; do and avoid on one action |
+| `strategy_statements.yaml` | `extensions/examples/` | Management strategies: merging, parallel and optional parts, nesting |
+| `tolerance_statements.yaml` | `extensions/examples/` | Ranges, class values on SKOS scales, regional ratings, a suitability curve, a habitat |
+| `cost_statements.yaml` (+ generated `cost_statements.transferred.yaml`) | `extensions/examples/` | Costings after Iacona et al., a relative cost, strategy costs, explicit transfer |
+| `implementation_statements.yaml` | `extensions/examples/` | Sites, two reports of one project, criteria sets and verdicts, Target 2 |
 
 The bloodroot set in detail:
 
@@ -335,6 +343,7 @@ Findings, not validation errors, written to `project/reports/` by
 | `cost_completeness.md`, `.csv` | `report_cost_completeness.py` | Each costing against Iacona et al.'s five standards |
 | `target2.md` | `report_target2.py` | Degraded and effectively restored area under chosen definitions, in three buckets, compared across definitions |
 | `appraisals.md` | `report_appraisals.py` | The Level 1 work queue, ratings by study and criterion, agreement between appraisers (Cohen's kappa), departures from proposals, Level 1 against Level 2 on the calibration set ([docs/appraisal.md](docs/appraisal.md)) |
+| `terminology.md` | `report_terminology.py` | Unresolved ontology placeholders, local term register status, retained source-text fallbacks, and enum values without external meanings |
 
 ### What comes out as RDF and OWL
 
@@ -352,50 +361,61 @@ Two layers, and nothing mixes them. The contract is
 | `project/scales.ttl`, `project/local_terms.ttl` | vocabulary | Source scales, and the local terms (criteria concepts, local places) as SKOS | SKOS |
 | `project/local_classes.ttl` | logical | Local classes no ontology has yet (written only when the register has some) | OWL 2 EL |
 
-The IRI spaces: `node:` IRIs are OWL classes everywhere; `site:` and `proj:`
-IRIs are individuals everywhere; `stmt:`, `prop:`, `doc:`, `crit:`, `comp:`
+The IRI spaces: `node:` IRIs are OWL classes everywhere; `wsite:` and `proj:`
+IRIs are individuals everywhere; `stmt:`, `prop:`, `wdoc:`, `crit:`, `wcomp:`
 and `warp:el/` are reification-layer individuals; enum values are
 individuals of their enum. `check_owl.py` fails the build if one IRI is two
 kinds of thing.
 
 A proposition becomes an OWL axiom only when its scope is universal, it is not
-negated, every statement under it is `modality: observed`, and a synthesis
-assessment supports it. On the examples nothing passes, which is correct:
+negated, every statement under it is `modality: observed`, neither the
+proposition nor its statements carry spatial/contextual/dose scoping, and an
+undisputed synthesis assessment (not `very_low`/`not_assessed` or
+`conflicting`) supports it. On the examples nothing passes, which is correct:
 they are assertional or prototypical, and OWL cannot say "typically".
 `project/reports/projection.md` lists every proposition and why it was or was
 not projected.
 
-### Profiles: WARP with fewer predicate groups
+### Profiles and parked extensions
 
-A project that only records causal statements, or causal and interaction
-statements, can use a **profile**: WARP restricted to those groups. Profiles
-are listed in `config/profiles.yaml` and generated by
-`scripts/subset_schema.py` (`make profiles`) into `project/profiles/`:
+Core WARP (`src/warp/schema/warp.yaml`, 34 classes, 22 enums) contains the
+shared core, critical appraisal, and the `causal` and `interaction` predicate
+groups. A project that only records causal statements can use the generated
+`causal` profile in `project/profiles/` (`config/profiles.yaml`,
+`scripts/subset_schema.py`, `make profiles`):
 
 | File | Holds |
 |---|---|
-| `warp_causal.yaml` | The schema with the shared core and the causal group (20 of 55 classes) |
-| `warp_causal-interaction.yaml` | The shared core, causal and interaction (23 classes) |
-| `warp-relations_<name>.ttl` | `warp-relations.ttl` without the predicates of the groups left out |
+| `warp_causal.yaml` | The core schema restricted to the shared core and the causal group (31 of 34 classes) |
+| `warp-relations_causal.ttl` | `warp-relations.ttl` without the predicates of the groups left out |
 
 A profile keeps the shared core (statements, propositions, evidence lines,
-agents, contributions, CARE, assessments, the shared slots), the groups it
-names, and only the optional lists it asks for (`strategy_definitions`,
-`site_definitions`, `criteria_sets`). Anything else is kept only if something
-kept refers to it. Every IRI is WARP's own, so a profile is a strict subset:
+agents, contributions, CARE, assessments, appraisals, the shared slots) and
+the groups it names. Every IRI is WARP's own, so a profile is a strict subset:
 data valid against a profile is valid against `warp.yaml`, and gives the same
-derived IDs and the same RDF as a full build. The scripts take the profile
+derived IDs and the same RDF as a full core build. The scripts take the profile
 with `--schema`:
 
 ```
-make profile PROFILE=causal     # build and check one profile on its examples
+make profile PROFILE=causal     # build and check the causal profile on its examples
                                 # (output in build/profiles/causal/)
 python scripts/derive_propositions.py in.yaml out.yaml --schema project/profiles/warp_causal.yaml
 ```
 
-`make all` checks every profile (`make profile-check`), including that each
-profile's derived records equal the full build's. To add a profile, add an
-entry to `config/profiles.yaml` naming its groups, lists and example sets.
+The temporarily parked predicate groups (`recommendation`, `tolerance`, `cost`,
+`implementation`, `criteria`, plus `strategies` and `values`) live as modular
+LinkML schemas under `src/warp/schema/extensions/` with OWL relations under
+`src/warp/owl/extensions/`, examples under `extensions/examples/`, and tests
+under `extensions/tests/`. Each extension defines a `<Group>SetMixin` that
+`src/warp/schema/extensions/warp_full.yaml` composes onto `StatementSet`
+without changing any WARP IRI. To build, validate, and test core + all parked
+extensions together (output in `build/extensions/`, not committed):
+
+```
+make extensions
+# or without make:
+python scripts/build.py extensions --require-robot
+```
 
 ## 9. Known gaps and upstream contributions
 
@@ -458,11 +478,16 @@ Questions this design raises for Loom:
 
 ```
 src/warp/schema/
-  warp.yaml                   the profile (edit this)
+  warp.yaml                   core WARP profile: causal + interaction + appraisal (edit this)
   warp_templates.yaml         schema for node templates
+  extensions/                 parked modular extensions (warp_values, warp_strategies,
+                              warp_recommendation, warp_tolerance, warp_cost,
+                              warp_implementation, warp_criteria, warp_full)
   upstream/                   vendored SEPIO and CAMO (never edit)
 src/warp/owl/
-  warp-relations.ttl          WARP's predicates, declared once (edit this)
+  warp-relations.ttl          core WARP predicates, declared once (edit this)
+  extensions/                 parked extension predicates (warp-relations-extensions.ttl,
+                              warp-relations-full.ttl)
   catalog-v001.xml            resolves owl:imports for ROBOT
 templates/
   node_templates.yaml         node templates (edit this)
@@ -515,10 +540,13 @@ scripts/
   warp_time.py                ISO 8601 dates → xsd:dateTime bounds, overlap
   update_upstream.sh          re-vendor upstream at pinned commits
 docs/                         how-to guides and the RDF/OWL contract
-tests/                        pytest suite (make test)
-examples/                     worked examples (inputs; *.derived.yaml GENERATED)
-project/                      GENERATED JSON Schema, OWL, RDF, SKOS, reports, profiles
-build/                        GENERATED profile builds (not committed)
+tests/                        core pytest suite (make test)
+examples/                     core worked examples (inputs; *.derived.yaml GENERATED)
+extensions/
+  examples/                   parked extension worked examples (make extensions)
+  tests/                      parked extension pytest suite (make extensions)
+project/                      GENERATED core JSON Schema, OWL, RDF, SKOS, reports, profiles
+build/                        GENERATED profile & extension builds (not committed)
 ```
 
 Requires Python 3.10+ with `pip install -r requirements.txt`. The optional

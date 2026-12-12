@@ -124,7 +124,7 @@ def build(source_dir, tool, version):
     scheme["criteria"] = [criteria[k] for k in order]
     return {
         "id": f"warp:statementset/scheme-{tool}-{version}",
-        "profile_version": "0.8.0",
+        "profile_version": "0.8.1",
         "appraisal_schemes": [scheme],
     }
 

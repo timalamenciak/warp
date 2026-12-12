@@ -10,7 +10,7 @@
 # appraisal is done. They are chosen to show each rule at work.
 
 id: warp:statementset/murphy2005-appraisal
-profile_version: 0.8.0
+profile_version: 0.8.1
 
 agents:
   - id: warp:agent/appraiser-1

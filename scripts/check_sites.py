@@ -7,14 +7,15 @@ Pass statement sets together with the sets that define the sites, criteria
 sets and projects they cite. Errors (exit status 1):
 
   Sites (particulars, decisions D7, D11)
-  - a site definition's ID is under site:, and nothing defined from a
+  - a site definition's ID is under wsite:, and nothing defined from a
     class-expression or composite template is;
   - geometry_precision withheld means no geometry at all;
-  - GeoJSON geometry (text starting with "{") parses as JSON.
+  - GeoJSON geometry (text starting with "{") parses as JSON;
+  - a site with tenure indigenous or private carries care metadata.
   Implementation
   - the object of carried_out_at is a site defined in the files given.
   Criteria
-  - the subject is a particular: a site (site:) or project (proj:);
+  - the subject is a particular: a site (wsite:) or project (proj:);
   - the criteria set exists, and its `operationalizes` equals the
     statement's object (the concept).
 
@@ -51,12 +52,12 @@ def check(sets, schema=dp.DEFAULT_SCHEMA):
         for c in data.get("criteria_sets") or []:
             crit_sets[c["id"]] = c
         for d in (data.get("node_definitions") or []) + (data.get("strategy_definitions") or []):
-            if str(d.get("node", "")).startswith("site:"):
-                errors.append(f"{d['node']}: only sites are under site:; this is a {d.get('template')} node")
+            if str(d.get("node", "")).startswith("wsite:"):
+                errors.append(f"{d['node']}: only sites are under wsite:; this is a {d.get('template')} node")
 
     for sid, d in sites.items():
-        if not sid.startswith("site:"):
-            errors.append(f"{sid}: a site's ID must be under site:, not node: (decision D11)")
+        if not sid.startswith("wsite:"):
+            errors.append(f"{sid}: a site's ID must be under wsite:, not node: (decision D11)")
         geom, precision = d.get("geometry"), d.get("geometry_precision")
         if precision == "withheld" and geom:
             errors.append(f"{sid}: geometry_precision is withheld, so no geometry may be recorded")
@@ -65,6 +66,8 @@ def check(sets, schema=dp.DEFAULT_SCHEMA):
                 json.loads(geom)
             except json.JSONDecodeError as err:
                 errors.append(f"{sid}: GeoJSON geometry does not parse: {err}")
+        if d.get("tenure") in ("indigenous", "private") and not d.get("care"):
+            errors.append(f"{sid}: tenure is {d['tenure']}, so care metadata is required")
         access = (d.get("care") or {}).get("access_level")
         if precision == "exact" and geom and access in RESTRICTED:
             warnings.append(f"{sid}: exact geometry under {access} care access; consider generalizing it")
@@ -78,9 +81,9 @@ def check(sets, schema=dp.DEFAULT_SCHEMA):
                               "a site defined in the files given")
         for s in data.get(crit["statements_slot"]) or [] if crit else []:
             sid, subject, concept = s["id"], s.get("subject", ""), s.get("object")
-            kind = "site" if subject.startswith("site:") else "project" if subject.startswith("proj:") else None
+            kind = "site" if subject.startswith("wsite:") else "project" if subject.startswith("proj:") else None
             if kind is None:
-                errors.append(f"{sid}: a criteria statement's subject is a site (site:) or project (proj:) "
+                errors.append(f"{sid}: a criteria statement's subject is a site (wsite:) or project (proj:) "
                               f"individual, not {subject}")
             cset_id = (s.get("predicate_qualifiers") or {}).get("criteria_set")
             cset = crit_sets.get(cset_id)

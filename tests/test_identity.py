@@ -32,7 +32,7 @@ def test_no_extras_gives_the_rule_3_key():
 
 def test_rule_version_is_not_hashed():
     """Same key string, same ID, whatever rule is recorded (D4, Q11)."""
-    key = "causal|node:x|prevents|node:y|affirmed|assertional"
+    key = "causal|node:x|decreases|node:y|affirmed|assertional"
     assert dp.proposition_id(key) == dp.proposition_id(key)
     assert dp.RULE_VERSION not in key
 

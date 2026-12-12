@@ -12,14 +12,25 @@ warp:abstract_predicate a owl:AnnotationProperty ;
     obo:IAO_0000115 "True on a predicate that groups sub-properties and is never asserted of anything itself. The exporter always uses one of its sub-properties (decision D16)." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
-warp:action a owl:AnnotationProperty ;
-    rdfs:label "action" ;
-    obo:IAO_0000115 "The action node (a class) a strategy component carries out. An annotation, so the class is not punned as an individual; in OWL the part is `has part some <action>` on the strategy class (project/nodes.ttl)." ;
+warp:causes a owl:ObjectProperty ;
+    rdfs:label "causes" ;
+    obo:IAO_0000115 "Direct positive causation: the subject produces or brings about the object." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
-warp:component_of a owl:AnnotationProperty ;
-    rdfs:label "component of" ;
-    obo:IAO_0000115 "The management strategy (a node class) a strategy component individual belongs to. Written by export_rdf.py." ;
+warp:contributes_to a owl:ObjectProperty ;
+    rdfs:label "contributes to" ;
+    obo:IAO_0000115 "The subject is one of several contributing factors to the object." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
+
+warp:correlated_with a owl:ObjectProperty ;
+    rdfs:label "correlated with" ;
+    obo:IAO_0000115 "A reported statistical correlation without causal commitment." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> ;
+    rdfs:subPropertyOf warp:associated_with .
+
+warp:decreases a owl:ObjectProperty ;
+    rdfs:label "decreases" ;
+    obo:IAO_0000115 "The subject causes a decrease or reduction in the magnitude, rate, density or probability of the object." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
 warp:derived_from a owl:AnnotationProperty ;
@@ -27,14 +38,39 @@ warp:derived_from a owl:AnnotationProperty ;
     obo:IAO_0000115 "The WARP proposition an axiom was projected from. Follow it to the statements grouped under the proposition and to the synthesis assessment that let it through the projection gate." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
+warp:disrupts a owl:ObjectProperty ;
+    rdfs:label "disrupts" ;
+    obo:IAO_0000115 "The subject degrades or disrupts the structure or function of the object." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
+
+warp:enables a owl:ObjectProperty ;
+    rdfs:label "enables" ;
+    obo:IAO_0000115 "The subject facilitates or makes the object possible, without being sufficient on its own." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
+
 warp:focus a owl:AnnotationProperty ;
     rdfs:label "focus" ;
     obo:IAO_0000115 "The node (a variable, as a class) a study result's data are about. An annotation, so the node class is not punned as an individual." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
-warp:jurisdiction_name a owl:AnnotationProperty ;
-    rdfs:label "jurisdiction name" ;
-    obo:IAO_0000115 "The name of the jurisdiction a site lies in, where it has no code to make an IRI of." ;
+warp:increases a owl:ObjectProperty ;
+    rdfs:label "increases" ;
+    obo:IAO_0000115 "The subject causes an increase in the magnitude, rate, density or probability of the object." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
+
+warp:inhibits a owl:ObjectProperty ;
+    rdfs:label "inhibits" ;
+    obo:IAO_0000115 "The subject suppresses, impedes or blocks the occurrence or progression of the object." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
+
+warp:mediates a owl:ObjectProperty ;
+    rdfs:label "mediates" ;
+    obo:IAO_0000115 "The subject lies on the causal pathway to the object." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
+
+warp:moderates a owl:ObjectProperty ;
+    rdfs:label "moderates" ;
+    obo:IAO_0000115 "The subject modifies the strength or direction of a relationship involving the object." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
 warp:object a owl:AnnotationProperty ;
@@ -42,14 +78,9 @@ warp:object a owl:AnnotationProperty ;
     obo:IAO_0000115 "The node, or other value, a statement or proposition relates its subject to. An annotation, not a relation." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
-warp:period_end a owl:AnnotationProperty ;
-    rdfs:label "period end" ;
-    obo:IAO_0000115 "The first instant after a project's period, as xsd:dateTime (the upper bound of its ISO 8601 end). Absent while the work is ongoing." ;
-    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
-
-warp:period_start a owl:AnnotationProperty ;
-    rdfs:label "period start" ;
-    obo:IAO_0000115 "The first instant of a project's period, as xsd:dateTime (the lower bound of its ISO 8601 start)." ;
+warp:precedes a owl:ObjectProperty ;
+    rdfs:label "precedes" ;
+    obo:IAO_0000115 "Temporal precedence without causal commitment." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
 warp:predicate a owl:AnnotationProperty ;
@@ -57,9 +88,9 @@ warp:predicate a owl:AnnotationProperty ;
     obo:IAO_0000115 "The predicate a statement or proposition puts forward, as the predicate's IRI (an RO, CAMO or WARP object property)." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
-warp:selected_by a owl:AnnotationProperty ;
-    rdfs:label "selected by" ;
-    obo:IAO_0000115 "The qualifier value (an enum value IRI) for which export_rdf.py writes this sub-property in place of its abstract parent." ;
+warp:regulates a owl:ObjectProperty ;
+    rdfs:label "regulates" ;
+    obo:IAO_0000115 "The subject modulates the object; direction depends on conditions or states." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
 warp:subject a owl:AnnotationProperty ;
@@ -67,10 +98,15 @@ warp:subject a owl:AnnotationProperty ;
     obo:IAO_0000115 "The node a statement or proposition is about: usually a node class, a site or project individual for particulars. An annotation, not a relation: nothing is inferred about the node." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
+warp:associated_with a owl:ObjectProperty ;
+    rdfs:label "associated with" ;
+    obo:IAO_0000115 "Association or co-occurrence without causal commitment, where no correlation statistic is reported." ;
+    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
+
 <https://w3id.org/ecoweaver/warp/ontology/relations> a owl:Ontology ;
     rdfs:label "WARP relations" ;
     dcterms:description "Every predicate WARP mints, declared once as an object property, and the annotation properties of WARP's reification layer." ;
-    rdfs:comment "GENERATED by scripts/subset_schema.py: the causal profile of WARP's relations, without the predicates of cost, criteria, implementation, interaction, recommendation, tolerance." ;
-    owl:versionIRI <https://w3id.org/ecoweaver/warp/ontology/relations/0.8.0> ;
-    owl:versionInfo "0.8.0" .
+    rdfs:comment "GENERATED by scripts/subset_schema.py: the causal profile of WARP's relations, without the predicates of interaction." ;
+    owl:versionIRI <https://w3id.org/ecoweaver/warp/ontology/relations/0.8.1> ;
+    owl:versionInfo "0.8.1" .
 

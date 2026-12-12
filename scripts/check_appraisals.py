@@ -136,8 +136,15 @@ def check_judgement(j, where, study, qindex, crit_names, level, err):
     if not (j.get("justification") or "").strip():
         err(f"{where}: no justification")
     rating = j.get("rating")
-    if rating == "not_applicable" and crit not in al.NOT_APPLICABLE_WHEN:
-        err(f"{where}: {crit} cannot be not_applicable")
+    if rating == "not_applicable":
+        if crit not in al.NOT_APPLICABLE_WHEN:
+            err(f"{where}: {crit} cannot be not_applicable")
+        else:
+            fact, expected = al.NOT_APPLICABLE_WHEN[crit]
+            actual = study.get(fact)
+            if actual in ("yes", "no") and actual != expected and not j.get("deviation_reason"):
+                err(f"{where}: {crit} rated not_applicable although {fact} is {actual} "
+                    f"(only not_applicable when {fact} is {expected}); give a deviation_reason")
     proposed = j.get("proposed_rating")
     if proposed and rating != proposed and not j.get("deviation_reason"):
         err(f"{where}: rated {rating} but {j.get('proposed_by')} proposes {proposed} "
@@ -252,11 +259,21 @@ def check(sets, schemes):
 
         status = app.get("appraisal_status")
         if status in al.CONSENSUS:
-            recs = [by_id.get(r) for r in app.get("reconciles") or []]
+            rec_ids = list(dict.fromkeys(app.get("reconciles") or []))
+            recs = [by_id.get(r) for r in rec_ids]
             good = [r for r in recs if r and r.get("appraisal_status") == "independent"
-                    and ix.canonical(r.get("appraises")) == canon]
+                    and ix.canonical(r.get("appraises")) == canon
+                    and r.get("scheme") == app.get("scheme")]
             if len(good) < 2:
-                err(f"{aid}: a {status} appraisal reconciles at least two independent appraisals of {canon}")
+                err(f"{aid}: a {status} appraisal reconciles at least two distinct independent appraisals of {canon} under the same scheme")
+            rec_appraisers = {
+                c.get("contributor") for r in good
+                for c in r.get("contributions") or [] if c.get("role") == "appraiser" and c.get("contributor")
+            }
+            if len(good) >= 2 and len(rec_appraisers) < 2:
+                err(f"{aid}: a {status} appraisal must reconcile appraisals by at least two distinct appraisers")
+            if status == "adjudicated" and (set(appraisers) & rec_appraisers):
+                err(f"{aid}: an adjudicated appraisal's appraiser cannot be one of the reconciled independent appraisers")
             if app.get("assertion_method") != "manual":
                 err(f"{aid}: a {status} appraisal is a manual assertion")
         elif app.get("reconciles"):

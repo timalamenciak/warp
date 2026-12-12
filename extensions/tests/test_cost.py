@@ -61,7 +61,7 @@ def test_two_initial_costings_meet_and_maintenance_stays_apart(derived):
 
 def test_examples_pass_check_cost(derived, strategies):
     transferred = load_yaml(EXAMPLES / "cost_statements.transferred.yaml")
-    assert check_cost.check([derived, strategies, transferred]) == []
+    assert check_cost.check([derived, strategies, transferred], schema=SCHEMA) == []
 
 
 @pytest.mark.parametrize("sid, change, message", [
@@ -81,7 +81,7 @@ def test_examples_pass_check_cost(derived, strategies):
 def test_check_cost_rules(derived, strategies, sid, change, message):
     data = copy.deepcopy(derived)
     change(stmt(data, sid))
-    errors = check_cost.check([data, strategies])
+    errors = check_cost.check([data, strategies], schema=SCHEMA)
     assert any(message in e for e in errors), errors
 
 
@@ -145,6 +145,7 @@ def test_costs_never_project(schemaview, derived):
     data = copy.deepcopy(load_yaml(EXAMPLES / "cost_statements.yaml"))
     for s in data["cost_statements"]:
         s["scope"], s["modality"] = "universal", "observed"
+        s.pop("place", None)
     dp.derive_all(data, SCHEMA)
     a = {"assessments": [{"id": f"warp:assessment/c{i}", "type": "SynthesisAssessment", "proposition": p["id"],
                           "direction": "supports", "strength": "high"} for i, p in enumerate(data["cost_propositions"])]}
@@ -183,12 +184,25 @@ def test_labour_is_repriced_from_effort(derived, rule):
     (lambda q: q["amount"].pop("price_year"), "price_year"),
     (lambda q: q["amount"].pop("value"), "no amount value"),
     (lambda q: q["amount"].__setitem__("currency", "EUR"), "no EUR price index"),
+    (lambda q: q["amount"].__setitem__("adjustment", "inflation"), "adjustment_base_year"),
+    (lambda q: q["amount"].__setitem__("adjustment", "discounted"), "discounted"),
 ])
 def test_refusals(derived, rule, change, why):
     source = copy.deepcopy(stmt(derived, "stmt:inpa-wattle-cost"))
     change(source["predicate_qualifiers"])
     with pytest.raises(tc.TransferRefused, match=why):
         tc.transfer(source, rule)
+
+
+def test_transfer_uses_adjustment_base_year_and_propagates_care_and_automatic_method(derived, rule):
+    source = copy.deepcopy(stmt(derived, "stmt:land-trust-strategy-total"))
+    source["predicate_qualifiers"]["amount"].update(adjustment="inflation", adjustment_base_year=2025)
+    source["care"] = {"access_level": "attribution_required", "community": "Test community"}
+    out = tc.transfer(source, rule)
+    assert out["assertion_method"] == "automatic"
+    assert out["hasEvidenceLines"][0]["assertion_method"] == "automatic"
+    assert out["care"] == source["care"]
+    assert any("adjustment_base_year 2025" in step for step in out["transfer_steps"])
 
 
 def test_sources_are_never_modified_and_refusals_are_reported(derived, rule):
@@ -212,15 +226,15 @@ def test_transferred_file_is_current(derived, rule):
     # As make derive runs it: every derived set, which also names the
     # strategies the costs are about.
     others = [load_yaml(p) for p in sorted(EXAMPLES.glob("*_statements.derived.yaml"))]
-    out, _ = tc.build_set(others, selection, rule)
-    assert out == load_yaml(EXAMPLES / "cost_statements.transferred.yaml"), "run make derive"
+    out, _ = tc.build_set(others, selection, rule, schema=SCHEMA)
+    assert out == load_yaml(EXAMPLES / "cost_statements.transferred.yaml"), "run make extensions"
 
 
 
 # --- completeness ---------------------------------------------------------------------
 
 def test_completeness_report(derived):
-    results = {r["statement"]: r for r in rcc.analyse([derived])}
+    results = {r["statement"]: r for r in rcc.analyse([derived], schema=SCHEMA)}
     inpa = results["stmt:inpa-wattle-cost"]
     assert inpa["missing_required"] == []
     assert any("[unknown]" in f for f in inpa["flags"])
@@ -234,5 +248,5 @@ def test_completeness_report(derived):
 def test_payment_rate_is_flagged(derived):
     data = copy.deepcopy(derived)
     stmt(data, "stmt:inpa-wattle-cost")["predicate_qualifiers"]["cost_basis"] = "payment_rate"
-    r = {x["statement"]: x for x in rcc.analyse([data])}["stmt:inpa-wattle-cost"]
+    r = {x["statement"]: x for x in rcc.analyse([data], schema=SCHEMA)}["stmt:inpa-wattle-cost"]
     assert any("payment is not necessarily a cost" in f and "no cost_bearer" in f for f in r["flags"])

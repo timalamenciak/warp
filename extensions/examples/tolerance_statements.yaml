@@ -11,26 +11,26 @@
 # and units are verified (config/verified-terms.yaml, docs/values.md).
 
 id: warp:statementset/tolerance-example
-profile_version: 0.8.0
+profile_version: 0.8.1
 
 agents:
-  - {id: org:usda-nrcs, type: EcoAgent, name: "TODO: USDA NRCS PLANTS (placeholder record)", subtype: organization, agent_kind: organization}
-  - {id: org:flora-authors, type: EcoAgent, name: "TODO: authors of a regional flora", subtype: organization, agent_kind: researcher}
-  - {id: org:trial-authors, type: EcoAgent, name: "TODO: authors of a germination trial", subtype: organization, agent_kind: researcher}
-  - {id: org:eive-consortium, type: EcoAgent, name: "TODO: EIVE consortium (placeholder record)", subtype: organization, agent_kind: researcher}
-  - {id: org:usace, type: EcoAgent, name: "TODO: National Wetland Plant List (placeholder record)", subtype: organization, agent_kind: organization}
-  - {id: org:hsi-model-authors, type: EcoAgent, name: "TODO: authors of a habitat suitability model", subtype: organization, agent_kind: researcher}
-  - {id: person:practitioner-a, type: EcoAgent, name: "TODO: practitioner name or pseudonym", subtype: person, agent_kind: practitioner}
+  - {id: worg:usda-nrcs, type: EcoAgent, name: "TODO: USDA NRCS PLANTS (placeholder record)", subtype: organization, agent_kind: organization}
+  - {id: worg:flora-authors, type: EcoAgent, name: "TODO: authors of a regional flora", subtype: organization, agent_kind: researcher}
+  - {id: worg:trial-authors, type: EcoAgent, name: "TODO: authors of a germination trial", subtype: organization, agent_kind: researcher}
+  - {id: worg:eive-consortium, type: EcoAgent, name: "TODO: EIVE consortium (placeholder record)", subtype: organization, agent_kind: researcher}
+  - {id: worg:usace, type: EcoAgent, name: "TODO: National Wetland Plant List (placeholder record)", subtype: organization, agent_kind: organization}
+  - {id: worg:hsi-model-authors, type: EcoAgent, name: "TODO: authors of a habitat suitability model", subtype: organization, agent_kind: researcher}
+  - {id: wperson:practitioner-a, type: EcoAgent, name: "TODO: practitioner name or pseudonym", subtype: person, agent_kind: practitioner}
   - {id: orcid:0000-0000-0000-0000, type: EcoAgent, name: "TODO: annotator", subtype: person, agent_kind: researcher}
 
 documents:
-  - {id: doc:plants-record-bogr, type: EcoDocument, title: "TODO: plant database record for Bouteloua gracilis"}
-  - {id: doc:regional-flora, type: EcoDocument, title: "TODO: a regional flora"}
-  - {id: doc:germination-trial, type: EcoDocument, title: "TODO: a germination trial across a pH gradient"}
-  - {id: doc:eive-1-0, type: EcoDocument, title: "Dengler et al. 2023, Ecological Indicator Values for Europe (EIVE) 1.0 (TODO: verify citation)"}
-  - {id: doc:nwpl, type: EcoDocument, title: "TODO: National Wetland Plant List, regional ratings"}
-  - {id: doc:hsi-model, type: EcoDocument, title: "TODO: a habitat suitability index model"}
-  - {id: doc:notebook-entry-3, type: EcoDocument, subtype: {label: field notebook}}
+  - {id: wdoc:plants-record-bogr, type: EcoDocument, title: "TODO: plant database record for Bouteloua gracilis"}
+  - {id: wdoc:regional-flora, type: EcoDocument, title: "TODO: a regional flora"}
+  - {id: wdoc:germination-trial, type: EcoDocument, title: "TODO: a germination trial across a pH gradient"}
+  - {id: wdoc:eive-1-0, type: EcoDocument, title: "Dengler et al. 2023, Ecological Indicator Values for Europe (EIVE) 1.0 (TODO: verify citation)"}
+  - {id: wdoc:nwpl, type: EcoDocument, title: "TODO: National Wetland Plant List, regional ratings"}
+  - {id: wdoc:hsi-model, type: EcoDocument, title: "TODO: a habitat suitability index model"}
+  - {id: wdoc:notebook-entry-3, type: EcoDocument, subtype: {label: field notebook}}
 
 nodes:
   # Organisms (subjects).
@@ -117,10 +117,10 @@ causal_statements:
     causal_language: uncertain_causal
     statementText: "TODO: saturated soils cause root anoxia in Bouteloua gracilis."
     contributions:
-      - {id: warp:contrib/saturation-root-anoxia-author, type: EcoContribution, role: author, contributor: org:flora-authors}
+      - {id: warp:contrib/saturation-root-anoxia-author, type: EcoContribution, role: author, contributor: worg:flora-authors}
     recordMetadata:
       contributions: [{id: warp:contrib/saturation-root-anoxia-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]
-    reportedIn: [doc:regional-flora]
+    reportedIn: [wdoc:regional-flora]
     hasEvidenceLines:
       - {id: warp:el/saturation-root-anoxia-1, type: EcoEvidenceLine, evidence_type: theoretical, directionOfEvidenceProvided: supports}
 
@@ -133,15 +133,15 @@ tolerance_statements:
     predicate: tolerates
     object: node:ph_of_soil_0_15cm
     scope: prototypical
-    place: ["place:northern-great-plains"]
+    place: ["wplace:northern-great-plains"]
     statementText: "Placeholder: Bouteloua gracilis tolerates soil pH 6.0 to 8.5."
     predicate_qualifiers:
       range: {min: 6.0, max: 8.5, unit: "UO:0000196"}
       response: growth
-    contributions: [{id: warp:contrib/usda-bogr-ph-author, type: EcoContribution, role: author, contributor: org:usda-nrcs}]
+    contributions: [{id: warp:contrib/usda-bogr-ph-author, type: EcoContribution, role: author, contributor: worg:usda-nrcs}]
     recordMetadata:
       contributions: [{id: warp:contrib/usda-bogr-ph-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]
-    reportedIn: [doc:plants-record-bogr]
+    reportedIn: [wdoc:plants-record-bogr]
     hasEvidenceLines:
       - {id: warp:el/usda-bogr-ph-1, type: EcoEvidenceLine, evidence_type: not_stated, directionOfEvidenceProvided: supports}
 
@@ -153,14 +153,14 @@ tolerance_statements:
     predicate: tolerates
     object: node:ph_of_soil_0_15cm
     scope: prototypical
-    place: ["place:northern-great-plains"]
+    place: ["wplace:northern-great-plains"]
     statementText: "Placeholder: Bouteloua gracilis grows on soils of pH 6.5 to 8.0."
     predicate_qualifiers:
       range: {min: 6.5, max: 8.0, unit: "UO:0000196"}
       response: growth
-    contributions: [{id: warp:contrib/flora-bogr-ph-author, type: EcoContribution, role: author, contributor: org:flora-authors}]
+    contributions: [{id: warp:contrib/flora-bogr-ph-author, type: EcoContribution, role: author, contributor: worg:flora-authors}]
     recordMetadata: {contributions: [{id: warp:contrib/flora-bogr-ph-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:regional-flora]
+    reportedIn: [wdoc:regional-flora]
     hasEvidenceLines:
       - {id: warp:el/flora-bogr-ph-1, type: EcoEvidenceLine, evidence_type: expert_judgment, directionOfEvidenceProvided: supports}
 
@@ -172,14 +172,14 @@ tolerance_statements:
     predicate: tolerates
     object: node:ph_of_soil_0_15cm
     scope: prototypical
-    place: ["place:northern-great-plains"]
+    place: ["wplace:northern-great-plains"]
     statementText: "Placeholder: Bouteloua gracilis seedlings establish between pH 4.8 and 5.8."
     predicate_qualifiers:
       range: {min: 4.8, max: 5.8, unit: "UO:0000196"}
       response: establishment
-    contributions: [{id: warp:contrib/trial-bogr-ph-author, type: EcoContribution, role: author, contributor: org:trial-authors}]
+    contributions: [{id: warp:contrib/trial-bogr-ph-author, type: EcoContribution, role: author, contributor: worg:trial-authors}]
     recordMetadata: {contributions: [{id: warp:contrib/trial-bogr-ph-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:germination-trial]
+    reportedIn: [wdoc:germination-trial]
     hasEvidenceLines:
       - {id: warp:el/trial-bogr-ph-1, type: EcoEvidenceLine, evidence_type: randomized_experiment, directionOfEvidenceProvided: supports}
 
@@ -191,15 +191,15 @@ tolerance_statements:
     predicate: prefers
     object: node:ph_of_soil
     scope: prototypical
-    place: ["place:europe"]
+    place: ["wplace:europe"]
     statementText: "Placeholder: taxon X has an EIVE reaction position of 6.8."
     predicate_qualifiers:
       class_value: {value: "6.8", scale: "scale:eive-1.0-reaction"}
       range: {min: 5.9, max: 7.7, unit: "scale:eive-1.0-reaction"}
       response: occurrence
-    contributions: [{id: warp:contrib/eive-taxon-r-author, type: EcoContribution, role: author, contributor: org:eive-consortium}]
+    contributions: [{id: warp:contrib/eive-taxon-r-author, type: EcoContribution, role: author, contributor: worg:eive-consortium}]
     recordMetadata: {contributions: [{id: warp:contrib/eive-taxon-r-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:eive-1-0]
+    reportedIn: [wdoc:eive-1-0]
     hasEvidenceLines:
       - {id: warp:el/eive-taxon-r-1, type: EcoEvidenceLine, evidence_type: expert_judgment, directionOfEvidenceProvided: supports}
       - {id: warp:el/eive-taxon-r-2, type: EcoEvidenceLine, evidence_type: observational_cross_sectional, directionOfEvidenceProvided: supports}
@@ -218,10 +218,10 @@ tolerance_statements:
     predicate_qualifiers:
       class_value: {value: wet}
       response: establishment
-    contributions: [{id: warp:contrib/practitioner-spartina-wet-author, type: EcoContribution, role: author, contributor: person:practitioner-a}]
+    contributions: [{id: warp:contrib/practitioner-spartina-wet-author, type: EcoContribution, role: author, contributor: wperson:practitioner-a}]
     recordMetadata: {contributions: [{id: warp:contrib/practitioner-spartina-wet-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:notebook-entry-3]
-    care: {knowledge_holders: [person:practitioner-a], access_level: attribution_required}
+    reportedIn: [wdoc:notebook-entry-3]
+    care: {knowledge_holders: [wperson:practitioner-a], access_level: attribution_required}
     hasEvidenceLines:
       - {id: warp:el/practitioner-spartina-wet-1, type: EcoEvidenceLine, evidence_type: practitioner_experience, directionOfEvidenceProvided: supports}
   - id: stmt:practitioner-spartina-sand
@@ -235,10 +235,10 @@ tolerance_statements:
     predicate_qualifiers:
       class_value: {value: sand, scale: "scale:usda-texture-class", concept: "scale:usda-texture-class/sand"}
       response: establishment
-    contributions: [{id: warp:contrib/practitioner-spartina-sand-author, type: EcoContribution, role: author, contributor: person:practitioner-a}]
+    contributions: [{id: warp:contrib/practitioner-spartina-sand-author, type: EcoContribution, role: author, contributor: wperson:practitioner-a}]
     recordMetadata: {contributions: [{id: warp:contrib/practitioner-spartina-sand-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:notebook-entry-3]
-    care: {knowledge_holders: [person:practitioner-a], access_level: attribution_required}
+    reportedIn: [wdoc:notebook-entry-3]
+    care: {knowledge_holders: [wperson:practitioner-a], access_level: attribution_required}
     hasEvidenceLines:
       - {id: warp:el/practitioner-spartina-sand-1, type: EcoEvidenceLine, evidence_type: practitioner_experience, directionOfEvidenceProvided: supports}
 
@@ -250,14 +250,14 @@ tolerance_statements:
     predicate: prefers
     object: node:wetness_of_soil
     scope: prototypical
-    place: ["place:nwpl-great-plains"]
+    place: ["wplace:nwpl-great-plains"]
     statementText: "Placeholder: Spartina pectinata is rated FACW in the Great Plains region."
     predicate_qualifiers:
       class_value: {value: FACW, scale: "scale:wetland-indicator-status", concept: "scale:wetland-indicator-status/FACW"}
       response: occurrence
-    contributions: [{id: warp:contrib/nwpl-spartina-great-plains-author, type: EcoContribution, role: author, contributor: org:usace}]
+    contributions: [{id: warp:contrib/nwpl-spartina-great-plains-author, type: EcoContribution, role: author, contributor: worg:usace}]
     recordMetadata: {contributions: [{id: warp:contrib/nwpl-spartina-great-plains-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:nwpl]
+    reportedIn: [wdoc:nwpl]
     hasEvidenceLines:
       - {id: warp:el/nwpl-spartina-great-plains-1, type: EcoEvidenceLine, evidence_type: expert_judgment, directionOfEvidenceProvided: supports}
   - id: stmt:nwpl-spartina-midwest
@@ -266,14 +266,14 @@ tolerance_statements:
     predicate: prefers
     object: node:wetness_of_soil
     scope: prototypical
-    place: ["place:nwpl-midwest"]
+    place: ["wplace:nwpl-midwest"]
     statementText: "Placeholder: Spartina pectinata is rated FAC in the Midwest region."
     predicate_qualifiers:
       class_value: {value: FAC, scale: "scale:wetland-indicator-status", concept: "scale:wetland-indicator-status/FAC"}
       response: occurrence
-    contributions: [{id: warp:contrib/nwpl-spartina-midwest-author, type: EcoContribution, role: author, contributor: org:usace}]
+    contributions: [{id: warp:contrib/nwpl-spartina-midwest-author, type: EcoContribution, role: author, contributor: worg:usace}]
     recordMetadata: {contributions: [{id: warp:contrib/nwpl-spartina-midwest-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:nwpl]
+    reportedIn: [wdoc:nwpl]
     hasEvidenceLines:
       - {id: warp:el/nwpl-spartina-midwest-1, type: EcoEvidenceLine, evidence_type: expert_judgment, directionOfEvidenceProvided: supports}
 
@@ -294,9 +294,9 @@ tolerance_statements:
         - {x: 12, suitability: 1.0}
         - {x: 20, suitability: 1.0}
         - {x: 26, suitability: 0.0}
-    contributions: [{id: warp:contrib/hsi-y-temperature-author, type: EcoContribution, role: author, contributor: org:hsi-model-authors}]
+    contributions: [{id: warp:contrib/hsi-y-temperature-author, type: EcoContribution, role: author, contributor: worg:hsi-model-authors}]
     recordMetadata: {contributions: [{id: warp:contrib/hsi-y-temperature-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:hsi-model]
+    reportedIn: [wdoc:hsi-model]
     hasEvidenceLines:
       - {id: warp:el/hsi-y-temperature-1, type: EcoEvidenceLine, evidence_type: modeling_simulation, directionOfEvidenceProvided: supports, evidence_item_refs: [warp:result/hsi-model-temperature]}
 
@@ -313,9 +313,9 @@ tolerance_statements:
       class_value: {value: saturated}
       response: survival
     explained_by: [warp:prop/73cb84fbf99d]          # derived from stmt:saturation-root-anoxia
-    contributions: [{id: warp:contrib/flora-bogr-saturation-author, type: EcoContribution, role: author, contributor: org:flora-authors}]
+    contributions: [{id: warp:contrib/flora-bogr-saturation-author, type: EcoContribution, role: author, contributor: worg:flora-authors}]
     recordMetadata: {contributions: [{id: warp:contrib/flora-bogr-saturation-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:regional-flora]
+    reportedIn: [wdoc:regional-flora]
     hasEvidenceLines:
       - {id: warp:el/flora-bogr-saturation-1, type: EcoEvidenceLine, evidence_type: expert_judgment, directionOfEvidenceProvided: supports}
 
@@ -327,8 +327,8 @@ tolerance_statements:
     object: node:wet_meadow
     scope: prototypical
     statementText: "Placeholder: Spartina pectinata grows in wet meadows."
-    contributions: [{id: warp:contrib/flora-spartina-habitat-author, type: EcoContribution, role: author, contributor: org:flora-authors}]
+    contributions: [{id: warp:contrib/flora-spartina-habitat-author, type: EcoContribution, role: author, contributor: worg:flora-authors}]
     recordMetadata: {contributions: [{id: warp:contrib/flora-spartina-habitat-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
-    reportedIn: [doc:regional-flora]
+    reportedIn: [wdoc:regional-flora]
     hasEvidenceLines:
       - {id: warp:el/flora-spartina-habitat-1, type: EcoEvidenceLine, evidence_type: expert_judgment, directionOfEvidenceProvided: supports}

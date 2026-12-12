@@ -1,0 +1,320 @@
+# WARP optional extension module: warp_criteria.
+# Temporarily retired from core warp.yaml; composed via warp_full.yaml.
+
+id: https://w3id.org/ecoweaver/warp/extensions/warp_criteria
+name: warp_criteria
+title: 'WARP Extension: Criteria Predicate Group'
+description: Versioned criteria sets and criteria verdicts against sites and projects.
+version: 0.8.1
+license: CC0
+default_prefix: warp
+default_range: string
+prefixes:
+  linkml: https://w3id.org/linkml/
+  warp: https://w3id.org/ecoweaver/warp/
+  camo: https://w3id.org/camo/
+  causal_mosaic: https://w3id.org/causal-mosaic/
+  node: https://w3id.org/causal-mosaic/node/
+  IAO: http://purl.obolibrary.org/obo/IAO_
+  RO: http://purl.obolibrary.org/obo/RO_
+  ECO: http://purl.obolibrary.org/obo/ECO_
+  BFO: http://purl.obolibrary.org/obo/BFO_
+  PATO: http://purl.obolibrary.org/obo/PATO_
+  wd: http://www.wikidata.org/entity/
+  orcid: https://orcid.org/
+  doi: https://doi.org/
+  ENVO: http://purl.obolibrary.org/obo/ENVO_
+  NCBITaxon: http://purl.obolibrary.org/obo/NCBITaxon_
+  OBI: http://purl.obolibrary.org/obo/OBI_
+  PCO: http://purl.obolibrary.org/obo/PCO_
+  UBERON: http://purl.obolibrary.org/obo/UBERON_
+  PO: http://purl.obolibrary.org/obo/PO_
+  GO: http://purl.obolibrary.org/obo/GO_
+  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+  ELMO: https://w3id.org/elmo/elmo_
+  UO: http://purl.obolibrary.org/obo/UO_
+  unit: http://qudt.org/vocab/unit/
+  ISO3166-2: 'https://www.iso.org/obp/ui/#iso:code:3166:'
+  geonames: https://sws.geonames.org/
+  tgn: http://vocab.getty.edu/tgn/
+  prop: https://w3id.org/ecoweaver/warp/prop/
+  stmt: https://w3id.org/ecoweaver/warp/statement/
+  wdoc: https://w3id.org/ecoweaver/warp/doc/
+  worg: https://w3id.org/ecoweaver/warp/agent/org/
+  wperson: https://w3id.org/ecoweaver/warp/agent/person/
+  wsite: https://w3id.org/ecoweaver/warp/site/
+  proj: https://w3id.org/ecoweaver/warp/project/
+  wcomp: https://w3id.org/ecoweaver/warp/component/
+  crit: https://w3id.org/ecoweaver/warp/criteria/
+  concept: https://w3id.org/ecoweaver/warp/concept/
+  scale: https://w3id.org/ecoweaver/warp/scale/
+  wplace: https://w3id.org/ecoweaver/warp/place/
+  term: https://w3id.org/ecoweaver/warp/term/
+  AGRO: http://purl.obolibrary.org/obo/AGRO_
+  CRO: http://purl.obolibrary.org/obo/CRO_
+  SEVCO: 'https://fevir.net/sevco#SEVCO:'
+  TODO: https://w3id.org/ecoweaver/warp/TODO/
+  skos: http://www.w3.org/2004/02/skos/core#
+  owl: http://www.w3.org/2002/07/owl#
+imports:
+- ../warp
+- warp_implementation
+enums:
+  CriteriaPredicateEnum:
+    implements:
+    - owl:ObjectProperty
+    description: The criteria group's predicate for annotators. In the relation layer it is the sub-property
+      the verdict picks (qualifies_as, does_not_qualify_as) under the abstract warp:assessed_against,
+      and the object is the criteria set (decision D16).
+    permissible_values:
+      qualifies_as:
+        description: The subject site or project meets the criteria set's definition of the object concept.
+        meaning: warp:qualifies_as
+        annotations:
+          rosetta_template: '{subject} qualifies as {object}'
+  CriteriaConceptEnum:
+    implements:
+    - owl:NamedIndividual
+    description: What is being defined. Each value's meaning is its SKOS concept IRI (project/local_terms.ttl,
+      from vocab/local/criteria-concepts.yaml), so a concept exists once; the concepts are skos:Concept
+      and never owl:Class (decision D14).
+    permissible_values:
+      degraded_area:
+        meaning: concept:degraded_area
+      effective_restoration:
+        meaning: concept:effective_restoration
+  CriteriaStatusEnum:
+    implements:
+    - owl:NamedIndividual
+    description: Lifecycle status of a versioned criteria set.
+    permissible_values:
+      draft: null
+      adopted: null
+      superseded: null
+  ReferenceBasisEnum:
+    implements:
+    - owl:NamedIndividual
+    description: Degraded compared with what?
+    permissible_values:
+      reference_ecosystem: null
+      historical_baseline: null
+      potential_natural_state: null
+      policy_target: null
+  EcosystemAttributeEnum:
+    implements:
+    - owl:NamedIndividual
+    description: 'Which aspects of an ecosystem a definition assesses: SER''s six key ecosystem attributes.
+      PROVISIONAL (proposal Q4): the vocabulary may be replaced by IUCN Red List of Ecosystems criteria,
+      FAO FERM, or whatever the federal process settles on.'
+    permissible_values:
+      absence_of_threats: null
+      physical_conditions: null
+      species_composition: null
+      structural_diversity: null
+      ecosystem_function: null
+      external_exchanges: null
+  ThresholdKindEnum:
+    implements:
+    - owl:NamedIndividual
+    description: How much change makes an area degraded.
+    permissible_values:
+      any_decline: null
+      fraction_of_reference: null
+      categorical_state: null
+      expert_judgement: null
+  AssessmentUnitEnum:
+    implements:
+    - owl:NamedIndividual
+    description: 'What a criteria set judges: a site, an ecosystem unit, a jurisdiction.'
+    permissible_values:
+      site: null
+      ecosystem_unit: null
+      jurisdiction: null
+  AssessmentBasisEnum:
+    implements:
+    - owl:NamedIndividual
+    description: 'For effectiveness: actions in place (process), moving toward the reference (trajectory),
+      or reached it (outcome).'
+    permissible_values:
+      process: null
+      trajectory: null
+      outcome: null
+  AssessmentMethodEnum:
+    implements:
+    - owl:NamedIndividual
+    description: 'How a verdict was reached. rule_applied: EcoWeaver applying a criteria set to data (a
+      SHACL or SPARQL rule); such a verdict enters as a claim by EcoWeaver like any other, never as an
+      axiom.'
+    permissible_values:
+      field_assessment: null
+      remote_sensing: null
+      rule_applied: null
+      expert_judgement: null
+      self_reported: null
+classes:
+  CriteriaSetMixin:
+    mixin: true
+    description: StatementSet container slots contributed by warp_criteria.
+    attributes:
+      criteria_sets:
+        description: 'Versioned definitions (degraded area, effective restoration): information records,
+          not nodes.'
+        range: CriteriaSet
+        multivalued: true
+        inlined_as_list: true
+      criteria_statements:
+        description: 'Criteria statements: that a site or project meets a criteria set, with a verdict.'
+        range: CriteriaStatement
+        multivalued: true
+        inlined_as_list: true
+      criteria_propositions:
+        description: Criteria propositions (derived, warp-criteria-identity/1).
+        range: CriteriaProposition
+        multivalued: true
+        inlined_as_list: true
+  CriteriaSet:
+    class_uri: warp:CriteriaSet
+    description: 'One body''s versioned definition of a concept such as "degraded area": a particular,
+      but an information record, not a node. A stated, versioned test that criteria statements apply,
+      described only by a fixed set of definitional elements plus its verbatim text, so a definition never
+      becomes its own small graph. Taxa, indicator variables and measured values never appear here: they
+      belong in the evidence for a criteria statement. Deliberately not an OWL definition, so a verdict
+      can never be inferred, and a definition can change without any record being rewritten.'
+    attributes:
+      id:
+        identifier: true
+        description: crit:<concept>/<version>, e.g. crit:degraded-area/fed-draft-1.
+      operationalizes:
+        description: The concept this set defines.
+        range: CriteriaConceptEnum
+        required: true
+      issued_by:
+        description: Whose definition it is.
+        range: EcoAgent
+        inlined: false
+        required: true
+      version:
+        required: true
+      status:
+        range: CriteriaStatusEnum
+      supersedes:
+        description: The version this one replaces.
+        range: CriteriaSet
+        inlined: false
+      specified_in:
+        description: The document the definition is written in.
+        range: EcoDocument
+        inlined: false
+      criteria_text:
+        description: The definition, verbatim.
+      reference_basis:
+        description: Degraded compared with what?
+        range: ReferenceBasisEnum
+      baseline_date:
+        description: As of when? ISO 8601 year, year-month or date.
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$
+      attributes_assessed:
+        description: Which aspects count (SER's six attributes; provisional).
+        range: EcosystemAttributeEnum
+        multivalued: true
+      threshold_kind:
+        description: How much change makes it degraded?
+        range: ThresholdKindEnum
+      threshold_text:
+        description: The threshold as written.
+      human_caused:
+        description: Must the decline be caused by people?
+        range: boolean
+      assessment_unit:
+        description: 'What is judged: site, ecosystem unit, jurisdiction.'
+        range: AssessmentUnitEnum
+      assessment_basis:
+        description: 'For effectiveness: process, trajectory or outcome.'
+        range: AssessmentBasisEnum
+  CriteriaStatement:
+    is_a: EcoStatement
+    class_uri: warp:CriteriaStatement
+    description: 'That a site or project meets (or does not meet) a named, versioned definition, for an
+      assessed period. The subject is a particular: a site individual (degradation) or a project individual
+      (effectiveness), so no subject_proposition and no exactly_one_of rule (decision D17; R7 and R18
+      go away). The verdict is the statement''s evidential direction (supports, disputes, neutral) and
+      is required: criteria statements are the one annotated statement that fills it. "Degraded" with
+      no definition named is context, not a criteria statement. Annotator''s test: is someone applying
+      a named, versioned definition to a site or project?'
+    annotations:
+      warp_group: criteria
+      warp_requires_lists: criteria_sets site_definitions
+      warp_statements_slot: criteria_statements
+      warp_propositions_slot: criteria_propositions
+      warp_proposition_class: CriteriaProposition
+      warp_identity_rule: warp-criteria-identity/1
+      warp_identity_extras: predicate_qualifiers.criteria_set predicate_qualifiers.assessed_period
+    slot_usage:
+      subject:
+        range: CausalNode
+        required: true
+        description: A site (wsite:) or project (proj:) individual.
+      predicate:
+        range: CriteriaPredicateEnum
+        required: true
+      object:
+        range: CriteriaConceptEnum
+        required: true
+        description: The concept. In RDF the relation's object is the criteria set instead (D16).
+      direction:
+        range: EvidenceDirectionEnum
+        required: true
+        description: 'The verdict: supports (qualifies), disputes (does not qualify), neutral.'
+    attributes:
+      predicate_qualifiers:
+        description: Which definition, for which period, by which method.
+        range: CriteriaQualifiers
+        inlined: true
+        required: true
+  CriteriaQualifiers:
+    class_uri: warp:CriteriaQualifiers
+    description: 'The predicate layer of a criteria statement: which criteria set was applied, over what
+      period, and by what assessment method.'
+    attributes:
+      criteria_set:
+        description: The definition applied. In the identity key.
+        range: CriteriaSet
+        inlined: false
+        required: true
+      assessed_period:
+        description: 'The period assessed: condition changes over time. In the identity key.'
+        range: Period
+        inlined: true
+        required: true
+      assessment_method:
+        description: field_assessment, remote_sensing, rule_applied, expert_judgement, self_reported.
+        range: AssessmentMethodEnum
+  CriteriaIdentityQualifiers:
+    class_uri: warp:CriteriaIdentityQualifiers
+    description: 'The qualifiers a criteria proposition was grouped by: criteria set and assessed period.'
+    attributes:
+      criteria_set:
+        range: CriteriaSet
+        inlined: false
+      assessed_period:
+        range: Period
+        inlined: true
+  CriteriaProposition:
+    is_a: EcoProposition
+    class_uri: warp:CriteriaProposition
+    description: 'A proposition put forward by criteria statements: this site or project, this concept,
+      this criteria set, this period. Two assessors applying the same definition and disagreeing share
+      one, one supporting and one disputing; "qualifies under A" and "does not qualify under B" are two,
+      and do not contradict.'
+    slot_usage:
+      subject:
+        range: CausalNode
+      predicate:
+        range: CriteriaPredicateEnum
+      object:
+        range: CriteriaConceptEnum
+    attributes:
+      predicate_qualifiers:
+        description: The identity extras this proposition was grouped by.
+        range: CriteriaIdentityQualifiers
+        inlined: true

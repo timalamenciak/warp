@@ -1,7 +1,7 @@
 # GENERATED from templates/node_templates.yaml by scripts/gen_dosdp.py. Do not edit.
 pattern_name: intervention_with_level
 pattern_iri: https://w3id.org/ecoweaver/patterns/intervention_with_level.yaml
-description: 'An intervention with a level: deer density reduction to 7.5 km-2; environmental flow with increased minimum flow. A numeric level has no ontology class: mint it under node: (deer density of 7.5 per km2) as a subclass of the attribute it sets. The level is attached with has characteristic; review whether it should instead characterize the target''s resulting state.'
+description: 'An intervention with a level: deer density reduction to 7.5 km-2; environmental flow with increased minimum flow. A numeric level has no ontology class: mint it under node: (deer density of 7.5 per km2) as a subclass of the attribute it sets. BFO caveat: RO:0000053 (has characteristic) has domain independent continuant in BFO/RO while action is a process (occurrent), so merging with BFO/RO makes this template unsatisfiable; review alongside quality_of_process_of_population (BFO 2020 process profile or characterizing the target''s resulting state).'
 status: development
 classes:
   process: BFO:0000015

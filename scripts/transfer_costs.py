@@ -124,6 +124,15 @@ def transfer(source, rule):
         if treatment == "reprice":
             steps.append("no effort in the labour rate's unit to re-price: indexed instead")
         if treatment in ("index", "reprice"):
+            adj = amount.get("adjustment")
+            base_year = amount.get("adjustment_base_year")
+            if adj == "discounted":
+                raise TransferRefused("discounted amount cannot be indexed without explicit undiscounting")
+            if adj == "inflation":
+                if base_year is None:
+                    raise TransferRefused("amount is already inflation-adjusted without adjustment_base_year")
+                year = base_year
+                steps.append(f"indexed from adjustment_base_year {base_year} to avoid double-adjustment")
             value = index_amount(value, currency, year, rule, steps)
             indexed = True
         value, conversion = convert(value, currency, rule, steps)
@@ -142,7 +151,7 @@ def transfer(source, rule):
     local = sid.split(":", 1)[-1]
     rid = slug(rule["id"])
     new_id = f"stmt:transfer/{rid}/{local}"
-    return {
+    out = {
         "id": new_id,
         "type": "CostStatement",
         "subject": source["subject"],
@@ -150,6 +159,7 @@ def transfer(source, rule):
         "object": source["object"],
         "scope": source.get("scope"),
         "modality": "inferred",
+        "assertion_method": "automatic",
         "place": [rule["target_place"]],
         "statementText": (f"{source.get('statementText', sid)} Re-stated for {rule['target_place']} in "
                           f"{rule['target_price_year']} {rule['target_currency']} under {rule['id']}."),
@@ -164,9 +174,13 @@ def transfer(source, rule):
                                               "type": "EcoContribution", "role": "annotator",
                                               "contributor": ECOWEAVER}]},
         "hasEvidenceLines": [{"id": f"warp:el/transfer/{rid}/{local}", "type": "EcoEvidenceLine",
-                              "evidence_type": "modeling_simulation", "directionOfEvidenceProvided": "supports",
+                              "evidence_type": "modeling_simulation", "assertion_method": "automatic",
+                              "directionOfEvidenceProvided": "supports",
                               "evidence_item_refs": [sid]}],
     }
+    if source.get("care"):
+        out["care"] = copy.deepcopy(source["care"])
+    return out
 
 
 def run(sets, selection, rule):
@@ -196,7 +210,7 @@ def build_set(sets, selection, rule, schema=dp.DEFAULT_SCHEMA):
     derived, refused = run(sets, selection, rule)
     out = {
         "id": f"warp:statementset/cost-transfers-{slug(rule['id'])}",
-        "profile_version": sets[0].get("profile_version", "0.8.0") if sets else "0.8.0",
+        "profile_version": sets[0].get("profile_version", "0.8.1") if sets else "0.8.1",
         "agents": [{"id": ECOWEAVER, "type": "EcoAgent", "name": "EcoWeaver synthesis pipeline",
                     "subtype": "software", "agent_kind": "synthesis_pipeline"}],
         "cost_statements": derived,

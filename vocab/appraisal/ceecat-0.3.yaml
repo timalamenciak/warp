@@ -4,7 +4,7 @@
 # The ceecat 0.3 appraisal scheme as a WARP record (docs/appraisal.md).
 
 id: warp:statementset/scheme-ceecat-0.3
-profile_version: 0.8.0
+profile_version: 0.8.1
 appraisal_schemes:
 - id: warp:scheme/ceecat/0.3
   name: CEE Critical Appraisal Tool (CEECAT)

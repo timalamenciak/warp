@@ -15,6 +15,7 @@
     <a class="l-camo" href="camo.html">CAMO annotators</a>
     <a class="l-advanced" href="advanced.html">Advanced</a>
     <a class="l-mechanic" href="mechanic.html">Mechanic</a>
+    <a class="l-map" href="schema-map.html">Schema map</a>
   </nav>
 </div></header>
 
@@ -127,13 +128,13 @@
     <p>Each statement links two things: the cause or actor, and what's affected. In WARP these are called <strong>nodes</strong>. One tip makes a big difference:</p>
     <div class="callout note">
       <strong class="t">Name the thing, not the change.</strong>
-      Write "garlic mustard population growth rate", not "decreased garlic mustard". Let the <em>relationship</em> carry the direction ("prevents", "causes"). That way a study finding an increase and a study finding a decrease meet on the same thing and can be compared.
+      Write "garlic mustard population growth rate", not "decreased garlic mustard". Let the <em>relationship</em> carry the direction ("decreases", "increases", "causes"). That way a study finding an increase and a study finding a decrease meet on the same thing and can be compared.
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>Instead of</th><th>Write</th></tr></thead>
       <tbody>
-        <tr><td>"bloodroot planting causes <em>less</em> garlic mustard"</td><td>planting bloodroot → <strong>prevents</strong> → garlic mustard population growth rate</td></tr>
-        <tr><td>"burning <em>increases</em> native forb cover"</td><td>prescribed burning → <strong>causes</strong> → native forb cover</td></tr>
+        <tr><td>"bloodroot planting causes <em>less</em> garlic mustard"</td><td>planting bloodroot → <strong>decreases</strong> → garlic mustard population growth rate</td></tr>
+        <tr><td>"burning <em>increases</em> native forb cover"</td><td>prescribed burning → <strong>increases</strong> → native forb cover</td></tr>
         <tr><td>"deer"</td><td>white-tailed deer population (if the statement is about the animals)</td></tr>
       </tbody>
     </table></div>
@@ -147,11 +148,13 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Relationship</th><th>Use it when the source says…</th></tr></thead>
       <tbody>
-        <tr><td><strong>causes</strong></td><td>A produces or increases B.</td></tr>
+        <tr><td><strong>causes</strong></td><td>A produces or brings about B.</td></tr>
+        <tr><td><strong>increases</strong></td><td>A raises the level, rate, abundance or magnitude of B.</td></tr>
+        <tr><td><strong>decreases</strong></td><td>A lowers the level, rate, abundance or magnitude of B.</td></tr>
         <tr><td><strong>contributes to</strong></td><td>A is one of several factors behind B.</td></tr>
         <tr><td><strong>enables</strong></td><td>A makes B possible or easier, but isn't enough on its own.</td></tr>
-        <tr><td><strong>prevents</strong></td><td>A reduces, blocks or inhibits B.</td></tr>
-        <tr><td><strong>disrupts</strong></td><td>A degrades or suppresses B.</td></tr>
+        <tr><td><strong>inhibits</strong></td><td>A blocks, suppresses or impedes the occurrence or progression of B.</td></tr>
+        <tr><td><strong>disrupts</strong></td><td>A degrades or interferes with B.</td></tr>
         <tr><td><strong>regulates</strong></td><td>A changes B, but the direction depends on circumstances.</td></tr>
         <tr><td><strong>mediates</strong></td><td>A is a step on the pathway by which something else affects B.</td></tr>
         <tr><td><strong>moderates</strong></td><td>A changes how strongly something else affects B.</td></tr>
@@ -299,7 +302,7 @@
     <h2>Glossary</h2>
     <dl class="gloss">
       <dt>Node</dt><dd>One of the two "things" in a statement: a population, a management action, a measurable quantity.</dd>
-      <dt>Predicate</dt><dd>The relationship word: causes, prevents, eats.</dd>
+      <dt>Predicate</dt><dd>The relationship word: causes, increases, decreases, eats.</dd>
       <dt>Negated</dt><dd>A statement that something does <em>not</em> happen.</dd>
       <dt>Hedging</dt><dd>How cautiously the source words it: "reduces" versus "may be associated with".</dd>
       <dt>Evidence line</dt><dd>One argument for or against a proposition, built from evidence of one kind.</dd>
@@ -309,6 +312,6 @@
   </section>
 </main>
 </div>
-<footer>WARP 0.8.0 · <a href="camo.html">CAMO annotators</a> · Contributor guide · <a href="advanced.html">Advanced</a> · <a href="mechanic.html">Mechanic</a></footer>
+<footer>WARP 0.8.1 · <a href="camo.html">CAMO annotators</a> · Contributor guide · <a href="advanced.html">Advanced</a> · <a href="mechanic.html">Mechanic</a> · <a href="schema-map.html">Schema map</a></footer>
 </body>
 </html>

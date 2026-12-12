@@ -326,6 +326,27 @@ def test_consensus_reconciles_two(all_sets):
         reconciles=["warp:appraisal/murphy2005/appraiser-1"]))
     assert has(errors, "reconciles at least two")
 
+    # Duplicate ID in reconciles does not count as two independent appraisals
+    errors_dup, _ = mutated(all_sets, lambda d, _: app(d, "consensus").update(
+        reconciles=["warp:appraisal/murphy2005/appraiser-1", "warp:appraisal/murphy2005/appraiser-1"]))
+    assert has(errors_dup, "reconciles at least two")
+
+    # Two independent appraisals by the same appraiser must fail
+    def same_appraiser(d, _):
+        a1 = app(d, "appraiser-1")["contributions"][0]["contributor"]
+        app(d, "appraiser-2")["contributions"][0]["contributor"] = a1
+    errors_same, _ = mutated(all_sets, same_appraiser)
+    assert has(errors_same, "two distinct appraisers")
+
+
+def test_not_applicable_contradicting_treatments_applied_needs_deviation_reason(all_sets):
+    def fn(d, _):
+        perf = next(j for j in app(d, "consensus")["criterion_judgements"] if j["criterion"] == "performance")
+        perf["rating"] = "not_applicable"
+        perf.pop("deviation_reason", None)
+    errors, _ = mutated(all_sets, fn)
+    assert has(errors, "rated not_applicable although treatments_applied is yes")
+
 
 def test_conflict_of_interest(all_sets):
     def fn(d, _):

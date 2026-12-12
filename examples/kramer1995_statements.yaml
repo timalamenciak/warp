@@ -14,7 +14,7 @@
 # stage.
 
 id: warp:statementset/kramer1995-example
-profile_version: 0.8.0
+profile_version: 0.8.1
 
 agents:
   - id: warp:agent/kramer1995-authors
@@ -57,7 +57,7 @@ causal_propositions:
   - id: warp:prop/question-tidal-restoration-aedes-dorsalis
     type: CausalProposition
     subject: node:tidal_restoration_of_marsh
-    predicate: prevents
+    predicate: decreases
     object: node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage
     scope: prototypical
     status: open_question
@@ -109,7 +109,7 @@ causal_statements:
   - id: warp:statement/kramer1995-c1
     type: CausalStatement
     subject: node:tidal_restoration_of_marsh
-    predicate: prevents
+    predicate: decreases
     object: node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage
     scope: assertional
     causal_language: direct_causal

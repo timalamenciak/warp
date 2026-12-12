@@ -2,7 +2,7 @@
 # Mode) over the statements in bloodroot_statements.derived.yaml.
 #
 # It assesses the PROTOTYPICAL proposition ("typically, planting bloodroot
-# prevents garlic mustard population growth"). The notebook statement has its own,
+# decreases garlic mustard population growth"). The notebook statement has its own,
 # ASSERTIONAL proposition (one plot, one year), and enters here as evidence for
 # the general proposition. That is the case-report pattern: a statement about a
 # particular case supports a statement about the type.
@@ -10,7 +10,7 @@
 # ILLUSTRATIVE ONLY: grades are placeholders, not a real synthesis.
 
 id: warp:statementset/bloodroot-assessment
-profile_version: 0.8.0
+profile_version: 0.8.1
 
 agents:
   - id: warp:agent/ecoweaver-synthesis
