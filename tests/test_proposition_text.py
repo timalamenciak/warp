@@ -18,57 +18,56 @@ def test_word():
     names = {"node:x": "Planting"}
     assert dp.word("node:x", names) == "Planting"
     assert dp.word("degraded_area", names) == "degraded area"
-    assert dp.word("TODO:unit_hectare", names) == "TODO:unit_hectare"
+    assert dp.word("UO:0010010", names) == "UO:0010010"
+
+
+def test_measured_object_wording_preserves_taxon_capital_and_identity():
+    data = load_yaml(EXAMPLES / "kramer1995_statements.yaml")
+    dp.derive_all(data)
+    assert any("decreases larval density" in p["propositionText"] for p in data["causal_propositions"])
+    assert dp.render({"prefers": "{subject} prefers {object}"},
+                     {"node:s": "Spartina pectinata", "node:o": "Wet meadow"},
+                     "node:s", "prefers", "node:o", False, "prototypical") == "Typically, Spartina pectinata prefers wet meadow."
 
 
 def test_enum_objects_read_as_words():
-    text = dp.render({"qualifies_as": "{subject} qualifies as {object}"}, {"site:1": "Site 1"},
-                     "site:1", "qualifies_as", "effective_restoration", False, "assertional")
+    text = dp.render({"qualifies_as": "{subject} qualifies as {object}"}, {"wsite:1": "Site 1"},
+                     "wsite:1", "qualifies_as", "effective_restoration", False, "assertional")
     assert text == "In a particular case, site 1 qualifies as effective restoration."
 
 
-def cost_set():
-    return load_yaml(EXAMPLES / "cost_statements.yaml")
-
-
-def strategy_names():
-    return dp.names_from(load_yaml(EXAMPLES / "strategy_statements.derived.yaml"))
-
-
-def test_a_strategy_in_another_file_is_named():
-    alone, named = cost_set(), cost_set()
+def test_a_node_in_another_file_is_named():
+    data = load_yaml(EXAMPLES / "bloodroot_statements.yaml")
+    own = copy.deepcopy(data)
+    own["nodes"] = [n for n in own["nodes"] if n["id"] != "node:planting_of_sanguinaria_canadensis"]
+    alone, named = copy.deepcopy(own), copy.deepcopy(own)
     dp.derive_all(alone, SCHEMA)
-    dp.derive_all(named, SCHEMA, strategy_names())
-    text = {p["id"]: p["propositionText"] for p in named["cost_propositions"]}
-    assert any("earthworks then seeding then mowing incurs total cost" in t for t in text.values())
-    assert not any("node:strategy-" in t for t in text.values())
+    dp.derive_all(named, SCHEMA, {"node:planting_of_sanguinaria_canadensis": "Planting of Sanguinaria canadensis"})
+    text = {p["id"]: p["propositionText"] for p in named["causal_propositions"]}
+    assert any("planting of Sanguinaria canadensis" in t for t in text.values())
+    assert not any("node:planting_of_sanguinaria_canadensis" in t for t in text.values())
     # Text only: the same propositions, the same IDs.
-    assert [p["id"] for p in alone["cost_propositions"]] == list(text)
+    assert [p["id"] for p in alone["causal_propositions"]] == list(text)
 
 
 def test_own_nodes_win_over_names():
-    data = cost_set()
-    names = {"node:manual_removal_of_acacia_saligna": "Something else"}
+    data = load_yaml(EXAMPLES / "bloodroot_statements.yaml")
+    names = {"node:planting_of_sanguinaria_canadensis": "Something else"}
     dp.derive_all(data, SCHEMA, names)
-    texts = " ".join(p["propositionText"] for p in data["cost_propositions"])
-    assert "manual removal of Acacia saligna" in texts
+    texts = " ".join(p["propositionText"] for p in data["causal_propositions"])
+    assert "planting of Sanguinaria canadensis" in texts
     assert "Something else" not in texts
 
 
-def test_project_names_use_names_from_other_files():
-    data = load_yaml(EXAMPLES / "implementation_statements.yaml")
-    import derive_strategies as ds
-    import warp_schema as ws
-    ds.derive(data, ws.load(SCHEMA))
-    dpj.derive(data, None, names=strategy_names())
-    projects = [n["name"] for n in data["nodes"] if n["id"].startswith("proj:")]
-    assert projects and all("Earthworks then seeding then mowing at" in n for n in projects)
-
-
 def test_cli_names(tmp_path):
-    src = tmp_path / "cost.yaml"
-    src.write_text((EXAMPLES / "cost_statements.yaml").read_text(encoding="utf-8"), encoding="utf-8")
-    out = tmp_path / "cost.derived.yaml"
-    dp.main([str(src), str(out), "--names", str(EXAMPLES / "strategy_statements.derived.yaml")])
-    assert "node:strategy-" not in "".join(
-        p["propositionText"] for p in load_yaml(out)["cost_propositions"])
+    data = load_yaml(EXAMPLES / "bloodroot_statements.yaml")
+    other = tmp_path / "nodes.yaml"
+    other.write_text(__import__("yaml").safe_dump({"nodes": data["nodes"]}), encoding="utf-8")
+    stripped = copy.deepcopy(data)
+    stripped["nodes"] = []
+    src = tmp_path / "bloodroot.yaml"
+    src.write_text(__import__("yaml").safe_dump(stripped), encoding="utf-8")
+    out = tmp_path / "bloodroot.derived.yaml"
+    dp.main([str(src), str(out), "--names", str(other)])
+    assert "node:planting_of_sanguinaria_canadensis" not in "".join(
+        p["propositionText"] for p in load_yaml(out)["causal_propositions"])

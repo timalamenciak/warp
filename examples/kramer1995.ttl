@@ -4,7 +4,7 @@
 #    approximately 98.7%."  (Results, p. 392)
 #
 # HISTORICAL: the hand-written specification for scripts/export_rdf.py, kept
-# as it was written for 0.5.0 (with the TODO: placeholder updated). The
+# as it was written for 0.5.0 (with the incomplete tidal-restoration definition removed). The
 # generated rendering is project/statements.ttl (make rdf), which differs on
 # purpose: WARP IRIs instead of sepio: (Q13), enum values as IRIs instead of
 # literals (D14), and named individuals instead of blank nodes (D11). See
@@ -22,7 +22,6 @@
 @prefix causal_mosaic: <https://w3id.org/causal-mosaic/> .
 @prefix node:          <https://w3id.org/causal-mosaic/node/> .
 @prefix orcid:         <https://orcid.org/> .
-@prefix TODO:          <https://w3id.org/ecoweaver/warp/TODO/> .
 @prefix ENVO:          <http://purl.obolibrary.org/obo/ENVO_> .
 @prefix NCBITaxon:     <http://purl.obolibrary.org/obo/NCBITaxon_> .
 @prefix PATO:          <http://purl.obolibrary.org/obo/PATO_> .
@@ -44,13 +43,7 @@
 # Subject: tidal restoration of a marsh.
 node:tidal_restoration_of_marsh a owl:Class ;
     rdfs:label "tidal restoration of marsh" ;
-    obo:IAO_0000115 "A tidal restoration process acting on marsh." ;
-    dcterms:conformsTo <https://w3id.org/ecoweaver/patterns/intervention.yaml> ;
-    owl:equivalentClass [ a owl:Class ;
-        owl:intersectionOf ( TODO:tidal_restoration           # TODO: ELMO action term
-                             [ a owl:Restriction ;
-                               owl:onProperty RO:0000057 ;     # has participant
-                               owl:someValuesFrom ENVO:00000035 ] ) ] .   # marsh
+    rdfs:comment "Exact action term unverified; OWL definition omitted by decision 2026-12-12." .
 
 # Object: density of Aedes (Ochlerotatus) dorsalis larvae.
 node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage a owl:Class ;
@@ -77,16 +70,16 @@ node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage a ow
 #    DERIVED by scripts/derive_propositions.py, never annotated
 # =============================================================================
 
-<https://w3id.org/ecoweaver/warp/prop/9f0b068ca33b> a warp:CausalProposition ;
+<https://w3id.org/ecoweaver/warp/prop/3c7266b4622e> a warp:CausalProposition ;
     sepio:subject   node:tidal_restoration_of_marsh ;
-    sepio:predicate camo:prevents ;
+    sepio:predicate warp:decreases ;
     sepio:object    node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
     warp:negated    false ;
     warp:scope      "assertional" ;          # about this marsh, not marshes in general
     warp:status     "asserted" ;
-    sepio:propositionText "In a particular case, tidal restoration of marsh prevents larval density of Aedes (Ochlerotatus) dorsalis." ;
+    sepio:propositionText "In a particular case, tidal restoration of marsh decreases larval density of Aedes (Ochlerotatus) dorsalis." ;
     warp:derived_from_statements <https://w3id.org/ecoweaver/warp/statement/kramer1995-c1> ;
-    warp:identity_key "causal|node:tidal_restoration_of_marsh|prevents|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|assertional" ;
+    warp:identity_key "causal|node:tidal_restoration_of_marsh|decreases|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|assertional" ;
     warp:identity_rule_version "warp-prop-identity/3" .
 
 # The general proposition: same subject, predicate and object, different
@@ -94,13 +87,13 @@ node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage a ow
 # asserts it yet. Assessed in section 7.
 <https://w3id.org/ecoweaver/warp/prop/question-tidal-restoration-aedes-dorsalis> a warp:CausalProposition ;
     sepio:subject   node:tidal_restoration_of_marsh ;
-    sepio:predicate camo:prevents ;
+    sepio:predicate warp:decreases ;
     sepio:object    node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
     warp:scope      "prototypical" ;         # what typically holds, allowing exceptions
     warp:status     "open_question" ;
     warp:raised_as_question true ;
     sepio:propositionText "Does restoring tidal action to a marsh typically reduce Aedes dorsalis larval density?" ;
-    warp:identity_key "causal|node:tidal_restoration_of_marsh|prevents|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|prototypical" ;
+    warp:identity_key "causal|node:tidal_restoration_of_marsh|decreases|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|prototypical" ;
     warp:identity_rule_version "warp-prop-identity/3" .
 
 
@@ -110,9 +103,9 @@ node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage a ow
 
 <https://w3id.org/ecoweaver/warp/statement/kramer1995-c1> a warp:CausalStatement ;
     sepio:subject   node:tidal_restoration_of_marsh ;
-    sepio:predicate camo:prevents ;
+    sepio:predicate warp:decreases ;
     sepio:object    node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
-    warp:proposition <https://w3id.org/ecoweaver/warp/prop/9f0b068ca33b> ;   # derived
+    warp:proposition <https://w3id.org/ecoweaver/warp/prop/3c7266b4622e> ;   # derived
     warp:scope "assertional" ;
     warp:negated false ;
     warp:causal_language "direct_causal" ;    # "resulted in": unhedged
@@ -183,7 +176,7 @@ node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage a ow
 # Line 1: before-after at the site, with surrounding marshes as control
 # (a single, unreplicated before-after-control-impact design).
 <https://w3id.org/ecoweaver/warp/el/kramer1995-c1-1> a warp:EcoEvidenceLine ;
-    sepio:targetProposition <https://w3id.org/ecoweaver/warp/prop/9f0b068ca33b> ;   # derived
+    sepio:targetProposition <https://w3id.org/ecoweaver/warp/prop/3c7266b4622e> ;   # derived
     warp:evidence_type   "quasi_experiment" ;
     warp:evidence_object "correlation" ;
     sepio:directionOfEvidenceProvided "supports" ;
@@ -200,7 +193,7 @@ node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage a ow
 # Line 2: the district's operations. Larvicide applications at the site fell
 # from about 6 to 0 per year (Abstract, Discussion).
 <https://w3id.org/ecoweaver/warp/el/kramer1995-c1-2> a warp:EcoEvidenceLine ;
-    sepio:targetProposition <https://w3id.org/ecoweaver/warp/prop/9f0b068ca33b> ;
+    sepio:targetProposition <https://w3id.org/ecoweaver/warp/prop/3c7266b4622e> ;
     warp:evidence_type   "practitioner_experience" ;
     warp:evidence_object "correlation" ;
     sepio:directionOfEvidenceProvided "supports" ;

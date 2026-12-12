@@ -114,6 +114,13 @@ def subset(schema, name, profile, optional_lists, schema_path, out_dir):
     if unknown:
         raise ProfileError(f"{name}: unknown group(s) {unknown}; registered: {sorted(reg)}")
     lists = profile.get("lists") or []
+    required = set()
+    for group in groups:
+        value = _ann(schema["classes"][reg[group]["class"]], "warp_requires_lists")
+        required.update(value.split() if isinstance(value, str) else value or [])
+    missing = required - set(lists)
+    if missing:
+        raise ProfileError(f"{name}: groups require {sorted(missing)}; add them to the profile's lists")
     bad = sorted(set(lists) - set(optional_lists))
     if bad:
         raise ProfileError(f"{name}: {bad} are not optional lists {sorted(optional_lists)}")
@@ -155,7 +162,7 @@ def subset(schema, name, profile, optional_lists, schema_path, out_dir):
     return out, dropped_groups
 
 
-def subset_relations(relations_path, schema, dropped_groups):
+def subset_relations(relations_path, schema, dropped_groups, kept_lists=None):
     """warp-relations.ttl without object properties only the dropped groups use.
 
     A dropped group's predicates are the meanings of its predicate enum
@@ -197,6 +204,8 @@ def subset_relations(relations_path, schema, dropped_groups):
     for p in ops:
         comps.setdefault(find(p), set()).add(p)
     remove = set()
+    if kept_lists is not None and "site_definitions" not in kept_lists:
+        remove.add(URIRef(prefixes["warp"] + "in_jurisdiction"))
     for members in comps.values():
         if members & dropped and not members & kept:
             remove |= members
@@ -238,7 +247,8 @@ def main(argv=None):
                 f"{args.schema.name}, config/profiles.yaml). Do not edit.\n"
                 + yaml.safe_dump(out, sort_keys=False, allow_unicode=True, width=100),
                 encoding="utf-8", newline="\n")
-            rel, removed = subset_relations(args.relations, schema, dropped)
+            rel, removed = subset_relations(args.relations, schema, dropped,
+                                           profiles[name].get("lists") or [])
             onto = next(rel.subjects(RDF.type, OWL.Ontology), None)
             if onto is not None:
                 rel.set((onto, RDFS.comment, __import__("rdflib").Literal(

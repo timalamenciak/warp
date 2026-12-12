@@ -18,10 +18,15 @@ CARE metadata, evidence lines, synthesis assessments and proposition
 derivation.
 
 The repository's groups are listed at the end of this guide, each with the
-test an annotator uses to tell it from its neighbours. **causal** reuses
-CAMO's predicates and features. **interaction** (biotic interactions) is a
-small worked example of adding a group; every step below points at it in
-`src/warp/schema/warp.yaml`.
+test an annotator uses to tell it from its neighbours. **causal** uses WARP's
+`WarpCausalPredicateEnum` and CAMO's causal feature qualifiers. **interaction**
+(biotic interactions) is a small worked example of adding a group; every step
+below points at it in `src/warp/schema/warp.yaml`.
+
+Not everything is a group. Records that derive no propositions, such as
+criteria sets and study appraisals ([appraisal.md](appraisal.md)), are
+information records: they have their own StatementSet list and no `warp_*`
+registry annotations.
 
 All edits go in `warp.yaml`. Never edit `upstream/`.
 
@@ -49,6 +54,8 @@ annotation, which `derive_propositions.py` uses to render proposition text.
 enums:
   InteractionPredicateEnum:
     description: Predicates for biotic interaction statements, from RO.
+    implements:
+      - owl:ObjectProperty
     permissible_values:
       eats:
         meaning: RO:0002470
@@ -134,13 +141,14 @@ so no script needs editing.
 `CausalNode` is CAMO's node record. It is the annotation record for every
 group's nodes; what kind of thing a node is comes from its node template.
 
-Three more annotations are optional:
+Four more annotations are optional:
 
 | Annotation | Value | Use |
 |---|---|---|
 | `warp_identity_extras` | space-separated slot paths, in order | Fields added to this group's proposition identity key (see "Identity" below). Dotted paths reach into inlined objects: `predicate_qualifiers.guidance`. |
-| `warp_identity_rule` | a rule name | Recorded on the group's propositions instead of the shared `warp-prop-identity/4`, when the group's identity is its own rule (the criteria group uses `warp-criteria-identity/1`). |
+| `warp_identity_rule` | a rule name | Recorded on the group's propositions instead of the shared `warp-prop-identity/5`, when the group's identity is its own rule (the criteria group uses `warp-criteria-identity/1`). |
 | `warp_derived_by` | a script file name | The script that derives this group's propositions, when it is not `derive_propositions.py` (the implementation group's projects come from `derive_projects.py`). `derive_propositions.py` then leaves the group alone; the checks still cover it. |
+| `warp_requires_lists` | space-separated `StatementSet` list names | Extra `StatementSet` lists (such as `site_definitions` or `criteria_sets`) that `subset_schema.py` must keep whenever a profile includes this group. |
 
 For example, a group whose guidance must split propositions:
 
@@ -209,8 +217,8 @@ make all         # derives propositions for every group, validates, generates
 `derive_propositions.py` reports each group it found:
 
 ```
-causal: 2 proposition(s) under warp-prop-identity/4
-interaction: 1 proposition(s) under warp-prop-identity/4
+causal: 2 proposition(s) under warp-prop-identity/5
+interaction: 1 proposition(s) under warp-prop-identity/5
 ```
 
 If your group is missing, the registry annotations are incomplete or the
@@ -225,7 +233,7 @@ Then:
 
 ## Identity: what makes two statements the same proposition
 
-All groups share identity rule `warp-prop-identity/4`: two statements share a
+All groups share identity rule `warp-prop-identity/5`: two statements share a
 proposition when **group, subject, predicate, object, negated and scope**
 match, **plus the group's identity extras**, in the order the group declares
 them. Predicate qualifiers not named as extras do not count, so disagreements
@@ -355,8 +363,8 @@ excludes it. `ToleranceStatement`, four predicates: `tolerates`, `prefers` and
   `taxon`, `population_of_taxon` or `taxon_at_life_stage`).
 - **Object**: a `quality_of_environmental_material` node (pH of soil,
   temperature of water), or for `has_habitat` an ENVO habitat or environment
-  node (`environment_type`). The kind varies by predicate, so
-  `scripts/check_tolerance.py` (in `make validate`) checks it.
+  node (`environment_type` or `environment_type_in_setting`). The kind varies
+  by predicate, so `scripts/check_tolerance.py` (in `make validate`) checks it.
 - **Qualifiers**: `range` (`QuantityRange`), `optimum` (`Quantity`),
   `class_value` (`ScaledValue`: Ellenberg, EIVE, USDA ratings, wetland
   indicator status), `response` (occurrence, germination, establishment,
@@ -484,7 +492,7 @@ matching yet. Each project is two records (decision D17):
   external IDs, and the envelope of periods;
 - the **project individual, `proj:<id>`**, the work itself: an occurrent,
   written to `project/projects.ttl` as an instance of its strategy class,
-  located in (`RO:0001025`) its site, with its period's bounds. The record is
+  occurring in (`BFO:0000066`) its site, with its period's bounds. The record is
   about it (`IAO:0000136`).
 
 **Project IDs.** The record and the individual share their local ID. With

@@ -29,6 +29,10 @@ import derive_propositions as dp  # noqa: E402
 HABITAT_PREDICATES = {"has_habitat"}
 HABITAT_TEMPLATES = {"environment_type", "environment_type_in_setting"}
 QUALITY_TEMPLATES = {"quality_of_environmental_material"}
+ORGANISM_TEMPLATES = {
+    "taxon", "population_of_taxon", "taxon_at_life_stage",
+    "attribute_of_population", "attribute_of_population_at_life_stage",
+}
 
 
 def node_templates(sets):
@@ -48,7 +52,11 @@ def check(sets, schema=dp.DEFAULT_SCHEMA):
     errors = []
     for data in sets:
         for s in data.get(g["statements_slot"]) or []:
-            sid, obj, pred = s.get("id", "?"), s.get("object"), s.get("predicate")
+            sid, subj, obj, pred = s.get("id", "?"), s.get("subject"), s.get("object"), s.get("predicate")
+            subj_tid = templates.get(subj)
+            if subj_tid is not None and subj_tid not in ORGANISM_TEMPLATES:
+                errors.append(f"{sid}: subject {subj} uses template {subj_tid}, expected an organism template "
+                              f"({', '.join(sorted(ORGANISM_TEMPLATES))})")
             tid = templates.get(obj)
             if tid is None:
                 errors.append(f"{sid}: object {obj} has no node definition, so its kind cannot be checked")
@@ -57,7 +65,10 @@ def check(sets, schema=dp.DEFAULT_SCHEMA):
                               f"({', '.join(sorted(HABITAT_TEMPLATES))}); {obj} uses {tid}")
             elif pred not in HABITAT_PREDICATES and tid not in QUALITY_TEMPLATES:
                 errors.append(f"{sid}: {pred} needs a quality_of_environmental_material node; {obj} uses {tid}")
-            curve = (s.get("predicate_qualifiers") or {}).get("response_curve") or []
+            q = s.get("predicate_qualifiers") or {}
+            curve = q.get("response_curve") or []
+            if curve and not (q.get("range") or {}).get("unit"):
+                errors.append(f"{sid}: response_curve requires predicate_qualifiers.range with a unit for x values")
             xs = [p.get("x") for p in curve]
             if any(b <= a for a, b in zip(xs, xs[1:])):
                 errors.append(f"{sid}: response_curve x values must be strictly increasing: {xs}")

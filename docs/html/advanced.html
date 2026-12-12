@@ -15,6 +15,7 @@
     <a class="l-camo" href="camo.html">CAMO annotators</a>
     <a class="l-advanced" href="advanced.html" aria-current="page">Advanced</a>
     <a class="l-mechanic" href="mechanic.html">Mechanic</a>
+    <a class="l-map" href="schema-map.html">Schema map</a>
   </nav>
 </div></header>
 
@@ -33,6 +34,7 @@
     <li><a href="#identity">Propositions and identity</a></li>
     <li><a href="#evidence">Evidence lines</a></li>
     <li><a href="#assessment">Synthesis assessments</a></li>
+    <li><a href="#appraisal">Study appraisal</a></li>
     <li><a href="#people">Agents, roles and CARE</a></li>
     <li><a href="#rdf">RDF and OWL output</a></li>
     <li><a href="#suggest">Writing a precise suggestion</a></li>
@@ -54,7 +56,7 @@
       <thead><tr><th>Part</th><th>What it is</th><th>Comes from</th></tr></thead>
       <tbody>
         <tr><td><strong>Node shapes</strong></td><td>Fillable templates for what statements are about, e.g. <em>rate of a process of a population of a taxon</em></td><td>WARP node templates, compiled to OWL</td></tr>
-        <tr><td><strong>Predicate groups</strong></td><td>Controlled relationship words plus the qualifiers that say what <em>kind</em> of relation is asserted</td><td>Causal: CAMO. Interaction: Relation Ontology (RO). Recommendation, tolerance, cost, implementation, criteria: WARP, reusing RO where it has a term</td></tr>
+        <tr><td><strong>Predicate groups</strong></td><td>Controlled relationship words plus the qualifiers that say what <em>kind</em> of relation is asserted</td><td>Causal: WARP (<code>WarpCausalPredicateEnum</code>) with CAMO causal features. Interaction: Relation Ontology (RO). Recommendation, tolerance, cost, implementation, criteria: WARP, reusing RO where it has a term</td></tr>
         <tr><td><strong>Strategies and sites</strong></td><td>Nodes that are not one filled template: an ordered bundle of actions, and one particular piece of ground</td><td>WARP</td></tr>
         <tr><td><strong>Definitions</strong></td><td>What "degraded" or "effectively restored" means, per body and version</td><td>WARP (<code>CriteriaSet</code>)</td></tr>
         <tr><td><strong>Overall shape</strong></td><td>Statement, proposition, evidence line, agent, contribution</td><td>SEPIO</td></tr>
@@ -89,7 +91,7 @@
     <h2>Nodes and node templates</h2>
     <p>A <strong>node</strong> is what a statement is about: one end of the subject → predicate → object link. Nodes are recorded as CAMO <code>CausalNode</code>s (despite the name, interaction statements use them too), with a name, an entity type and an entity term.</p>
     <h3>A node is a variable, not a change</h3>
-    <p>Nodes carry no direction of change. "Increased", "decreased" and "removed" are not part of the node; the predicate carries the sign. So "planting bloodroot <em>prevents</em> garlic mustard population growth rate" rather than "...<em>causes decreased</em> garlic mustard". That lets statements finding increases and decreases meet on the same node.</p>
+    <p>Nodes carry no direction of change. "Increased", "decreased" and "removed" are not part of the node; the predicate carries the sign. So "planting bloodroot <em>decreases</em> garlic mustard population growth rate" rather than "...<em>causes decreased</em> garlic mustard". That lets statements finding increases and decreases meet on the same node.</p>
     <h3>Node templates</h3>
     <p>A <strong>node template</strong> is a fillable shape. Filling one gives the node a precise, machine-readable meaning (an OWL class), a generated label and a definition, all built from ontology terms. Templates are about shape, not topic: <code>population_of_taxon</code> serves deer, garlic mustard and bees alike.</p>
     <div class="table-wrap"><table>
@@ -103,35 +105,37 @@
     <p>These three are the ones the bloodroot example uses. There are twenty-two such templates in <code>templates/node_templates.yaml</code>, covering populations, assemblages, traits, environmental materials and their qualities, ecosystem processes, interventions with a method, level or timing, disturbances and stressors, and environment types.</p>
     <p>Each template also has a logical definition. In words, the garlic mustard node is:</p>
     <p class="callout note">a <strong>rate</strong> that is a <em>characteristic of</em> some (<strong>population growth</strong> that <em>has participant</em> some (<strong>population of organisms</strong> that <em>has member</em> some <strong>Alliaria petiolata</strong>))</p>
-    <p>Because these are OWL definitions, a reasoner can tell that two nodes built from the same template and terms are the same thing, and that a node about a species sits under a node about its genus.</p>
-    <p>A node can be recorded without a template filling; it just won't have a logical definition yet. CAMO nodes record taxa as Wikidata QIDs in <code>entity_term</code>, while template fillings use NCBITaxon IDs. Both are kept, and are to be crosswalked with SSSOM.</p>
+    <p>Because these are OWL definitions, an OWL 2 EL reasoner can tell that two nodes built from the same template and terms are equivalent; when external ontologies such as NCBITaxon are loaded alongside <code>nodes.ttl</code>, it can also infer taxonomic subsumption (e.g. a species-level node under a genus-level node).</p>
+    <p>A node can be recorded without a template filling; it just won't have a logical definition yet. For a taxon, <code>entity_term</code> and the template filling both use the NCBITaxon ID; where no ontology term is verified, <code>entity_term</code> keeps the source's words.</p>
     <h3>Refinements</h3>
     <p>Some templates allow a <strong>refinement</strong> that narrows a node without an ontology class for it: soil pH at 0 to 15 cm depth, or in one season. A refined node is a <em>subclass</em> of its template's expression, never an equivalent class, so "pH of soil, 0 to 15 cm" and "pH of soil" stay distinct.</p>
     <h3>Management strategies</h3>
     <p>A <strong>management strategy</strong> is a set of actions carried out together in a stated order: earthworks, then hand seeding two weeks later, then mowing yearly for three years. Each part is an ordinary action node with a step number, and optionally a lag, a repeat, a role (site preparation, establishment, follow-up…) and an optional flag. Statements in any group can be about the strategy as a whole.</p>
     <p>Two sources describing the same strategy under different names should meet, so a script derives a <strong>canonical strategy node</strong> (<code>node:strategy-&lt;hash&gt;</code>) from the required parts and their order, ignoring lags, repeats, roles, labels and optional parts. In OWL a strategy is a planned process that <em>has part</em> each required action.</p>
     <h3>Sites</h3>
-    <p>A <strong>site</strong> is one particular piece of ground, the place a strategy is carried out or whose condition is assessed. Unlike every other node it is an individual, not a kind of thing, and its id is under <code>site:</code>. A site records its geometry and how precise that geometry is, its area, ecosystem types, jurisdiction, tenure and CARE metadata. Geometry is never exported, and precise geometry under restricted access is flagged.</p>
+    <p>A <strong>site</strong> is one particular piece of ground, the place a strategy is carried out or whose condition is assessed. Unlike every other node it is an individual, not a kind of thing, and its id is under <code>wsite:</code>. A site records its geometry and how precise that geometry is, its area, ecosystem types, jurisdiction, tenure and CARE metadata. Geometry is never exported, and precise geometry under restricted access is flagged.</p>
   </section>
 
   <section id="groups">
     <h2>Predicate groups</h2>
-    <p>A <strong>predicate group</strong> is one kind of statement. Each brings its own predicate list, its own predicate qualifiers, a statement class and a proposition class. Everything else (scope, CARE, evidence lines, assessments, proposition derivation) is shared. There are seven groups. The one-question test that tells you which group a sentence belongs to is in <code>docs/annotation-tests.md</code>.</p>
-    <h3>Causal (from CAMO)</h3>
+    <p>A <strong>predicate group</strong> is one kind of statement. Each brings its own predicate list, its own predicate qualifiers, a statement class and a proposition class. Everything else (scope, CARE, evidence lines, assessments, proposition derivation) is shared. <strong>Core WARP</strong> (<code>src/warp/schema/warp.yaml</code>) focuses on two groups — <strong>causal</strong> and <strong>interaction</strong> — while five additional groups (recommendation, tolerance, cost, implementation, criteria) plus strategies and sites are temporarily parked as modular extensions under <code>src/warp/schema/extensions/</code>. The one-question test that tells you which group a sentence belongs to is in <code>docs/annotation-tests.md</code>.</p>
+    <h3>Causal (WARP <code>WarpCausalPredicateEnum</code>)</h3>
     <div class="table-wrap"><table>
       <thead><tr><th>Predicate</th><th>Meaning</th><th>Rendered as</th></tr></thead>
       <tbody>
-        <tr><td><code>causes</code></td><td>Direct positive causation: C produces E.</td><td>{subject} causes {object}</td></tr>
+        <tr><td><code>causes</code></td><td>Direct causation: C produces or brings about E.</td><td>{subject} causes {object}</td></tr>
+        <tr><td><code>increases</code></td><td>Direct positive magnitude causation: C increases the level, rate, abundance or magnitude of E.</td><td>{subject} increases {object}</td></tr>
+        <tr><td><code>decreases</code></td><td>Direct negative magnitude causation: C decreases the level, rate, abundance or magnitude of E.</td><td>{subject} decreases {object}</td></tr>
         <tr><td><code>contributes_to</code></td><td>C is one of several contributing factors to E.</td><td>{subject} contributes to {object}</td></tr>
         <tr><td><code>enables</code></td><td>C facilitates or promotes E but is not sufficient.</td><td>{subject} enables {object}</td></tr>
-        <tr><td><code>prevents</code></td><td>C inhibits, blocks or reduces E.</td><td>{subject} prevents {object}</td></tr>
+        <tr><td><code>inhibits</code></td><td>C inhibits, blocks or impedes the occurrence or progression of E.</td><td>{subject} inhibits {object}</td></tr>
         <tr><td><code>disrupts</code></td><td>C degrades, suppresses or disrupts E.</td><td>{subject} disrupts {object}</td></tr>
-        <tr><td><code>regulates</code></td><td>C modulates E; the sign depends on node state changes.</td><td>{subject} regulates {object}</td></tr>
+        <tr><td><code>regulates</code></td><td>C modulates E; the sign depends on context or baseline state.</td><td>{subject} regulates {object}</td></tr>
         <tr><td><code>mediates</code></td><td>M is on the causal pathway between C and E.</td><td>{subject} mediates the effect on {object}</td></tr>
         <tr><td><code>moderates</code></td><td>Z modifies the strength or direction of C → E.</td><td>{subject} moderates the relationship with {object}</td></tr>
         <tr><td><code>associated_with</code></td><td>Association without causal commitment, no statistic reported. Parent of <code>correlated_with</code>.</td><td>{subject} is associated with {object}</td></tr>
         <tr><td><code>correlated_with</code></td><td>A reported statistical correlation, no causal commitment.</td><td>{subject} is correlated with {object}</td></tr>
-        <tr><td><code>precedes</code></td><td>Temporal precedence without causal commitment (Biolink).</td><td>{subject} precedes {object}</td></tr>
+        <tr><td><code>precedes</code></td><td>Temporal precedence without causal commitment.</td><td>{subject} precedes {object}</td></tr>
       </tbody>
     </table></div>
     <h3>Interaction (from RO)</h3>
@@ -167,7 +171,7 @@
       <tbody>
         <tr><td><code>id</code></td><td>Identifier, e.g. <code>warp:statement/murphy2005-c1</code>.</td></tr>
         <tr><td><code>subject</code>, <code>predicate</code>, <code>object</code></td><td>Node id, predicate from the group's list, node id. Required.</td></tr>
-        <tr><td><code>negated</code></td><td>True if the statement says the relationship does <em>not</em> hold. Defaults to false.</td></tr>
+        <tr><td><code>negated</code></td><td>On <code>CausalStatement</code> and <code>InteractionStatement</code>: true if the statement says the relationship does <em>not</em> hold. Defaults to false.</td></tr>
         <tr><td><code>scope</code></td><td>Semantic unit type (<a href="#scope">below</a>). Recommended; needed for grouping.</td></tr>
         <tr><td><code>statementText</code></td><td>A normalized rendering of the statement.</td></tr>
         <tr><td><code>original_text</code></td><td>The statement as worded in its source: verbatim sentence, notebook line, transcript passage.</td></tr>
@@ -183,6 +187,8 @@
         <tr><td><code>place</code></td><td>The region the statement is about, as an IRI (Wikidata, a gazetteer, ISO 3166-2).</td></tr>
         <tr><td><code>temporal_extent</code></td><td>The timescale of the effect itself: duration, lag, observation grain and seasons.</td></tr>
         <tr><td><code>specified_in</code></td><td>Plan documents the statement comes from, by id.</td></tr>
+        <tr><td><code>assertion_method</code></td><td>Whether the statement was asserted manually (<code>manual</code>) or by an automated pipeline (<code>automatic</code>).</td></tr>
+        <tr><td><code>source_reported_certainty</code></td><td>The source's own reported certainty grade, preserved verbatim without converting to evidence strength or synthesis certainty.</td></tr>
         <tr><td><code>hasEvidenceLines</code></td><td>The statement's own evidence lines (<a href="#evidence">below</a>).</td></tr>
         <tr><td><code>proposition</code></td><td><strong>Derived.</strong> Filled by the derivation script, never by annotators.</td></tr>
       </tbody>
@@ -193,8 +199,9 @@
       <tbody>
         <tr><td><code>causal_language</code></td><td>Statement-level hedging, from CAMO (adapted from Yu et al. 2019): <code>direct_causal</code>, <code>uncertain_causal</code>, <code>associational</code>, <code>no_relationship</code>. Captures the text's commitment, not the strength of the evidence.</td></tr>
         <tr><td><code>predicate_qualifiers</code></td><td>What kind of causal relation is asserted (<a href="#qualifiers">below</a>).</td></tr>
-        <tr><td><code>comparator</code></td><td>What the effect was assessed relative to, one entry per comparison arm: <code>untreated_control</code>, <code>reference_undisturbed</code>, <code>pre_treatment_baseline</code>, <code>alternative_treatment</code>, <code>passive_management_arm</code>, <code>spatial_or_temporal_control</code>, <code>not_reported</code>, <code>not_applicable</code>.</td></tr>
-        <tr><td><code>camo_edge_id</code></td><td>The CAMO edge this statement was migrated from, if any.</td></tr>
+        <tr><td><code>comparator</code></td><td>What the effect was assessed relative to, one entry per comparison arm: <code>untreated_control</code>, <code>reference_undisturbed</code>, <code>pre_treatment_baseline</code>, <code>alternative_treatment</code>, <code>alternative_dose_level</code>, <code>passive_management_arm</code>, <code>spatial_or_temporal_control</code>, <code>not_reported</code>, <code>not_applicable</code>.</td></tr>
+        <tr><td><code>dose</code>, <code>dose_level</code></td><td>Quantitative dose (<code>QuantityValue</code>) or qualitative level of the driver/cause; statement conditions outside proposition identity.</td></tr>
+        <tr><td><code>camo_edge_id</code></td><td>Historical CAMO edge identifier, if applicable.</td></tr>
       </tbody>
     </table></div>
     <div class="callout warn">
@@ -254,12 +261,12 @@
         <tr><td><code>unclear</code></td><td>Cannot be determined from the source. Blocks grouping until resolved.</td><td>(not grouped)</td></tr>
       </tbody>
     </table></div>
-    <p>Scope replaces CAMO's <code>token_or_type</code>. When migrating, <code>token</code> → <code>assertional</code> and <code>type</code> → <code>prototypical</code> by default, and each is flagged for a human to check: most ecological generalizations hold typically, not universally.</p>
+    <p>Scope replaces earlier CAMO versions' <code>token_or_type</code> (CAMO 0.10.0 also uses <code>scope</code>). Always assign scope from the source's wording rather than mechanically converting old labels: most ecological generalizations hold typically (<code>prototypical</code>), not universally.</p>
   </section>
 
   <section id="identity">
     <h2>Propositions and identity</h2>
-    <p>Nobody writes propositions by hand (except open questions). A script groups statements under identity rule <strong><code>warp-prop-identity/4</code></strong>:</p>
+    <p>Nobody writes propositions by hand (except open questions). A script groups statements under identity rule <strong><code>warp-prop-identity/5</code></strong>:</p>
     <div class="callout note">
       Two statements share a proposition when <strong>group, subject node, predicate, object node, negated and scope</strong> all match exactly, plus the few fields a group declares as part of its identity.
     </div>
@@ -279,28 +286,28 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Statement A</th><th>Statement B</th><th>Same proposition?</th></tr></thead>
       <tbody>
-        <tr><td>Planting bloodroot <em>prevents</em> GM growth rate, typical (paper 1, "reduces")</td><td>Same, typical (paper 2, "may reduce")</td><td><strong>Yes.</strong> Hedging differs, but it's not identity.</td></tr>
+        <tr><td>Planting bloodroot <em>decreases</em> GM growth rate, typical (paper 1, "reduces")</td><td>Same, typical (paper 2, "may reduce")</td><td><strong>Yes.</strong> Hedging differs, but it's not identity.</td></tr>
         <tr><td>…typical</td><td>…one plot (assertional)</td><td><strong>No.</strong> Scope differs.</td></tr>
-        <tr><td>…prevents…</td><td>…does <em>not</em> prevent… (negated)</td><td><strong>No.</strong> They are opposite propositions; a synthesis weighs both.</td></tr>
-        <tr><td>…in temperate deciduous forest</td><td>…in oldfields</td><td><strong>Yes.</strong> Context isn't part of a causal proposition's identity (<a href="#open">see open decisions</a>).</td></tr>
-        <tr><td>Causal: deer <em>prevents</em> X</td><td>Interaction: deer <em>eats</em> X</td><td><strong>No.</strong> Different group and predicate.</td></tr>
+        <tr><td>…decreases…</td><td>…does <em>not</em> decrease… (negated)</td><td><strong>No.</strong> They are opposite propositions; a synthesis weighs both.</td></tr>
+        <tr><td>…in temperate deciduous forest</td><td>…in oldfields</td><td><strong>Yes.</strong> Context isn't part of a causal proposition's identity.</td></tr>
+        <tr><td>Causal: deer <em>decreases</em> X</td><td>Interaction: deer <em>eats</em> X</td><td><strong>No.</strong> Different group and predicate.</td></tr>
         <tr><td>Recommendation: <em>do</em> prescribed burning for Y</td><td>Recommendation: <em>avoid</em> prescribed burning for Y</td><td><strong>No.</strong> Guidance is part of identity; both may cite the same causal proposition.</td></tr>
         <tr><td>Tolerance: pH 6.0 to 8.5, Great Plains</td><td>Tolerance: pH 6.5 to 8.0, Great Plains</td><td><strong>Yes.</strong> Ranges aren't identity; the proposition carries both.</td></tr>
       </tbody>
     </table></div>
     <h3>What a derived proposition looks like</h3>
-<pre>- id: warp:prop/aea4ac8269ae                 <span class="c"># hash of the identity key: stable across runs</span>
+<pre>- id: warp:prop/6a8b39e1c03f                 <span class="c"># hash of the identity key: stable across runs</span>
   type: CausalProposition
   subject: node:planting_of_sanguinaria_canadensis
-  predicate: prevents
+  predicate: decreases
   object: node:rate_of_population_growth_of_alliaria_petiolata
   negated: false
   scope: assertional
-  propositionText: In a particular case, planting of Sanguinaria canadensis prevents ...
+  propositionText: In a particular case, planting of Sanguinaria canadensis decreases ...
   derived_from_statements: [warp:statement/notebook-c1]
   status: asserted
-  identity_key: causal|node:planting_of_...|prevents|node:rate_of_...|affirmed|assertional
-  identity_rule_version: warp-prop-identity/4</pre>
+  identity_key: causal|node:planting_of_...|decreases|node:rate_of_...|affirmed|assertional
+  identity_rule_version: warp-prop-identity/5</pre>
     <h3>Open questions</h3>
     <p>A proposition written by people with <code>status: open_question</code> represents a question nobody has answered: an empty cell in an evidence gap map, or a practitioner's question in TREK. It keeps its chosen id. When a statement matches, it becomes <code>asserted</code>, its text is replaced by the rendered fact, and the original question is kept in <code>description</code>. If those statements go away, it reverts to <code>open_question</code>. It's never deleted by re-derivation.</p>
     <h3>Versioned rules</h3>
@@ -368,7 +375,23 @@
     </table></div>
     <p>Its evidence lines cite <strong>other people's statements</strong> as evidence items.</p>
     <h3>How a case report supports a generalization</h3>
-    <p>In the worked example, the assessment targets the <em>prototypical</em> proposition "typically, planting bloodroot prevents garlic mustard population growth". It has two evidence lines: the randomized experiment (moderate, citing the published statement) and practitioner experience (weak, citing the notebook statement). The notebook statement has its own <em>assertional</em> proposition, but enters here as evidence for the general one. Overall: supports, low certainty, supportive balance.</p>
+    <p>In the worked example, the assessment targets the <em>prototypical</em> proposition "typically, planting bloodroot decreases garlic mustard population growth". It has two evidence lines: the randomized experiment (moderate, citing the published statement) and practitioner experience (weak, citing the notebook statement). The notebook statement has its own <em>assertional</em> proposition, but enters here as evidence for the general one. Overall: supports, low certainty, supportive balance.</p>
+  </section>
+
+  <section id="appraisal">
+    <h2>Study appraisal</h2>
+    <p>WARP keeps three judgements apart. <strong>Risk of bias</strong> describes a study and is recorded on a <code>StudyAppraisal</code>. <strong>Applicability</strong> describes a finding's fit to a proposition (an evidence line; not built yet). <strong>Certainty</strong> describes a body of evidence and is a synthesis assessment's <code>strength</code>. None is copied into another, and an appraisal never changes how a statement is worded.</p>
+    <p>Appraisal follows CEE's guidance and the CEE Critical Appraisal Tool (CEECAT) v0.3, in three levels:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Level</th><th>Who, when</th><th>Recorded</th></tr></thead>
+      <tbody>
+        <tr><td>0. Design facts</td><td>The annotator, every study</td><td>Six yes/no/unclear facts on an <code>EcoStudy</code> (comparator, before data, randomised, treatments applied, units lost, statistics); the design (After, BA, CI, BACI, R-CI, R-BACI) is derived from them</td></tr>
+        <tr><td>1. Criterion ratings</td><td>Two trained appraisers, blind, when the study enters a synthesis</td><td>Low, medium, high or not applicable for each of CEECAT's seven criteria, each with a reason</td></tr>
+        <tr><td>2. Full CEECAT</td><td>Calibration, and criteria the two appraisers rate differently</td><td>The criterion's signalling questions; CEECAT's rule proposes the rating</td></tr>
+      </tbody>
+    </table></div>
+    <p>WARP proposes ratings (from the facts, or from the answers) beside each appraiser's own. An appraiser may depart from a proposal either way, with a written reason, and every departure is reported. The two independent appraisals are reconciled into a consensus, and an evidence line cites it in <code>appraisal_refs</code>. One study reported in several papers is appraised once: local studies are merged by recorded <code>same_study</code> links.</p>
+    <p>No risk-of-bias tool is applied to Indigenous knowledge, practitioner reports or expert judgement: their confidence is recorded on the evidence line and at synthesis. The full guide is <code>docs/appraisal.md</code>.</p>
   </section>
 
   <section id="people">
@@ -385,6 +408,7 @@
         <tr><td><code>evidence_assessor</code></td><td>Judged an evidence line's direction and strength</td><td>the evidence line's <code>contributions</code></td></tr>
         <tr><td><code>annotator</code></td><td>Recorded it in EcoWeaver: provenance of the record, not the knowledge</td><td>the statement's <code>recordMetadata.contributions</code></td></tr>
         <tr><td><code>reviewer</code></td><td>Checked someone else's annotation or assessment</td><td>any</td></tr>
+        <tr><td><code>appraiser</code></td><td>Appraised a study's risk of bias; never someone who wrote the study</td><td>a study appraisal's <code>contributions</code></td></tr>
       </tbody>
     </table></div>
     <h3>CARE metadata</h3>
@@ -415,20 +439,20 @@
         <tr><td><strong>Reification</strong></td><td>Every statement, proposition, evidence line, qualifier, agent and document, as RDF</td><td>RDF, for SPARQL</td></tr>
       </tbody>
     </table></div>
-    <p>One IRI is one kind of thing: a <code>node:</code> IRI is always a class, a <code>site:</code> or <code>proj:</code> IRI always an individual. Statements point at node classes through annotation properties, so a reasoner never reads "Murphy and colleagues said X" as "X".</p>
+    <p>One IRI is one kind of thing: a <code>node:</code> IRI is always a class, a <code>wsite:</code> or <code>proj:</code> IRI always an individual. Statements point at node classes through annotation properties, so a reasoner never reads "Murphy and colleagues said X" as "X".</p>
     <h3>The projection gate</h3>
-    <p>A proposition becomes an OWL axiom only when its scope is <code>universal</code>, it is not negated, every statement under it is <code>observed</code>, and a synthesis assessment supports it. OWL has no way to say "typically", so a prototypical proposition never becomes an axiom, however well supported. Recommendations, costs and criteria verdicts never project at any scope. On the worked examples nothing passes, which is the correct answer; a report says why for each proposition.</p>
+    <p>A proposition becomes an OWL axiom only when its scope is <code>universal</code>, it is not negated, every statement under it is <code>observed</code>, neither the proposition nor its statements carry spatial/contextual/dose scoping, and an undisputed synthesis assessment (not <code>very_low</code>/<code>not_assessed</code> or <code>conflicting</code>) supports it. OWL has no way to say "typically", so a prototypical proposition never becomes an axiom, however well supported. Recommendations, costs and criteria verdicts never project at any scope. On the worked examples nothing passes, which is the correct answer; a report says why for each proposition.</p>
     <p>The full contract is in <code>docs/rdf-owl.md</code>.</p>
   </section>
 
   <section id="suggest">
-    <h2>Writing a precise suggestion</h2>
+    <h2>Writing a precise suggestion</h2><p>This is an issue-writing sketch, not a complete validating StatementSet. Stored contributions and evidence lines also need identifiers.</p>
     <p>The <a href="basic.html#template">contributor template</a> is always fine. If you'd rather be exact, paste a statement in WARP's own format into the issue. Leave out <code>proposition</code> and <code>targetProposition</code> (they're derived), and don't invent node ids: describe new nodes in words, or propose a template filling.</p>
 <pre>causal_statements:
   - id: warp:statement/&lt;short-id&gt;
     type: CausalStatement
     subject: node:planting_of_sanguinaria_canadensis       <span class="c"># existing node id, or describe it</span>
-    predicate: prevents
+    predicate: decreases
     object: node:rate_of_population_growth_of_alliaria_petiolata
     negated: false                                         <span class="c"># true iff causal_language is no_relationship</span>
     scope: prototypical
@@ -469,7 +493,7 @@
       <div class="arrow">→</div>
       <div class="box"><b>bloodroot_assessment.yaml</b>A synthesis assessment of the general proposition, with an experimental and a practitioner evidence line.</div>
     </div>
-    <p>Placeholders are marked <code>TODO</code>: the citation, verbatim quotes, numbers, Wikidata QIDs and the ELMO planting term.</p>
+    <p>Placeholders are marked <code>TODO</code>: the citation, verbatim quotes, and numbers.</p>
     <p>The other sets, each with its derived file:</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Set</th><th>Shows</th></tr></thead>
@@ -480,6 +504,7 @@
         <tr><td><code>tolerance_statements.yaml</code></td><td>Ranges, class values on source scales, regional ratings, a suitability curve, a habitat</td></tr>
         <tr><td><code>cost_statements.yaml</code></td><td>Costings after Iacona et al., a relative cost, strategy costs, an explicit transfer</td></tr>
         <tr><td><code>implementation_statements.yaml</code></td><td>Sites, two reports of one project, criteria sets and verdicts</td></tr>
+        <tr><td><code>murphy2005_appraisal.yaml</code></td><td>Critical appraisal: design facts, merged study reports, two blind appraisals and consensus, Level 2 criterion, finding override</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -499,9 +524,9 @@
         <tr><td><code>comparator</code>, <code>ecosystem_context</code>, <code>temporal_extent</code></td><td>same names</td></tr>
         <tr><td><code>original_sentence</code>, <code>source_spans</code>, <code>source_document</code></td><td><code>original_text</code>, <code>source_spans</code>, <code>reportedIn</code></td></tr>
         <tr><td><code>evidential_basis.evidence_types</code> / <code>evidence_objects</code></td><td>evidence lines' <code>evidence_type</code> / <code>evidence_object</code> (one line per type)</td></tr>
-        <tr><td><code>certainty_grade</code></td><td><code>SynthesisAssessment.strength</code> (article-level placement is an open decision)</td></tr>
+        <tr><td><code>certainty_grade</code></td><td><code>EcoStatement.source_reported_certainty</code> (source-reported only)</td></tr>
         <tr><td><code>annotator</code>, <code>annotation_timestamp</code></td><td><code>recordMetadata</code>: annotator contribution and <code>dateRecordCreated</code></td></tr>
-        <tr><td><code>annotation_confidence</code>, <code>annotation_notes</code></td><td>not yet mapped</td></tr>
+        <tr><td><code>annotation_confidence</code>, <code>annotation_notes</code></td><td><code>EcoRecordMetadata</code></td></tr>
         <tr><td><code>fcm_weight</code>, <code>fcm_weight_source</code></td><td>not in WARP: rendering metadata, derived downstream</td></tr>
         <tr><td><code>EvidenceBaseAssessmentEdge</code></td><td><code>SynthesisAssessment</code>; included edges → evidence item refs</td></tr>
       </tbody>
@@ -512,18 +537,15 @@
     <h2>Open decisions you can weigh in on</h2>
     <p>WARP is a draft. These are live questions; issues with views or real examples are welcome.</p>
     <ul>
-      <li><strong>Identity.</strong> Should any context (ecosystem type, comparator) be part of a proposition's identity? It would make propositions narrower and evidence gap maps sparser.</li>
       <li><strong>Scope for annotators.</strong> Is the four-way scope choice teachable, or should annotation tools ask "about one place and time, or in general?" and map the answer?</li>
-      <li><strong>Where certainty lives.</strong> Should a paper-level certainty grade go on its evidence lines' strength, or only on synthesis assessments?</li>
-      <li><strong>Manual vs automatic.</strong> Recording whether a statement was curated by a person or extracted by a pipeline (ECO manual/automatic assertion), and what a human-reviewed extraction counts as.</li>
-      <li><strong>Study quality.</strong> Choosing an appraisal scheme, recorded separately from evidence strength.</li>
+      <li><strong>Study appraisal.</strong> CEECAT v0.3 is adopted (<a href="#appraisal">above</a>). Open: whether CEE accepts criterion-level (Level 1) ratings, how CEECAT fits restoration designs, and a transparency checklist for practitioner reports.</li>
       <li><strong>Agent identity.</strong> When practitioners and knowledge holders get an ORCID versus a pseudonymous id, and who decides.</li>
       <li><strong>Template ontology.</strong> Whether a rate is a PATO quality of a process or (per BFO 2020) a process profile.</li>
-      <li><strong>Evidence counting.</strong> Whether syntheses count studies, statements or study arms, and how evidence types are weighted.</li>
+      <li><strong>Evidence counting.</strong> What a synthesis counts and how it weighs evidence types. Each output already has to name a versioned policy; which policy to use for real is open.</li>
     </ul>
   </section>
 </main>
 </div>
-<footer>WARP 0.7.0 · <a href="camo.html">CAMO annotators</a> · Advanced guide · <a href="basic.html">Contributor</a> · <a href="mechanic.html">Mechanic</a></footer>
+<footer>WARP 0.8.1 · <a href="camo.html">CAMO annotators</a> · Advanced guide · <a href="basic.html">Contributor</a> · <a href="mechanic.html">Mechanic</a> · <a href="schema-map.html">Schema map</a></footer>
 </body>
 </html>

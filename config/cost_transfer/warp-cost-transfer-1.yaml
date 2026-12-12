@@ -1,4 +1,4 @@
-# Cost transfer rule warp-cost-transfer/1.
+# Cost transfer rule warp-cost-transfer/2.
 #
 # How scripts/transfer_costs.py re-states a cost in another place, price year
 # and currency. Changing anything here is a new rule: bump `id`, and the
@@ -7,12 +7,12 @@
 # !!! PLACEHOLDER VALUES !!! Every number below is a round, obviously fake
 # figure for testing the mechanism. None is a real price index, exchange rate
 # or wage. Which series to use (e.g. Statistics Canada CPI and wage series)
-# is an open question: TODOS.md, cost Q4.
+# is an open question: docs/decisions.md, D22.
 
-id: warp-cost-transfer/1
+id: warp-cost-transfer/2
 description: >-
   Illustrative rule: re-state costs for Saskatchewan in 2026 Canadian dollars.
-  Labour is re-priced from effort in person-days at a regional rate; totals,
+  Labour is re-priced from effort in labour hours at a regional rate; totals,
   capital and overhead are indexed by the source currency's price index, then
   converted; consumables are converted but not indexed.
 
@@ -32,10 +32,10 @@ exchange_rates:
   ILS: 0.5
   USD: 1.5
 
-# Labour rate per person-day at the target place, in the target currency and
+# Labour rate per labour hour at the target place, in the target currency and
 # year. PLACEHOLDER VALUE.
 labour_rates:
-  "ISO3166-2:CA-SK": {rate: 400.0, unit: "TODO:unit_person_day"}
+  "ISO3166-2:CA-SK": {rate: 50.0, unit: "UO:0000032"}
 
 # Per cost category: reprice (labour from effort; falls back to index when
 # there is no effort in the labour unit), index (price index then currency),

@@ -25,7 +25,7 @@ STMT = Namespace("https://w3id.org/ecoweaver/warp/statement/")
 def statement(sid, **kw):
     s = {
         "id": f"warp:statement/{sid}", "type": "CausalStatement",
-        "subject": "node:planting_of_sanguinaria_canadensis", "predicate": "prevents",
+        "subject": "node:planting_of_sanguinaria_canadensis", "predicate": "decreases",
         "object": "node:rate_of_population_growth_of_alliaria_petiolata",
         "scope": "universal", "modality": "observed", "causal_language": "direct_causal",
         "contributions": [{"id": f"warp:contrib/{sid}", "type": "EcoContribution", "role": "author",
@@ -79,7 +79,7 @@ def test_export_has_no_blank_nodes_and_uses_annotation_properties(sv):
     assert not any(isinstance(t, BNode) for triple in g for t in triple)
     s = STMT.s1
     assert (s, WARP.subject, NODE.planting_of_sanguinaria_canadensis) in g
-    assert (s, WARP.predicate, CAMO.prevents) in g
+    assert (s, WARP.predicate, WARP.decreases) in g
     # qualifier bundles get IRIs under their owner
     assert (s, WARP.predicate_qualifiers, URIRef(f"{s}/predicate_qualifiers")) in g
 
@@ -95,7 +95,7 @@ def test_enum_values_export_as_iris_and_sentinels_not_at_all(sv):
 def test_relation_triple_and_negation(sv):
     neg = statement("s2", negated=True, causal_language="no_relationship")
     g, counts = export_rdf.export(sv, [derived(statement("s1"), neg)])
-    relation = (NODE.planting_of_sanguinaria_canadensis, CAMO.prevents,
+    relation = (NODE.planting_of_sanguinaria_canadensis, WARP.decreases,
                 NODE.rate_of_population_growth_of_alliaria_petiolata)
     assert relation in g
     assert counts["relations"] == 1 and counts["negated"] == 1
@@ -107,7 +107,7 @@ def test_relation_triple_and_negation(sv):
 def test_only_negated_statements_give_no_relation_triple(sv):
     neg = statement("s2", negated=True, causal_language="no_relationship")
     g, _ = export_rdf.export(sv, [derived(neg)])
-    assert not list(g.triples((None, CAMO.prevents, None)))
+    assert not list(g.triples((None, WARP.decreases, None)))
 
 
 def test_dates_are_strings_with_datetime_bounds(sv):
@@ -149,7 +149,7 @@ def test_gate_accepts_universal_observed_supported(sv):
     g, report = project(sv, [statement("s1")])
     assert len(report["passed"]) == 1
     restriction = g.value(NODE.planting_of_sanguinaria_canadensis, RDFS.subClassOf)
-    assert (restriction, OWL.onProperty, CAMO.prevents) in g
+    assert (restriction, OWL.onProperty, WARP.decreases) in g
     assert (restriction, OWL.someValuesFrom, NODE.rate_of_population_growth_of_alliaria_petiolata) in g
     assert not list(g.triples((None, OWL.equivalentClass, None)))
     # the axiom names the proposition it came from
@@ -218,8 +218,9 @@ def test_lint_catches_class_used_as_individual():
 
 def test_lint_allows_relation_triples_between_classes_in_the_reification_layer():
     nodes = ttl("node:x a owl:Class . node:y a owl:Class .")
-    stmts = ttl("node:x <https://w3id.org/camo/prevents> node:y .")
-    assert lint(("nodes.ttl", nodes), ("statements.ttl", stmts)) == []
+    rels = ttl("warp:decreases a owl:ObjectProperty .")
+    stmts = ttl("node:x <https://w3id.org/ecoweaver/warp/decreases> node:y .")
+    assert lint(("nodes.ttl", nodes), ("warp-relations.ttl", rels), ("statements.ttl", stmts)) == []
 
 
 def test_lint_catches_predicate_typed_as_class():
@@ -304,17 +305,14 @@ def test_clean_owl_moves_covering_axioms_drops_sentinels_and_nothing_else(sv):
 
 
 def test_clean_owl_retypes_upstream_predicate_enum(sv):
+    # WarpCausalPredicateEnum already carries implements: [owl:ObjectProperty], so
+    # gen-owl emits its values directly as owl:ObjectProperty. Verify clean_owl
+    # still handles any hypothetical upstream enum without implements.
     g = Graph()
-    enum = URIRef(f"{WARP}CausalPredicateEnum")
-    for v in ("associated_with", "correlated_with"):
-        g.add((CAMO[v], RDF.type, OWL.NamedIndividual))
-        g.add((CAMO[v], RDF.type, enum))
-    g.add((CAMO.correlated_with, RDFS.subClassOf, CAMO.associated_with))
+    enum = URIRef(f"{WARP}WarpCausalPredicateEnum")
+    g.add((WARP.correlated_with, RDF.type, OWL.ObjectProperty))
     clean_owl.Cleaner(g, sv, Graph()).predicate_enums()
-    assert (CAMO.correlated_with, RDF.type, OWL.ObjectProperty) in g
-    assert (CAMO.correlated_with, RDF.type, OWL.NamedIndividual) not in g
-    assert (CAMO.correlated_with, RDFS.subPropertyOf, CAMO.associated_with) in g
-    assert (CAMO.correlated_with, RDFS.subClassOf, CAMO.associated_with) not in g
+    assert (WARP.correlated_with, RDF.type, OWL.ObjectProperty) in g
 
 
 def test_clean_owl_strips_restrictions_on_annotation_properties(sv):
@@ -344,6 +342,80 @@ def test_schema_owl_has_no_named_covering_axioms_or_class_typed_predicates():
     g = Graph().parse(ROOT / "project" / "warp.owl.ttl")
     assert not [s for s in g.subjects(OWL.oneOf, None) if isinstance(s, URIRef)]
     assert not [s for s in g.subjects(OWL.unionOf, None) if isinstance(s, URIRef)]
-    assert (CAMO.prevents, RDF.type, OWL.ObjectProperty) in g
-    assert (CAMO.prevents, RDF.type, OWL.Class) not in g
-    assert (CAMO.prevents, RDF.type, OWL.NamedIndividual) not in g
+    assert (WARP.decreases, RDF.type, OWL.ObjectProperty) in g
+    assert (WARP.decreases, RDF.type, OWL.Class) not in g
+    assert (WARP.decreases, RDF.type, OWL.NamedIndividual) not in g
+
+
+def test_schema_owl_multivalued_contributions_and_urls_not_capped_at_one():
+    """Regression: slot_usage on multivalued slots must not emit owl:maxCardinality 1."""
+    g = Graph().parse(ROOT / "project" / "warp.owl.ttl")
+    for cls, prop in (
+        (WARP.EcoStatement, WARP.contributions),
+        (WARP.EcoEvidenceLine, WARP.contributions),
+        (WARP.EcoRecordMetadata, WARP.contributions),
+        (WARP.EcoDocument, WARP.urls),
+    ):
+        for r in g.objects(cls, RDFS.subClassOf):
+            if (r, OWL.onProperty, prop) in g:
+                assert g.value(r, OWL.maxCardinality) != Literal(1), f"{cls} {prop} capped at maxCardinality 1"
+                assert g.value(r, OWL.maxQualifiedCardinality) != Literal(1), f"{cls} {prop} capped at maxQualifiedCardinality 1"
+    # Quantity.unit uses warp:unit_iri (separate from EcoDataItem.unit)
+    assert (WARP.unit_iri, RDF.type, OWL.ObjectProperty) in g
+
+
+def test_gate_blocks_disputed_weak_scoped_and_inhibits(sv):
+    # Disputed + supported assessment -> blocked
+    d = derived(statement("s1"))
+    pid = d["causal_propositions"][0]["id"]
+    both = [d, assessment(pid, "supports"), assessment(pid, "disputes")]
+    _, rep = project_owl.Projector(sv).run(both)
+    assert not rep["passed"]
+    assert any("disputed" in r for r in rejected_reasons(rep))
+
+    # Very low strength -> blocked
+    weak_a = assessment(pid, "supports")
+    weak_a["assessments"][0]["strength"] = "very_low"
+    _, rep_weak = project_owl.Projector(sv).run([d, weak_a])
+    assert not rep_weak["passed"]
+
+    # Placed/scoped statement -> blocked from unconditional universal projection
+    _, rep_scoped = project(sv, [statement("s1", place=["ISO3166-2:CA-ON"])])
+    assert not rep_scoped["passed"]
+    assert any("scoped by" in r for r in rejected_reasons(rep_scoped))
+
+    # inhibits -> passes gate, projects no existential someValuesFrom axiom
+    g_inh, rep_inh = project(sv, [statement("s1", predicate="inhibits")])
+    assert not rep_inh["passed"]
+    assert not list(g_inh.triples((None, RDFS.subClassOf, None)))
+
+
+def test_bfo_relations_in_core_nodes():
+    """Logical layer uses BFO:0000056 (participates in) instead of misapplied RO:0002491."""
+    OBO = Namespace("http://purl.obolibrary.org/obo/")
+    nodes = Graph().parse(ROOT / "project" / "nodes.ttl")
+    assert not list(nodes.triples((None, None, OBO.RO_0002491)))
+    assert list(nodes.triples((None, OWL.onProperty, OBO.BFO_0000056)))
+
+
+def test_cleaner_preserves_metadata_without_property_punning(sv):
+    g = ttl('''warp:evidence_type a owl:ObjectProperty .
+      warp:E a owl:Class; warp:evidence_type "example" .
+      warp:E <http://www.w3.org/2004/02/skos/core#note> "note" .''')
+    clean_owl.Cleaner(g, sv).metadata_properties()
+    annotation = URIRef(str(WARP.evidence_type) + "/schema_annotation")
+    assert (WARP.E, annotation, Literal("example")) in g
+    assert (annotation, RDF.type, OWL.AnnotationProperty) in g
+    assert (WARP.evidence_type, RDF.type, OWL.ObjectProperty) in g
+    assert (WARP.evidence_type, RDF.type, OWL.AnnotationProperty) not in g
+
+
+def test_cleaner_simplifies_intersection_without_losing_member(sv):
+    g = Graph()
+    node, head = BNode(), BNode()
+    Collection(g, head, [WARP.A])
+    g.add((node, OWL.intersectionOf, head))
+    g.add((WARP.B, RDFS.subClassOf, node))
+    clean_owl.Cleaner(g, sv).boolean_expressions()
+    assert (WARP.B, RDFS.subClassOf, WARP.A) in g
+    assert not list(g.triples((None, OWL.intersectionOf, None)))

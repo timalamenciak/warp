@@ -3,16 +3,23 @@
 import copy
 
 import check_refs
-from conftest import EXAMPLES, load_yaml
+from conftest import EXAMPLES, ROOT, load_yaml
+
+SCHEME = ROOT / "vocab" / "appraisal" / "ceecat-0.3.yaml"
 
 
 def sets(*names):
     return [(n, load_yaml(EXAMPLES / n)) for n in names]
 
 
+def scheme():
+    return [(SCHEME.name, load_yaml(SCHEME))]
+
+
 def test_examples_resolve(schemaview):
+    """With the appraisal schemes, as make validate passes them."""
     names = sorted(p.name for p in EXAMPLES.glob("*.yaml"))
-    assert check_refs.check(schemaview, sets(*names)) == []
+    assert check_refs.check(schemaview, sets(*names) + scheme()) == []
 
 
 def test_dangling_subject_is_caught(schemaview):
@@ -42,7 +49,8 @@ def test_node_definition_for_missing_node_is_caught(schemaview):
 def test_assessment_resolves_only_with_its_derived_set(schemaview):
     alone = check_refs.check(schemaview, sets("bloodroot_assessment.yaml"))
     assert any("warp:prop/question-bloodroot-garlic-mustard" in p for p in alone)
-    together = check_refs.check(schemaview, sets("bloodroot_assessment.yaml", "bloodroot_statements.derived.yaml"))
+    together = check_refs.check(schemaview, sets("bloodroot_assessment.yaml", "bloodroot_statements.derived.yaml",
+                                                 "murphy2005_appraisal.derived.yaml") + scheme())
     assert together == []
 
 

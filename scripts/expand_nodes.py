@@ -65,9 +65,9 @@ def check_definition(defn, template):
             problems.append(f"{node}: var '{name}' filled {len(fs)} times")
         prefix = fs[0]["value"].split(":", 1)[0]
         allowed = declared[name]["allowed_prefixes"]
-        # TODO: is the placeholder prefix (decision D20). It fills any variable
-        # while the real term is unverified, and never passes as a real term.
-        if prefix not in allowed and prefix != PLACEHOLDER_PREFIX:
+        # An unresolved TODO: term never fills a variable, whatever the template
+        # allows: omit the definition until the term is verified.
+        if prefix not in allowed or prefix == PLACEHOLDER_PREFIX:
             problems.append(f"{node}: var '{name}' = {fs[0]['value']} must use one of {allowed}")
     return problems
 
@@ -79,15 +79,15 @@ WARP_NS = Namespace("https://w3id.org/ecoweaver/warp/")
 
 def expand_sites(sg, data, pm, problems):
     """Write each site as an OWL named individual (decisions D7, D11): never a
-    class, under site:, typed by its ecosystem types (rdf:type: a site is an
+    class, under wsite:, typed by its ecosystem types (rdf:type: a site is an
     instance of an ENVO environmental system), with its label and
     jurisdiction. Geometry never goes into a generated output. Yields
     (site id, label)."""
     import warp_schema as ws
     for d in data.get("site_definitions") or []:
         sid = d["node"]
-        if not sid.startswith("site:"):
-            problems.append(f"{sid}: a site's ID must be under site:, not node: (decision D11)")
+        if not sid.startswith("wsite:"):
+            problems.append(f"{sid}: a site's ID must be under wsite:, not node: (decision D11)")
             continue
         try:
             iri = URIRef(ws.expand(sid, pm))
@@ -119,12 +119,33 @@ def expand_sites(sg, data, pm, problems):
         yield sid, d.get("label", sid)
 
 
+UNIT_LABELS = {
+    "UO:0000015": "cm",
+    "UO:0000008": "m",
+    "UO:0000016": "mm",
+    "UO:0000017": "um",
+    "UO:0000009": "kg",
+    "UO:0000021": "g",
+    "UO:0010010": "ha",
+    "UO:0000027": "°C",
+    "UO:0000196": "pH",
+}
+
+
+def fix_indefinite_article(text):
+    """Fix 'A <vowel>' -> 'An <vowel>' at sentence start (avoiding 'A U...' / 'A one...')."""
+    return re.sub(r"\bA ([aeiou][a-z]+)", lambda m: (
+        m.group(0) if m.group(1).lower().startswith(("uni", "use", "one", "eur")) else f"An {m.group(1)}"
+    ), text)
+
+
 def refinements(defn, template):
     """Text for a node definition's refinements (depth, season), or ''."""
     parts = []
     depth = defn.get("depth")
     if depth:
-        lo, hi, unit = depth.get("min"), depth.get("max"), depth.get("unit", "")
+        lo, hi, raw_unit = depth.get("min"), depth.get("max"), depth.get("unit", "")
+        unit = UNIT_LABELS.get(raw_unit, raw_unit)
         span = f"{lo:g} to {hi:g}" if lo is not None and hi is not None else (
             f"from {lo:g}" if lo is not None else f"to {hi:g}")
         parts.append(f"depth {span} {unit}".strip())
@@ -257,11 +278,12 @@ def main(argv=None):
     g.add((DCTERMS.conformsTo, RDF.type, OWL.AnnotationProperty))
     rows = defaultdict(dict)   # template -> {node: row}; deduplicates across files
     problems, count = [], 0
+    seen_nodes = {}            # node_id -> canonical definition signature
     seen_strategies = set()
     import warp_schema as ws
     pm = ws.prefix_map(ws.load())
     sg = Graph()
-    for prefix in ("site", "ENVO", "TODO", "ISO3166-2", "warp"):
+    for prefix in ("wsite", "ENVO", "TODO", "ISO3166-2", "warp"):
         sg.bind(prefix, pm[prefix])
     sg.add((SITES_ONTOLOGY, RDF.type, OWL.Ontology))
     sg.add((SITES_ONTOLOGY, RDFS.label, Literal("WARP sites (individuals)")))
@@ -290,9 +312,16 @@ def main(argv=None):
                 continue
 
             values = {f["var"]: f["value"] for f in defn["fillers"]}
+            sig = (defn["template"], tuple(sorted(values.items())),
+                   tuple(sorted((defn.get("depth") or {}).items())), defn.get("season"))
+            if defn["node"] in seen_nodes:
+                if seen_nodes[defn["node"]] != sig:
+                    problems.append(f"{defn['node']}: conflicting duplicate node_definition across input files")
+                continue
+            seen_nodes[defn["node"]] = sig
             names = {f["var"]: f.get("label") or f["value"] for f in defn["fillers"]}
             label = fill_text(template["name"], names)
-            definition = " ".join(fill_text(template["definition"], names).split())
+            definition = fix_indefinite_article(" ".join(fill_text(template["definition"], names).split()))
             refined = refinements(defn, template)
             unknown = [r for r in ("depth", "season") if defn.get(r) and r not in (template.get("refinements") or [])]
             if unknown:

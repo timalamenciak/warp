@@ -212,9 +212,11 @@ problem, so it can run in CI.
 Filler `label`s are optional but make the generated label readable; without
 them the CURIE is used.
 
-**Taxa:** CAMO nodes use Wikidata QIDs in `entity_term`. OWL output needs
-NCBITaxon (or another OBO taxonomy) as fillers. Keep both, and crosswalk them
-in SSSOM rather than in annotations.
+**Taxa:** Use verified NCBITaxon CURIEs in both `entity_term` and template
+fillers (matching CAMO 0.10.0). Where no verified ontology term exists yet,
+retain the source wording as text in `entity_term` and omit the incomplete OWL
+definition. Crosswalk to Wikidata or other identifiers in SSSOM rather than in
+annotations.
 
 ## 6. Use the patterns in an ODK repository (optional)
 
@@ -276,7 +278,7 @@ template with a fixed var list.
 strategy_definitions:
   - node: node:earthworks-seed-mow          # local ID; the canonical one is derived
     template: management_strategy
-    specified_in: [doc:project-report-x]
+    specified_in: [wdoc:project-report-x]
     components:
       - {action: node:earthworks_recontouring, step: 1, role: site_preparation}
       - {action: node:hand_seeding_native_mix_a, step: 2, lag: P2W, role: establishment}
@@ -316,7 +318,7 @@ node:strategy-f38f3a2661ee rdfs:subClassOf OBI:0000011 ,          # planned proc
 so the output stays in OWL 2 EL and agrees with the one-level flattening.
 Order, lags, repeats, roles and optional parts do not render; they stay in the
 reification layer, where `export_rdf.py` gives each component its own IRI,
-`comp:<local ID>/<n>`, so the order is addressable.
+`wcomp:<local ID>/<n>`, so the order is addressable.
 
 **Strategy class IRIs are stable only while their parts are.** The canonical
 ID is a content hash, so changing a required part mints a new class.
@@ -340,9 +342,9 @@ node_definitions:
   - node: node:ph_of_soil_0_15cm
     template: quality_of_environmental_material
     fillers:
-      - {var: quality, value: "TODO:ph", label: pH}
+      - {var: quality, value: "PATO:0001842", label: pH}
       - {var: material, value: "ENVO:00001998", label: soil}
-    depth: {min: 0, max: 15, unit: "TODO:unit_centimetre"}
+    depth: {min: 0, max: 15, unit: "UO:0000015"}
 ```
 
 A node with a refinement is written as a **subclass** of the template's
@@ -366,8 +368,8 @@ the implementation group's object, the criteria group's subject. What differs
 is everything that would otherwise make one IRI mean two things (decisions D7,
 D11):
 
-- **Its own IRI space, `site:`, never `node:`.** `node:` IRIs are classes
-  everywhere; `site:` IRIs are individuals everywhere, so `check_owl.py` can
+- **Its own IRI space, `wsite:`, never `node:`.** `node:` IRIs are classes
+  everywhere; `wsite:` IRIs are individuals everywhere, so `check_owl.py` can
   catch a mistake. `check_sites.py` refuses a site under `node:`.
 - **OWL individuals, never classes.** `expand_nodes.py --sites` writes each
   site to `project/sites.ttl` as an `owl:NamedIndividual` with its label.
@@ -385,12 +387,12 @@ D11):
 
 ```yaml
 site_definitions:
-  - node: "site:0412"
+  - node: "wsite:0412"
     template: site
     label: Agreement site 0412
     geometry_precision: generalized
-    area: {value: 64, unit: "TODO:unit_hectare"}
-    ecosystem_type: ["TODO:grassland"]
+    area: {value: 64, unit: "UO:0010010"}
+    ecosystem_type: ["ENVO:01001206"]
     jurisdiction: CA-SK
     tenure: private
     care: {access_level: restricted}
@@ -401,4 +403,4 @@ annotators: `derive_projects.py` mints them from implementation statements,
 and `project_owl.py` writes them to `project/projects.ttl` (see
 [predicate-groups.md](predicate-groups.md), the implementation group). Whether
 particulars belong in the node layer at all is an open question for Lars
-(`TODOS.md`).
+([handoffs.md](handoffs.md), packet 4).

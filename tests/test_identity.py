@@ -32,7 +32,7 @@ def test_no_extras_gives_the_rule_3_key():
 
 def test_rule_version_is_not_hashed():
     """Same key string, same ID, whatever rule is recorded (D4, Q11)."""
-    key = "causal|node:x|prevents|node:y|affirmed|assertional"
+    key = "causal|node:x|decreases|node:y|affirmed|assertional"
     assert dp.proposition_id(key) == dp.proposition_id(key)
     assert dp.RULE_VERSION not in key
 
@@ -62,8 +62,8 @@ def test_missing_extra_is_an_explicit_null_and_still_groups():
 
 def test_structured_extras_hash_the_same_in_any_key_order():
     g = group(["predicate_qualifiers.scale"])
-    a = statement(predicate_qualifiers={"scale": {"value": 600, "unit": "TODO:unit_hectare"}})
-    b = statement(predicate_qualifiers={"scale": {"unit": "TODO:unit_hectare", "value": 600}})
+    a = statement(predicate_qualifiers={"scale": {"value": 600, "unit": "UO:0010010"}})
+    b = statement(predicate_qualifiers={"scale": {"unit": "UO:0010010", "value": 600}})
     assert dp.identity_key(g, a, False, "x")[0] == dp.identity_key(g, b, False, "x")[0]
 
 

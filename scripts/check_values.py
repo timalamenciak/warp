@@ -10,21 +10,21 @@ covered without code changes. Errors (exit status 1):
   - A CURIE whose prefix is not declared in the profile (D20). A value with
     no prefix at all in a CURIE slot (`unit: ha`) is an error too: in RDF it
     would become a relative IRI, which is silent garbage (R20).
-  - A placeholder under a real ontology's prefix (`ELMO:TODO_planting`): use
-    the TODO: prefix (`TODO:planting`), so nothing invented can pass as a
-    real term (R21).
+  - An unresolved placeholder, under TODO: or under a real ontology's prefix
+    (`ELMO:TODO_planting`): use a verified term, a registered local one, or
+    text where the slot allows it (docs/terminology.md, section 5; R21).
   - A non-numeric local ID under an OBO prefix (`UO:hectare`): OBO IDs are
     numeric.
   - A prefix outside a slot's `warp_allowed_prefixes` annotation: units must
-    be UO, QUDT, a scale or TODO; places must come from a registered place
+    be UO, QUDT or a scale; places must come from a registered place
     scheme (docs/values.md).
   - QuantityRange with min greater than max.
-  - A local IRI (under concept:, place: or term:) that is not in the local
-    term register (vocab/local/), or whose register entry is deprecated
-    because the term is now upstream: the error names the replacement
-    (docs/terminology.md).
+  - A local IRI (under concept:, wplace: or term:) that is not in the local
+    term register (vocab/local/). A term accepted upstream keeps its local
+    IRI and gains a mapping, so it stays valid (docs/terminology.md).
   - ScaledValue whose scale is not registered in vocab/scales.yaml, whose
-    concept is not in that scale, which has a concept but no scale, or which
+    concept is not in that scale, which has a concept but no scale or (unless the scale is continuous) the
+    reverse, or which
     uses the `practitioner-free` pseudo-scale (a practitioner's wording goes in
     `value` with no scale).
   - Period or date strings that are not ISO 8601 (year, year-month, date),
@@ -69,12 +69,15 @@ class ValueChecker:
             self.error(where, f"{value!r} is not a CURIE (no prefix); in RDF it would be a relative IRI")
             return
         prefix, local = ws.split(value)
+        if prefix == "TODO":
+            self.error(where, f"unresolved ontology placeholder {value!r}; use a verified term or a defined local record")
+            return
         if prefix not in self.pm:
             self.error(where, f"undeclared prefix {prefix!r} in {value!r}")
             return
         if prefix != "TODO" and any(m in local for m in PLACEHOLDER_MARKERS):
             self.error(where, f"placeholder {value!r} sits under the real prefix {prefix!r}; "
-                              f"use TODO:{local.replace('TODO_', '').replace('TODO', '').strip('_') or 'term'}")
+                              "use a verified ontology term or a defined local record")
         elif ws.is_obo(prefix, self.pm) and not local.isdigit():
             self.error(where, f"{value!r}: {prefix} is an OBO ontology and its IDs are numeric")
         if allowed and prefix not in allowed:
@@ -121,6 +124,8 @@ class ValueChecker:
         if concepts is None:
             self.error(where, f"scale {scale} is not registered in vocab/scales.yaml")
             return
+        if not concepts and concept is None:
+            return  # Continuous source scale: preserve the unbinned value.
         if concept is None:
             self.error(where, f"scale {scale} is registered, so concept is required")
             return
@@ -137,10 +142,17 @@ class ValueChecker:
         except warp_time.TimeError as err:
             self.error(where, str(err))
 
+    def study(self, where, obj):
+        if obj.get("sample_size_value") is not None and not obj.get("sample_size_unit"):
+            self.error(where, "sample_size_value requires sample_size_unit (e.g. plots, sites, individuals)")
+        if obj.get("id") in (obj.get("data_reuse_of") or []):
+            self.error(where, "data_reuse_of must not reference the study itself")
+
     CLASS_CHECKS = {
         "QuantityRange": quantity_range,
         "ScaledValue": scaled_value,
         "Period": period,
+        "EcoStudy": study,
     }
 
     # -- driver -------------------------------------------------------------

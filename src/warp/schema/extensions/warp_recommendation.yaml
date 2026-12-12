@@ -1,0 +1,216 @@
+# WARP optional extension module: warp_recommendation.
+# Temporarily retired from core warp.yaml; composed via warp_full.yaml.
+
+id: https://w3id.org/ecoweaver/warp/extensions/warp_recommendation
+name: warp_recommendation
+title: 'WARP Extension: Recommendation Predicate Group'
+description: Guidance statements (do, avoid, consider) citing supporting propositions.
+version: 0.8.1
+license: CC0
+default_prefix: warp
+default_range: string
+prefixes:
+  linkml: https://w3id.org/linkml/
+  warp: https://w3id.org/ecoweaver/warp/
+  camo: https://w3id.org/camo/
+  causal_mosaic: https://w3id.org/causal-mosaic/
+  node: https://w3id.org/causal-mosaic/node/
+  IAO: http://purl.obolibrary.org/obo/IAO_
+  RO: http://purl.obolibrary.org/obo/RO_
+  ECO: http://purl.obolibrary.org/obo/ECO_
+  BFO: http://purl.obolibrary.org/obo/BFO_
+  PATO: http://purl.obolibrary.org/obo/PATO_
+  wd: http://www.wikidata.org/entity/
+  orcid: https://orcid.org/
+  doi: https://doi.org/
+  ENVO: http://purl.obolibrary.org/obo/ENVO_
+  NCBITaxon: http://purl.obolibrary.org/obo/NCBITaxon_
+  OBI: http://purl.obolibrary.org/obo/OBI_
+  PCO: http://purl.obolibrary.org/obo/PCO_
+  UBERON: http://purl.obolibrary.org/obo/UBERON_
+  PO: http://purl.obolibrary.org/obo/PO_
+  GO: http://purl.obolibrary.org/obo/GO_
+  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+  ELMO: https://w3id.org/elmo/elmo_
+  UO: http://purl.obolibrary.org/obo/UO_
+  unit: http://qudt.org/vocab/unit/
+  ISO3166-2: 'https://www.iso.org/obp/ui/#iso:code:3166:'
+  geonames: https://sws.geonames.org/
+  tgn: http://vocab.getty.edu/tgn/
+  prop: https://w3id.org/ecoweaver/warp/prop/
+  stmt: https://w3id.org/ecoweaver/warp/statement/
+  wdoc: https://w3id.org/ecoweaver/warp/doc/
+  worg: https://w3id.org/ecoweaver/warp/agent/org/
+  wperson: https://w3id.org/ecoweaver/warp/agent/person/
+  wsite: https://w3id.org/ecoweaver/warp/site/
+  proj: https://w3id.org/ecoweaver/warp/project/
+  wcomp: https://w3id.org/ecoweaver/warp/component/
+  crit: https://w3id.org/ecoweaver/warp/criteria/
+  concept: https://w3id.org/ecoweaver/warp/concept/
+  scale: https://w3id.org/ecoweaver/warp/scale/
+  wplace: https://w3id.org/ecoweaver/warp/place/
+  term: https://w3id.org/ecoweaver/warp/term/
+  AGRO: http://purl.obolibrary.org/obo/AGRO_
+  CRO: http://purl.obolibrary.org/obo/CRO_
+  SEVCO: 'https://fevir.net/sevco#SEVCO:'
+  TODO: https://w3id.org/ecoweaver/warp/TODO/
+  skos: http://www.w3.org/2004/02/skos/core#
+  owl: http://www.w3.org/2002/07/owl#
+imports:
+- ../warp
+- warp_values
+slots:
+  justified_by:
+    description: 'The propositions the guidance cites as its reason, usually causal propositions ("avoid
+      stocking: stocking decreases abundance"). Empty when the source gives no reason. A prediction in
+      the guidance is recorded as its own causal statement (modality anticipated) and cited here; it is
+      never derived from the guidance automatically.'
+    range: EcoProposition
+    multivalued: true
+    inlined: false
+enums:
+  RecommendationPredicateEnum:
+    implements:
+    - owl:ObjectProperty
+    description: 'The recommendation group''s one predicate. warp:suggested_to is abstract in the relation
+      layer: the exporter always writes the sub-property the statement''s guidance selects (decision D16),
+      declared in src/warp/owl/warp-relations.ttl.'
+    permissible_values:
+      suggested_to:
+        description: The claimant gives guidance about the subject action because of its relation to the
+          object outcome. The guidance qualifier says whether to do, avoid or consider the action. Says
+          nothing about strength, which is held in deontic_force.
+        meaning: warp:suggested_to
+        annotations:
+          rosetta_template: '{guidance}: {subject}, for {object}'
+  GuidanceEnum:
+    implements:
+    - owl:NamedIndividual
+    description: What the guidance says to do with the subject action. In the identity key, so "do X"
+      and "avoid X" for the same outcome are two propositions. Each value names the sub-property of warp:suggested_to
+      the exporter writes (warp_subproperty), so the relation layer reads correctly without the qualifier.
+    permissible_values:
+      do:
+        description: Carry out the action.
+        annotations:
+          warp_subproperty: warp:recommended_to_achieve
+      avoid:
+        description: Do not carry out the action.
+        annotations:
+          warp_subproperty: warp:advised_against_for
+      consider:
+        description: Consider the action; covers hedged guidance ("may be appropriate where...").
+        annotations:
+          warp_subproperty: warp:suggested_for_consideration
+  DeonticForceEnum:
+    implements:
+    - owl:NamedIndividual
+    description: How strongly the guidance binds. Not part of identity.
+    permissible_values:
+      required:
+        description: A legal or regulatory duty, such as a SARA prohibition.
+      recommended: null
+      suggested: null
+      optional: null
+  ContributionEnum:
+    implements:
+    - owl:NamedIndividual
+    description: Whether the action acts on the outcome directly or enables later actions that do (recovery
+      strategies rank approaches partly by this).
+    permissible_values:
+      direct: null
+      precursor: null
+classes:
+  RecommendationSetMixin:
+    mixin: true
+    description: StatementSet container slots contributed by warp_recommendation.
+    attributes:
+      recommendation_statements:
+        description: 'Guidance statements: do, avoid or consider an action because of an outcome.'
+        range: RecommendationStatement
+        multivalued: true
+        inlined_as_list: true
+      recommendation_propositions:
+        description: 'Recommendation propositions (derived): one per action, outcome, scope and guidance.'
+        range: RecommendationProposition
+        multivalued: true
+        inlined_as_list: true
+  RecommendationStatement:
+    is_a: EcoStatement
+    class_uri: warp:RecommendationStatement
+    description: 'Guidance: a source tells someone to do, avoid or consider an action because of an outcome.
+      The subject is the action as the source names it (an action node, or a management strategy node),
+      never the recommender: who gave the advice is the claimant (the author contribution), as in every
+      group. The object is the outcome node, a change or target state. The advice is in predicate_qualifiers.guidance.
+      Annotator''s test: is the source telling someone what to do, or describing what happens? Describing
+      is a causal statement.'
+    annotations:
+      warp_group: recommendation
+      warp_statements_slot: recommendation_statements
+      warp_propositions_slot: recommendation_propositions
+      warp_proposition_class: RecommendationProposition
+      warp_identity_extras: predicate_qualifiers.guidance
+    slots:
+    - justified_by
+    slot_usage:
+      subject:
+        range: CausalNode
+        required: true
+        description: The action, or strategy, as the source names it.
+      predicate:
+        range: RecommendationPredicateEnum
+        required: true
+      object:
+        range: CausalNode
+        required: true
+        description: 'The outcome: a change or target state.'
+    attributes:
+      predicate_qualifiers:
+        description: The guidance, its force, priority, timing and contribution.
+        range: RecommendationQualifiers
+        inlined: true
+        required: true
+  RecommendationQualifiers:
+    class_uri: warp:RecommendationQualifiers
+    description: The predicate layer of a recommendation statement. Only guidance is in the identity key;
+      force, priority, timing and contribution vary across the statements of one proposition.
+    attributes:
+      guidance:
+        description: Do, avoid or consider. In the identity key.
+        range: GuidanceEnum
+        required: true
+      deontic_force:
+        description: 'How strongly the guidance binds: required (a legal duty), recommended, suggested,
+          optional.'
+        range: DeonticForceEnum
+      priority:
+        description: The priority on the source's own scale (DFO High / Medium / Low; ECCC Urgent / Necessary
+          / Beneficial), as a ScaledValue with scale and concept IRIs from vocab/scales.yaml.
+        range: ScaledValue
+        inlined: true
+      timing_of_influence:
+        description: When the action takes effect, on the source's scale (DFO Immediate / Medium / Future).
+        range: ScaledValue
+        inlined: true
+      contribution:
+        description: Direct, or a precursor to actions that act on the outcome.
+        range: ContributionEnum
+  RecommendationProposition:
+    is_a: EcoProposition
+    class_uri: warp:RecommendationProposition
+    description: 'A proposition put forward by recommendation statements: this guidance, about this action,
+      for this outcome, at this scope. Two agencies giving the same guidance share one; "do" and "avoid"
+      for the same action and outcome are two, which may cite the same causal proposition: agreement about
+      how the world works, disagreement about what to do.'
+    slot_usage:
+      subject:
+        range: CausalNode
+      predicate:
+        range: RecommendationPredicateEnum
+      object:
+        range: CausalNode
+    attributes:
+      predicate_qualifiers:
+        description: The identity extra this proposition was grouped by (guidance).
+        range: RecommendationQualifiers
+        inlined: true

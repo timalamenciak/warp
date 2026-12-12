@@ -15,13 +15,14 @@
     <a class="l-camo" href="camo.html">CAMO annotators</a>
     <a class="l-advanced" href="advanced.html">Advanced</a>
     <a class="l-mechanic" href="mechanic.html">Mechanic</a>
+    <a class="l-map" href="schema-map.html">Schema map</a>
   </nav>
 </div></header>
 
 <div class="single">
 <main>
   <h1>WARP: Weaving Assertions, Reasons and Provenance</h1>
-  <p class="lede">WARP is EcoWeaver's schema for recording <strong>who said what</strong> about an ecological relationship, <strong>how broadly</strong> they meant it, and <strong>what backs it up</strong>. These pages explain it at three depths, plus a bridge for CAMO annotators. Pick the one that matches what you want to do.</p>
+  <p class="lede">WARP is EcoWeaver's schema for recording <strong>who said what</strong> about an ecological relationship, <strong>how broadly</strong> they meant it, and <strong>what backs it up</strong>. These pages explain it at three depths, plus a bridge for CAMO annotators and an interactive schema map. Pick the one that matches what you want to do.</p>
 
   <div class="cards">
     <a class="card basic" href="basic.html">
@@ -39,7 +40,7 @@
     <a class="card advanced" href="advanced.html">
       <span class="eyebrow advanced">Advanced user</span>
       <h3>I want to understand how WARP models knowledge</h3>
-      <p>Statements, propositions, scope, node templates, the seven predicate groups, evidence lines, synthesis assessments and the RDF and OWL output, explained in full. You can write suggestions in WARP's own format, but you won't build the database.</p>
+      <p>Statements, propositions, scope, node templates, core (causal and interaction) and parked extension predicate groups, evidence lines, study appraisal, synthesis assessments and the RDF and OWL output, explained in full. You can write suggestions in WARP's own format, but you won't build the database.</p>
       <p class="go">How WARP works →</p>
     </a>
     <a class="card mechanic" href="mechanic.html">
@@ -47,6 +48,12 @@
       <h3>I maintain the schema and build the database</h3>
       <p>The LinkML profile, vendored upstreams, the predicate-group registry, the derivation rules, node templates to DOSDP and OWL, RDF export and the projection gate, the checks and reports, and the whole build.</p>
       <p class="go">Schema internals and build →</p>
+    </a>
+    <a class="card map" href="schema-map.html">
+      <span class="eyebrow map">Interactive map</span>
+      <h3>I want to explore every class and field visually</h3>
+      <p>An interactive diagram of core WARP's classes, relationships, causal and interaction predicate groups, value lists and open design decisions, read directly from <code>warp.yaml</code> (with pointers to the five parked extension modules).</p>
+      <p class="go">Explore the schema map →</p>
     </a>
   </div>
 
@@ -58,9 +65,9 @@
     On a loom, the warp is the set of threads held fixed under tension; everything else is woven across it. WARP is that fixed structure for EcoWeaver: statements, propositions, evidence and scope stay the same, while node templates and predicate groups are the weft that changes with each kind of statement.
   </div>
 
-  <p class="muted"><small>Describes WARP 0.7.0 (draft), proposition identity rule <code>warp-prop-identity/4</code>. The bloodroot and garlic mustard example used throughout is illustrative: its citation, quotes and numbers are placeholders.</small></p>
+  <p class="muted"><small>Describes WARP 0.8.1 (draft), proposition identity rule <code>warp-prop-identity/5</code>. The bloodroot and garlic mustard example used throughout is illustrative: its citation, quotes and numbers are placeholders.</small></p>
 </main>
 </div>
-<footer>WARP 0.7.0 · CC0 · Source of truth: <code>src/warp/schema/warp.yaml</code> and the repository README</footer>
+<footer>WARP 0.8.1 · CC0 · Source of truth: <code>src/warp/schema/warp.yaml</code> and the repository README</footer>
 </body>
 </html>

@@ -115,7 +115,7 @@ def cluster(statements):
     groups = defaultdict(list)
     for i, s in enumerate(statements):
         groups[uf.find(i)].append(s)
-    return [groups[k] for k in sorted(groups)]
+    return [sorted(groups[k], key=lambda s: s["id"]) for k in sorted(groups)]
 
 
 def project_local_id(members):
@@ -157,16 +157,17 @@ def aggregate(members):
     for s in members:
         q = s.get("predicate_qualifiers") or {}
         who = claimant(s)
-        rep = q.get("reported_on")
-        key = warp_time.bounds(rep)[0] if rep else None
-        prev = statuses.get(who)
-        if prev is None or (key is not None and (prev[0] is None or key > prev[0])):
-            entry = {"claimant": who, "status": q.get("status"), "statement": s["id"]}
-            if rep:
-                entry["reported_on"] = rep
-            statuses[who] = (key, entry)
-        if q.get("area_treated"):
-            areas.append({"claimant": who, "area": q["area_treated"], "statement": s["id"]})
+        if who is not None:
+            rep = q.get("reported_on")
+            key = warp_time.bounds(rep)[0] if rep else None
+            prev = statuses.get(who)
+            if prev is None or (key is not None and (prev[0] is None or key > prev[0])):
+                entry = {"claimant": who, "status": q.get("status"), "statement": s["id"]}
+                if rep:
+                    entry["reported_on"] = rep
+                statuses[who] = (key, entry)
+            if q.get("area_treated"):
+                areas.append({"claimant": who, "area": q["area_treated"], "statement": s["id"]})
     union = lambda field: sorted({a for s in members for a in (s.get("predicate_qualifiers") or {}).get(field) or []})  # noqa: E731
     ext = sorted({e for s in members for e in ext_ids(s)})
     return {
@@ -272,6 +273,8 @@ def main(argv=None):
                         help="other statement sets whose nodes name the strategies and sites "
                              "a project is named after (pass every derived file)")
     args = parser.parse_args(argv)
+    from statement_io import protect_source
+    protect_source(args.input, args.output)
     data = yaml.safe_load(args.input.read_text(encoding="utf-8")) or {}
     others = [yaml.safe_load(p.read_text(encoding="utf-8")) or {} for p in args.names if p.exists()]
     prev_path = args.previous or (args.output if args.output.exists() else None)

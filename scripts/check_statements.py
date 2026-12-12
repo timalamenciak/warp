@@ -37,6 +37,7 @@ import sys
 from pathlib import Path
 
 import yaml
+from statement_io import conflicting_ids
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from derive_propositions import DEFAULT_SCHEMA, load_groups  # noqa: E402
@@ -188,7 +189,7 @@ def main(argv=None):
     groups = load_groups(args.schema, all_groups=True)
     sets = [(f, yaml.safe_load(f.read_text(encoding="utf-8")) or {}) for f in args.files]
 
-    known, agents, dupes = set(), {}, []
+    known, agents, dupes = set(), {}, conflicting_ids(sets)
     for f, data in sets:
         found, seen = [], {}
         walk_ids(data, found)
@@ -204,6 +205,21 @@ def main(argv=None):
     checker.verdict_slots = verdict_slots(args.schema, groups)
     checker.errors += dupes
     for _, data in sets:
+        # Enforce no non-neutral state_or_change_qualifier on nodes used in any
+        # registered statement group, except RecommendationStatement.object
+        # (which may name a desired target state/change, e.g. decrease_in_*).
+        checked_nodes = set()
+        for g in groups:
+            for s in data.get(g["statements_slot"]) or []:
+                for field in ("subject", "object"):
+                    if g["group"] == "recommendation" and field == "object":
+                        continue
+                    if field in s and isinstance(s[field], str):
+                        checked_nodes.add(s[field])
+        for node in data.get("nodes") or []:
+            if node["id"] in checked_nodes and node.get("state_or_change_qualifier") not in (None, "unspecified"):
+                checker.error(node["id"], "state_or_change_qualifier is not allowed on WARP variable nodes; "
+                              "resolve the source meaning and encode direction in the predicate")
         for g in groups:
             for s in data.get(g["statements_slot"]) or []:
                 checker.statement(s, annotated=True)

@@ -31,12 +31,18 @@ def test_practitioner_free_is_not_a_scale(graph):
     assert (gen_vocab.scheme_iri("practitioner-free"), RDF.type, SKOS.ConceptScheme) not in graph
 
 
-def test_every_scheme_has_two_or_more_ordered_concepts(graph):
+def test_only_ordinal_schemes_have_ordered_concepts(graph):
     schemes = set(graph.subjects(RDF.type, SKOS.ConceptScheme))
     assert schemes
     for sch in schemes:
         concepts = list(graph.subjects(SKOS.inScheme, sch))
+        if sch == gen_vocab.scheme_iri("eive-1.0-reaction"):
+            assert not concepts
+            continue
         assert len(concepts) >= 2, sch
+        if sch == gen_vocab.scheme_iri("usda-texture-class"):
+            assert all(graph.value(c, WARP.ordinal) is None for c in concepts)
+            continue
         ordinals = sorted(int(graph.value(c, WARP.ordinal)) for c in concepts)
         assert ordinals == list(range(1, len(concepts) + 1)), sch
 

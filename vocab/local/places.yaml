@@ -7,16 +7,15 @@
 # Wikidata, a gazetteer, an ENVO ecoregion. A local place is the last step on
 # that list.
 #
-# Every place here was minted before the register existed, so none has been
-# searched for yet (`not_checked`). Search, then either replace it everywhere
-# with the registered IRI (status accepted, replaced_by) or say why it stays.
+# Reviewed 2026-12-12. Europe maps to verified Wikidata Q46 without changing
+# its local IRI. Source-scoped regions retain their identity and state why.
 # The definitions describe how the examples use each place; they are not
 # boundaries.
 
 scheme:
   id: local-places
   label: WARP local places
-  prefix: place
+  prefix: wplace
   kind: concept
 
 terms:
@@ -27,7 +26,8 @@ terms:
       tolerance example.
     upstream:
       target: Wikidata
-      status: not_checked
+      status: accepted
+      replaced_by: wd:Q46
   - id: mediterranean-coastal-israel
     label: Mediterranean coastal Israel
     definition: >-
@@ -35,7 +35,8 @@ terms:
       invasive Acacia saligna control was carried out.
     upstream:
       target: Wikidata
-      status: not_checked
+      status: not_appropriate
+      reason: Source-scoped coastal region without a specified boundary; the country and coast are broader or different entities, so no exact replacement is asserted.
   - id: northern-great-plains
     label: northern Great Plains
     definition: >-
@@ -43,7 +44,8 @@ terms:
       and cost examples use it.
     upstream:
       target: Wikidata
-      status: not_checked
+      status: not_appropriate
+      reason: Source-scoped northern region without a specified boundary; the whole Great Plains is broader, so no exact replacement is asserted.
   - id: nwpl-great-plains
     label: National Wetland Plant List Great Plains region
     definition: >-
@@ -53,11 +55,26 @@ terms:
     # A source's own regionalization: it may have no IRI outside the source,
     # in which case it stays local (not_appropriate, a source's own wording).
     upstream:
-      status: not_checked
+      status: not_appropriate
+      reason: NWPL-specific regionalization; retain its source identity rather than equating it to a generic geographic region.
   - id: nwpl-midwest
     label: National Wetland Plant List Midwest region
     definition: >-
       The Midwest region of the US National Wetland Plant List, the region a
       wetland indicator status rating applies to in the tolerance example.
     upstream:
-      status: not_checked
+      status: not_appropriate
+      reason: NWPL-specific regionalization; retain its source identity rather than equating it to a generic geographic region.
+
+  - id: milk-river-drainage
+    label: Milk River drainage as used by the recovery-strategy example
+    definition: The source-scoped Milk River drainage region referenced by the Mountain Sucker recovery-strategy example; no inferred boundary is asserted.
+    upstream:
+      status: not_appropriate
+      reason: Source-scoped region; a river entity or a generic administrative region is not an exact replacement.
+  - id: illustrative-project-x-site
+    label: illustrative project X site
+    definition: The fictional location designated project X in the synthetic cost example; no real coordinates or geographic identity are asserted.
+    upstream:
+      status: not_appropriate
+      reason: A fictional scenario-specific location, not a missing geographic term.

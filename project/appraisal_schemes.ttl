@@ -1,0 +1,369 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/1.1> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding> ;
+    skos:definition "1.1. Is it possible for the impact of the exposure or the effectiveness of the intervention to be confounded in this study?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "1.1" ;
+    skos:prefLabel "Could confounding affect the result?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/1.2> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding> ;
+    skos:definition "1.2. Did the author(s) control for all the potential confounders?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "1.2" ;
+    skos:prefLabel "Did the authors control for all potential confounders?"@en ;
+    skos:scopeNote "Ask: 1.1 = yes."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/1.3> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding> ;
+    skos:definition "1.3. Is there any justifiable reason for not controlling for all the potential confounders (so that omission of some of the potential confounders is unlikely to influence the assessment of the effectiveness or impact)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "1.3" ;
+    skos:prefLabel "Is there a good reason some confounders were not controlled?"@en ;
+    skos:scopeNote "Ask: 1.2 = no or unclear."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/1.4> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding> ;
+    skos:definition "1.4. Were the potential confounders, that were controlled for, (and/or the instrumental variable used if applicable) likely to be measured accurately and precisely enough?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "1.4" ;
+    skos:prefLabel "Were the controlled confounders measured accurately enough?"@en ;
+    skos:scopeNote "Ask: 1.2 = yes or 1.3 = yes."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/1.5> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding> ;
+    skos:definition "1.5. Did the author(s) analyse the effect appropriately by taking into account the potential confounders, as well as the issue of accuracy and precision of the measurements of the potential confounders (and the instrumental variable if applicable)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "1.5" ;
+    skos:prefLabel "Did the analysis handle the confounders properly?"@en ;
+    skos:scopeNote "Ask: 1.4 was answered."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/1.6> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding> ;
+    skos:definition "1.6. What are the predicted magnitude and the direction of bias due to confounding?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "1.6" ;
+    skos:prefLabel "Predicted size and direction of confounding bias"@en ;
+    skos:scopeNote "Ask: optional."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/2.1> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:definition "2.1.a. Was the selection of subjects or areas after intervention or exposure random or systematic (i.e., based on random or systematic sampling), and exchangeability between groups could be assumed based on the selection approach? OR 2.1.b. Was the entire (or nearly entire) population of inference followed-up after intervention or exposure, and exchangeability between before and after groups could be assumed?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2.1" ;
+    skos:prefLabel "Were sites or subjects chosen randomly or systematically (2.1a), or was (nearly) the whole population followed (2.1b), so groups are comparable?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/2.2> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:definition "2.2. Was/were the researcher(s) unaware (or blinded) of the selection of subjects or areas?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2.2" ;
+    skos:prefLabel "Were the researchers blind to which sites or subjects were selected?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/2.3> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:definition "2.3. After the start of the intervention/exposure or during the analysis, were any subjects or areas excluded or lost from the study or analysis?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2.3" ;
+    skos:prefLabel "Were any sites or subjects dropped or lost after the start?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/2.4> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:definition "2.4. Were the subjects or areas included in the study (or analysis) comparable between groups and so they allowed a valid comparison to be made (i.e., exchangeability or conditional exchangeability between groups could be assumed)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2.4" ;
+    skos:prefLabel "Were the groups still comparable?"@en ;
+    skos:scopeNote "Ask: 2.1 = no or unclear, or 2.3 = yes or unclear."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/2.5> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:definition "2.5. Were the difference(s) between groups likely to be explained by the intervention/exposure or a variable influenced by the intervention/exposure (including the outcome)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2.5" ;
+    skos:prefLabel "Could the differences between groups be caused by the intervention or exposure itself?"@en ;
+    skos:scopeNote "Ask: 2.4 = no or unclear."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/2.6> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:definition "2.6. Did the author(s) adjust for the potential post-intervention/exposure selection bias in an appropriate way?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2.6" ;
+    skos:prefLabel "Did the authors adjust for this selection bias properly?"@en ;
+    skos:scopeNote "Ask: 2.5 = yes or unclear."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/2.7> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:definition "2.7. What are the predicted magnitude and the direction of bias arising from systematic differences in the selection of subjects or areas into the study or analysis after intervention or exposure?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2.7" ;
+    skos:prefLabel "Predicted size and direction of selection bias"@en ;
+    skos:scopeNote "Ask: optional."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/3.1> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/misclassified_comparison> ;
+    skos:definition "3.1. Were the intervention or exposure (group) and the comparator (group) of interest sufficiently well-defined so that no meaningful vagueness remains for the intended assessment of causal effect of interest?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "3.1" ;
+    skos:prefLabel "Were the intervention/exposure and comparator clearly defined?"@en ;
+    skos:scopeNote "Ask: observational study."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/3.2> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/misclassified_comparison> ;
+    skos:definition "3.2. Were the observed intervention or exposure (group) and the comparator (group) appropriate for the intended assessment of causal effect (i.e., causal effect of interest)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "3.2" ;
+    skos:prefLabel "Were the observed groups the right ones for the question?"@en ;
+    skos:scopeNote "Ask: observational study."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/3.3> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/misclassified_comparison> ;
+    skos:definition "3.3. Might measure or classification of the observed exposure, intervention or comparator (group) have been incorrect due to error or influence of some knowledge, experience or desire?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "3.3" ;
+    skos:prefLabel "Could the groups have been misclassified or mismeasured?"@en ;
+    skos:scopeNote "Ask: observational study."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/3.4> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/misclassified_comparison> ;
+    skos:definition "3.4. What are the predicted magnitude and the direction of bias arising from misclassification or measurement of intervention, exposure and/or comparator?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "3.4" ;
+    skos:prefLabel "Predicted size and direction of misclassification bias"@en ;
+    skos:scopeNote "Ask: optional."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/4.1> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance> ;
+    skos:definition "4.1. Were any of the persons, who applied or received treatments (intervention, exposure, alternative intervention, alternative exposure, or control), aware of the hypothesis that was being tested or the comparison that was being made?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "4.1" ;
+    skos:prefLabel "Did the people applying or receiving treatments know the hypothesis?"@en ;
+    skos:scopeNote "Ask: experimental treatments applied."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/4.2> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance> ;
+    skos:definition "4.2. Were there any alterations of intervention/exposure or control treatments of interest that might have an impact on the effectiveness of the intervention or the impact of the exposure?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "4.2" ;
+    skos:prefLabel "Were treatments altered in ways that could change the result?"@en ;
+    skos:scopeNote "Ask: experimental treatments applied."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/4.3> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance> ;
+    skos:definition "4.3. Were these deviated treatments unbalanced between intervention or exposure groups (when comparing two interventions or exposures), or inaccurately taken into account (when comparing intervention or exposure vs. control, and thus it might have influenced the estimate of impact or effectiveness?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "4.3" ;
+    skos:prefLabel "Were those alterations unbalanced between groups or poorly accounted for?"@en ;
+    skos:scopeNote "Ask: 4.2 = yes or unclear."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/4.4> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance> ;
+    skos:definition "4.4. Were both exposure/intervention and comparator treatments initiated and implemented as intended (or occurred as recorded) for all, or nearly all, subjects or areas?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "4.4" ;
+    skos:prefLabel "Were treatments carried out as intended for (nearly) all sites or subjects?"@en ;
+    skos:scopeNote "Ask: experimental treatments applied."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/4.5> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance> ;
+    skos:definition "4.5. Are the used analysis methods of the impact of the exposure or the effectiveness of the intervention appropriate in relation to bias due to altered treatment procedure of interest?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "4.5" ;
+    skos:prefLabel "Does the analysis deal properly with the altered treatments?"@en ;
+    skos:scopeNote "Ask: 4.2 = yes or unclear, or 4.4 = no or unclear."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/4.6> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance> ;
+    skos:definition "4.6. What are the predicted magnitude and the direction of bias due to altered treatment procedure of interest?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "4.6" ;
+    skos:prefLabel "Predicted size and direction of performance bias"@en ;
+    skos:scopeNote "Ask: optional."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/5.1> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/detection> ;
+    skos:definition "5.1. Was there any way for the outcome measure to be affected by knowledge of the exposure, intervention, subjects or areas, or desire for certain outcome?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "5.1" ;
+    skos:prefLabel "Could knowledge or expectations have affected how the outcome was measured?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/5.2> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/detection> ;
+    skos:definition "5.2. Was the measured outcome appropriate for the intended assessment of causal effect (i.e., causal effect of interest)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "5.2" ;
+    skos:prefLabel "Was the measured outcome the right one for the question?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/5.3> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/detection> ;
+    skos:definition "5.3. Were the methods for measuring the outcome data the same across the groups?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "5.3" ;
+    skos:prefLabel "Was the outcome measured the same way in every group?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/5.4> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/detection> ;
+    skos:definition "5.4. Were the potential differences in measured outcomes between groups investigated and adjusted/corrected if necessary?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "5.4" ;
+    skos:prefLabel "Were measurement differences between groups checked and corrected?"@en ;
+    skos:scopeNote "Ask: 5.3 = no or unclear."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/5.5> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/detection> ;
+    skos:definition "5.5. What are the predicted magnitude and the direction of bias arising from systematic differences in measurement of outcomes? [numbered 5.4 in the workbook]"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "5.5" ;
+    skos:prefLabel "Predicted size and direction of detection bias"@en ;
+    skos:scopeNote "Ask: optional."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/6.1> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_reporting> ;
+    skos:definition "6.1. Are the reported relevant outcome data (or effect estimate) likely to be of (or based on) selected measurements of the outcome?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "6.1" ;
+    skos:prefLabel "Were the reported results likely picked from several measurements?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/6.2> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_reporting> ;
+    skos:definition "6.2. Are relevant outcome data likely to be unreported for some subgroup(s)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "6.2" ;
+    skos:prefLabel "Are results likely missing for some subgroups?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/6.3> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_reporting> ;
+    skos:definition "6.3. Is/are the analysis/analyses of the causal relationship of interest (intervention-outcome or exposure-outcome) likely to be partially reported?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "6.3" ;
+    skos:prefLabel "Is the analysis of interest likely only partly reported?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/6.4> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_reporting> ;
+    skos:definition "6.4. What are the predicted magnitude and the direction of bias in reporting of study findings?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "6.4" ;
+    skos:prefLabel "Predicted size and direction of reporting bias"@en ;
+    skos:scopeNote "Ask: optional."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/7.1> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_assessment> ;
+    skos:definition "7.1. Was/were the person(s), who estimated the effectiveness of the intervention or the impact of the exposure, aware of the exposure or intervention received by subjects or areas?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "7.1" ;
+    skos:prefLabel "Did the person estimating the effect know which groups got what?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/7.2> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_assessment> ;
+    skos:definition "7.2. Is it likely that there is/are error(s) or inappropriate methods in the applied descriptive statistical analyses?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "7.2" ;
+    skos:prefLabel "Likely errors or poor methods in the descriptive statistics?"@en ;
+    skos:scopeNote "Ask: always."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/7.3> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_assessment> ;
+    skos:definition "7.3. Is it likely that there is/are error(s) in the applied inferential statistics (including null hypothesis testing, estimation, coding)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "7.3" ;
+    skos:prefLabel "Likely errors in the inferential statistics?"@en ;
+    skos:scopeNote "Ask: inferential statistics used."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/7.4> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_assessment> ;
+    skos:definition "7.4. Were assumptions for the applied inferential statistics violated or the applied inferential statistical methods inappropriate for the inferential goal(s)?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "7.4" ;
+    skos:prefLabel "Were the inferential tests' assumptions violated, or the methods unsuited to the goal?"@en ;
+    skos:scopeNote "Ask: inferential statistics used."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/question/7.5> a skos:Concept ;
+    skos:broader <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_assessment> ;
+    skos:definition "7.5. What are the predicted magnitude and the direction of bias due to error in applied statistical methods?"@en ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "7.5" ;
+    skos:prefLabel "Predicted size and direction of statistical bias"@en ;
+    skos:scopeNote "Ask: optional."@en .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/misclassified_comparison> a skos:Concept ;
+    rdfs:seeAlso <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#misclassified_comparison> ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "3" ;
+    skos:prefLabel "Misclassified comparison biases"@en ;
+    skos:scopeNote "Applies to: observational studies only. Rating rule: If 3.3 = yes: Medium when 3.1 = yes and 3.2 = yes, else High. If 3.3 = no: Low when 3.1 = yes and 3.2 = yes, else Medium."@en ;
+    skos:topConceptOf <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_reporting> a skos:Concept ;
+    rdfs:seeAlso <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_reporting> ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "6" ;
+    skos:prefLabel "Outcome reporting biases"@en ;
+    skos:scopeNote "Applies to: all. Rating rule: Count the yes answers to 6.1, 6.2 and 6.3: none = Low, one = Medium, two or three = High."@en ;
+    skos:topConceptOf <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/detection> a skos:Concept ;
+    rdfs:seeAlso <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#detection> ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "5" ;
+    skos:prefLabel "Detection biases"@en ;
+    skos:scopeNote "Applies to: all. Rating rule: If 5.3 = yes: Low when 5.1 = no and 5.2 = yes, else Medium. If 5.3 = no: Medium when 5.4 = yes, else High."@en ;
+    skos:topConceptOf <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_assessment> a skos:Concept ;
+    rdfs:seeAlso <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#outcome_assessment> ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "7" ;
+    skos:prefLabel "Outcome assessment (statistical) biases"@en ;
+    skos:scopeNote "Applies to: all. Rating rule: If 7.2, 7.3 or 7.4 = yes: High. Otherwise Medium when 7.1 = yes, else Low."@en ;
+    skos:topConceptOf <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding> a skos:Concept ;
+    rdfs:seeAlso <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#confounding> ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "1" ;
+    skos:prefLabel "Confounding biases"@en ;
+    skos:scopeNote "Applies to: all. Rating rule: If 1.1 = no: Low. If 1.2 = yes: Low when 1.5 = yes, else Medium. If 1.2 = no: High when 1.3 = no; otherwise Low when 1.5 = yes, else High."@en ;
+    skos:topConceptOf <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance> a skos:Concept ;
+    rdfs:seeAlso <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#performance> ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "4" ;
+    skos:prefLabel "Performance biases"@en ;
+    skos:scopeNote "Applies to: experimental studies only (treatments applied). Rating rule: If 4.2 = no and 4.4 = yes: Low. Otherwise Medium when 4.5 = yes, else High."@en ;
+    skos:topConceptOf <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> a skos:Concept ;
+    rdfs:seeAlso <https://w3id.org/ecoweaver/warp/AppraisalCriterionEnum#post_selection> ;
+    skos:inScheme <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> ;
+    skos:notation "2" ;
+    skos:prefLabel "Post-intervention/exposure selection biases"@en ;
+    skos:scopeNote "Applies to: all. Rating rule: If 2.1 = yes and 2.3 = no: Low. Otherwise Medium when 2.4 = yes, or 2.5 = no, or 2.6 = yes; else High."@en ;
+    skos:topConceptOf <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> .
+
+<https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3> a skos:ConceptScheme ;
+    dcterms:bibliographicCitation "Konno K, Livoreil B, Pullin AS (2021). Collaboration for Environmental Evidence Critical Appraisal Tool, version 0.3 (prototype). Workbook dated 24 October 2021." ;
+    owl:versionInfo "warp-appraisal-skos/1" ;
+    skos:hasTopConcept <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/confounding>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/detection>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/misclassified_comparison>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_assessment>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/outcome_reporting>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/performance>,
+        <https://w3id.org/ecoweaver/warp/scheme/ceecat/0.3/criterion/post_selection> ;
+    skos:prefLabel "CEE Critical Appraisal Tool (CEECAT) v0.3"@en .
+

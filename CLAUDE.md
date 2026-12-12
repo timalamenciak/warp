@@ -6,24 +6,32 @@ in `docs/proposals/`: the build guide and its decisions
 (`warp-0.4-dev-guide.md`), the reference for every slot and enum
 (`warp-0.4-reference.html`) and the proposals themselves
 (`warp-proposals-0.4.html`); "0.4" names the proposal round, not a release.
+Critical appraisal (0.8.0) has its own record,
+`docs/proposals/warp-0.8-appraisal.md`, and guide, `docs/appraisal.md`.
 The graph contract is `docs/rdf-owl.md`.
 
 ## Running the build
 
-- `make all` runs patterns → vocab → derive → nodes → gen → rdf → owl →
+- `make all` builds and verifies **Core WARP** (`causal` + `interaction` +
+  critical appraisal): patterns → vocab → derive → nodes → gen → rdf → owl →
   validate → check → owl-check → reports → profiles → profile-check → test.
-  It takes six to ten minutes on the development machine.
-- `make profile PROFILE=causal` builds and checks one predicate-group
-  profile (`config/profiles.yaml`) into `build/profiles/` (not committed).
-- `make test` runs the pytest suite in `tests/` (one to two minutes; some
-  tests read the generated files in `project/`, so run `make all` first after
-  changing the schema).
+- `make extensions` (or `python scripts/build.py extensions`) builds,
+  validates, and tests the temporarily parked extension modules
+  (`src/warp/schema/extensions/warp_full.yaml`, `extensions/examples/`,
+  `extensions/tests/`) into `build/extensions/` (not committed).
+- `make profile PROFILE=causal` builds and checks the `causal`-only profile
+  (`config/profiles.yaml`) into `build/profiles/` (not committed).
+- `make test` runs the core pytest suite in `tests/` (some tests read the
+  generated files in `project/`, so run `make all` first after changing the
+  schema). Run `pytest -q extensions/tests` (after `make extensions`) for the
+  parked extension suite.
 - Edit the `Makefile` with a file editor, not a shell heredoc: heredocs in
   this environment have folded its backslash line continuations.
 - Windows: GNU make is not in Git Bash. Rtools ships one: put
   `/c/rtools45/usr/bin` on `PATH` (`export PATH="$PATH:/c/rtools45/usr/bin"`).
-- `robot` is not on `PATH` on the development machine. `make owl-check` warns
-  and exits 0 without it (Q9); releases are checked with ROBOT.
+- `python scripts/build.py all --require-robot` is the portable build.
+  `check_profiles.py` also resolves Windows ROBOT batch launchers to their JAR.
+  Releases require real EL/DL checks; an unavailable optional check is not a pass.
 - `pip install -r requirements.txt` installs everything, including `dosdp`,
   which `make patterns` needs.
 
@@ -42,16 +50,15 @@ The graph contract is `docs/rdf-owl.md`.
 - **New predicate groups** follow `docs/predicate-groups.md` and are discovered
   from schema annotations. Derivation code is group-agnostic unless a rule
   cannot be expressed as an identity key.
-- **Examples are illustrative.** Mark placeholders with TODO. Never invent DOIs,
+- **Examples are illustrative.** Label synthetic evidence explicitly. Never invent DOIs,
   ontology IDs or figures that could pass as real.
 - **Choose terms by `docs/terminology.md`**: an ontology term, else a local
   term in `vocab/local/` with its upstream status (a plan to upstream it, or
   why not), and text only where a slot allows it.
-- **Use only ontology CURIEs you have verified.** Otherwise use a placeholder
-  under the `TODO:` prefix (`TODO:planting`, never `ELMO:TODO_planting`) and add
-  it to `TODOS.md`. Nothing under a real ontology's prefix is invented. Offline,
-  the ECOCORE imports in `C:\ODK\harvest\ecocore\imports\*.owl` are a local
-  source for BFO, RO, IAO, ENVO, PATO, PCO, PO, UBERON, CHEBI and GO IDs.
+- **Use only verified ontology CURIEs.** No unresolved ontology placeholders
+  in examples or positive test fixtures (user decision 2026-12-11). If no
+  exact term is verified, retain source text where permitted and omit the
+  incomplete OWL definition. Do not infer ontology absence from a failed search.
 - **Every prefix an example uses is declared in the profile.** A CURIE that
   cannot be expanded is an error, not a warning.
 - **The graph rules in `docs/rdf-owl.md` hold for every group**: one IRI is one
@@ -77,8 +84,10 @@ The graph contract is `docs/rdf-owl.md`.
   is clean.
 - An entry in `CHANGELOG.md` under the unreleased version.
 - Docs updated where the change altered behaviour (`README.md`, `docs/*.md`).
-- Open questions not resolved are added to `TODOS.md`, citing the proposal and
-  its question number where there is one.
+- Open questions not resolved go where a person will act on them: a decision
+  in `docs/decisions.md` with a recommendation, a question for somebody outside
+  in `docs/handoffs.md`, and one line in `TODOS.md` only if neither list covers
+  it. `TODOS.md` holds human work only; do agent-doable work or leave it out.
 - Tests for every new rule, check and script.
 - One commit per change, its message naming the change.
 
@@ -105,7 +114,7 @@ proposition text.
 
 ### Proposition identity and IDs
 
-Rule `warp-prop-identity/4` (constant `RULE_VERSION`).
+Rule `warp-prop-identity/5` (constant `RULE_VERSION`).
 The key is `"|".join([group, subject, predicate, object,
 "negated"|"affirmed", scope])`, followed by `path=<canonical JSON>` for each
 of the group's `warp_identity_extras` (missing extras are `null`). Causal and
@@ -159,7 +168,7 @@ pipeline, as claimant of `SynthesisAssessment`s, is the agent
 - `scripts/check_values.py`: CURIEs, units, places, scales and dates. Slots
   restrict their prefixes with a `warp_allowed_prefixes` annotation.
 - `scripts/gen_vocab.py`: `vocab/scales.yaml` to SKOS, and the local term
-  register `vocab/local/` to SKOS concepts (`concept:`, `place:`) and OWL
+  register `vocab/local/` to SKOS concepts (`concept:`, `wplace:`) and OWL
   classes (`term:`). `load_register()` and `register_index()` give any check
   the registered local IRIs.
 
@@ -178,7 +187,7 @@ pipeline, as claimant of `SynthesisAssessment`s, is the agent
 ### RDF and OWL
 
 - `project/warp.owl.ttl`: `gen-owl $(OWLGEN_FLAGS)` then `scripts/clean_owl.py`
-  (eight reported jobs; see `docs/rdf-owl.md` §9.1). Enum values are
+  (ten reported jobs; see `docs/rdf-owl.md` §9.1). Enum values are
   individuals, predicate enum values object properties, SEPIO slots WARP uses
   have `warp:` IRIs via `slot_uri` in `slot_usage` (Q13).
 - `src/warp/owl/warp-relations.ttl`: hand-maintained; every predicate WARP
@@ -197,20 +206,45 @@ pipeline, as claimant of `SynthesisAssessment`s, is the agent
 
 ### Derivation
 
-`make derive`, in three passes, each over every statement set before the
-next starts: `derive_strategies.py IN OUT` (canonical strategies, references
-rewritten; superseded IDs in `replaces`) → `derive_projects.py OUT OUT
---names <all derived>` (implementation group: projects, with `proj:` node
-records) → `derive_propositions.py OUT OUT --names <all derived>` (every
-group not `warp_derived_by` another script). `--names` lets text name a node
-defined in another file (a cost about a canonical strategy); the passes make
-that independent of file order. Text is not identity: names never move an
-ID. Then `transfer_costs.py` writes
-`examples/cost_statements.transferred.yaml`. Derived IDs that annotators must
-cite (a causal proposition in `justified_by`, a project in a criteria
-statement) are computed by running derivation once and pasting the ID, as the
-examples do. `tests/test_derived_ids.py` fails if any committed derived file
-is stale.
+Core `make derive` runs in three passes over the core statement sets
+(`bloodroot`, `kramer1995`, `murphy2005_appraisal`):
+`derive_propositions.py` → `derive_studies.py` → `derive_appraisals.py`.
+
+`make extensions` runs the full five-pass derivation over the parked extension
+sets (`extensions/examples/`) using `src/warp/schema/extensions/warp_full.yaml`:
+`derive_strategies.py` → `derive_projects.py` → `derive_propositions.py` →
+`derive_studies.py` → `derive_appraisals.py`, followed by `transfer_costs.py`
+(`extensions/examples/cost_statements.transferred.yaml`). `--names` lets text
+name a node defined in another file; text is never part of identity.
+`tests/test_derived_ids.py` fails if any committed core derived file is stale.
+
+### Critical appraisal
+
+See `docs/appraisal.md`. Appraisal is not a predicate group: `EcoStudy`,
+`StudyLink`, `StudyAppraisal` and `AppraisalScheme` are information records
+(like `CriteriaSet`), derive no propositions and are never projected to OWL.
+
+- Shared rules live in `scripts/appraisal_lib.py`, each with a version
+  constant: `warp-study-design/1`, `warp-study-identity/1`,
+  `warp-design-prefill/1`, `warp-ceecat-0.3/1`, `warp-appraisal-overall/1`.
+  A scheme's answer rule is registered in `ANSWER_RULES` by scheme ID.
+- Derived fields (`study_design`, `canonical_study`, `merged_studies`,
+  `proposed_rating`, `proposed_by`, `proposal_basis`, `suggested_overall`,
+  `derived_by`) are never written in inputs. The appraiser's `rating` and
+  `overall_rating` are never changed by a script; a departure needs a
+  `deviation_reason` (`check_appraisals.py`).
+- Schemes: CSVs in `vocab/appraisal/source/` (the source; edit these) →
+  `scripts/build_scheme.py` → `vocab/appraisal/<tool>-<version>.yaml`
+  (generated, a StatementSet with one `appraisal_schemes` entry; `make
+  validate` fails if stale) → `gen_vocab.py --appraisal` → SKOS in
+  `project/appraisal_schemes.ttl`. Pass `$(SCHEMES)` to anything that
+  resolves a `scheme` reference.
+- `informationQuality` is never written in data; `export_rdf.py`
+  (`study_quality`) fills it from the consensus overall rating.
+- The appraisal lists are in every profile's shared core:
+  `EcoEvidenceLine.appraisal_refs` reaches `StudyAppraisal`.
+- `EcoStudy` and `StudyAppraisal` are SEPIO `InformationEntity`s, so records
+  carry `type`.
 
 ### Profiles
 
@@ -222,6 +256,7 @@ is stale.
   An all-groups profile must reproduce `warp.yaml` exactly (tested).
 - `scripts/build_profile.py` runs the core pipeline with `--schema` on a
   profile and fails if its derived records differ from the full build's.
+  It includes the appraisal passes, with the config's `schemes`.
 - Every script that reads the schema takes `--schema`, and must work when a
   group it knows about is absent (as `derive_projects.py` does without the
   implementation group). Profiles change no IRI, so never give a profile's
@@ -229,7 +264,7 @@ is stale.
 
 ### Plain-language rendering
 
-`scripts/render_statements.py` (rule `warp-rosetta/2`) says each statement
+`scripts/render_statements.py` (rule `warp-rosetta/3`) says each statement
 as one English sentence, from `config/rosetta.yaml`: entries by class,
 inherited along `is_a`, so it names no group in code. `--check` (in
 `make check` and `build_profile.py`) fails when a reachable slot has no
@@ -242,9 +277,10 @@ entry, and a new predicate's first word needs a `verbs` entry. Report:
 
 - Checks, in `make validate`: `check_tolerance.py` (object kind per
   predicate, curves), `check_cost.py` (per-predicate cost rules),
-  `check_sites.py` (sites, implementation objects, criteria statements).
+  `check_sites.py` (sites, implementation objects, criteria statements),
+  `check_appraisals.py` (appraisals; not a group, but listed here).
 - Reports, in `make reports`: `report_guidance.py`, `report_tolerance.py`,
-  `report_cost_completeness.py`, `report_target2.py`.
+  `report_cost_completeness.py`, `report_target2.py`, `report_appraisals.py`.
 - `expand_nodes.py` also writes strategies (subclass axioms) and, with
   `--sites`, site individuals; `project_owl.py --projects` writes project
   individuals.
@@ -261,13 +297,14 @@ these translations:
 
 - `Claim`, `ClaimSet`, `causal_claims`, `RecommendationClaim` → `Statement`,
   `StatementSet`, `causal_statements`, `RecommendationStatement` (Q1).
-- `claimant: org:dfo` → a contribution with `role: author` and a `contributor`
+- `claimant: worg:dfo` → a contribution with `role: author` and a `contributor`
   agent ID.
 - Sketch IDs use prefixes the profile did not declare (`stmt:`, `prop:`,
-  `org:`, `site:`, `proj:`, `comp:`, `crit:`, `scale:`, `dfoprio:`) (D20).
+  `org:` → `worg:`, `site:` → `wsite:`, `proj:`, `comp:` → `wcomp:`, `crit:`, `scale:`, `dfoprio:`) (D20).
 - `predicate: warp:suggested_to` and `predicate: camo:decreases`: predicates
-  are enum value names (`suggested_to`, `prevents`), not CURIEs, and CAMO has
-  no `decreases`.
+  are enum value names (`suggested_to`, `decreases`), not CURIEs; WARP owns
+  its causal predicates in `WarpCausalPredicateEnum` (including `increases`,
+  `decreases`, `inhibits`) and has retired `camo:prevents`.
 - `causal_language: hedged` is not a CAMO `ClaimStrengthEnum` value
   (`no_relationship`, `associational`, `uncertain_causal`, `direct_causal`).
 - `evidence_type: expert_opinion` → CAMO's `expert_judgment` (D2).
@@ -281,7 +318,7 @@ these translations:
   sketch, as an inline attribute per group in the code (R6).
 - `ecosystem_context: florida-usa` and similar: regions are not
   `EcosystemFunctionalGroupEnum` values → `place` (D18, R19).
-- Units such as `UO:hectare`, `ha`, `protected_area` → verified CURIEs or
-  `TODO:` placeholders, and counts as `Count` (R20).
+- Units such as `UO:hectare`, `ha`, `protected_area` → verified CURIEs,
+  and counts as `Count` (R20).
 - The guide calls the per-group extras rule v3; in the code it is
-  `warp-prop-identity/4`.
+  `warp-prop-identity/5`.

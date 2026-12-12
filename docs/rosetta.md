@@ -7,7 +7,7 @@ source's own words (`statementText`, `original_text`, `source_spans`), so a
 reviewer can check that the structured record says what the source said.
 The idea follows Vogt et al.'s Rosetta Statements: a statement type has
 positions and a template that says them in a natural language. Rule
-`warp-rosetta/2` (`RULE_VERSION` in the script).
+`warp-rosetta/3` (`RULE_VERSION` in the script).
 
 Version 2 supports CAMO 0.10.0: statement and comparator doses, statistical
 significance and analysis method, effect metrics and uncertainty intervals,
@@ -27,8 +27,8 @@ Kramer et al. 1995 (`examples/kramer1995_statements.yaml`), abridged:
 
 > According to Kramer, Collins, Malamud-Roam and Beesley (…) (1995), as
 > reported in Reduction of Aedes dorsalis by enhancing tidal action in a
-> northern California marsh, in a particular case Tidal restoration of marsh
-> prevented Larval density of Aedes (Ochlerotatus) dorsalis, by approximately
+> northern California marsh, in a particular case tidal restoration of marsh
+> decreased larval density of Aedes (Ochlerotatus) dorsalis, by approximately
 > 98.7% reduction in seasonal mean 4th-instar larvae per dip (3.6 to 0.05), a
 > strong effect (stated), the direction of causation asserted (shown by
 > experimental evidence), …, compared with a pre-treatment baseline: Same site
@@ -132,9 +132,10 @@ verb (`suggested_to`) is negated as "it is not the case that …".
 - It cannot be read back into the record: `place`, `context` and
   `ecosystem_context` all read "in …". The structured record stays the
   authority; the sentence is for people.
-- Node names are inserted as written, capitals included (TODOS §7.2). A
-  sentence such as "prevented Larval density of …" also shows a modelling
-  question: on an attribute node, CAMO's `prevents` reads as "reduces".
+- Mid-sentence, a node name loses its capital only when its first word is a
+  known common noun (`scripts/text_labels.py`), so genus names keep theirs.
+  Causal direction is encoded directly in `WarpCausalPredicateEnum`
+  (`increases`, `decreases`, `inhibits`, etc.).
 - Long free-text fields (comparator descriptions, `duration_text`) are copied
   in whole, which is most of the length of the longest sentences.
 - Values that are machine copies of others (`quantitative_numeric`) and links

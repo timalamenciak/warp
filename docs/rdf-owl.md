@@ -42,7 +42,7 @@ src/warp/owl/warp-relations.ttl                             predicates    OWL 2 
 evidence line, qualifier bundle, amount, quantity and strategy component, as
 RDF individuals. Scope, hedging, modality, negation, ranges, costs, order,
 provenance and CARE all live here. **Nothing in it is asserted as true of the
-world.** `warp:statement/x` saying that tidal restoration prevents larval
+world.** `warp:statement/x` saying that tidal restoration decreases larval
 density is a record that someone said so, and the graph says exactly that.
 
 **The logical layer** is node classes, site and project individuals, and the
@@ -63,11 +63,11 @@ nothing becomes an axiom without passing the gate (§6).
 | Space | Kind | Holds | Written by |
 |---|---|---|---|
 | `node:` | OWL **class** | Actions, outcomes, environmental variables, taxa and populations, strategies ([node-templates.md](node-templates.md)) | `expand_nodes.py` (strategy IRIs come from `derive_strategies.py`) |
-| `site:` | OWL **individual** | One piece of ground | `expand_nodes.py` → `sites.ttl` |
+| `wsite:` | OWL **individual** | One piece of ground | `expand_nodes.py` → `sites.ttl` |
 | `proj:` | OWL **individual** | The work that was done: a process instance | `derive_projects.py` → `projects.ttl` |
-| `stmt:` (`warp:statement/`), `prop:` (`warp:prop/`), `warp:el/`, `doc:`, `crit:`, `comp:` …, and `<owner>/<slot>` for inlined records | RDF individual | The reification layer | `export_rdf.py` |
+| `stmt:` (`warp:statement/`), `prop:` (`warp:prop/`), `warp:el/`, `wdoc:`, `crit:`, `wcomp:` …, and `<owner>/<slot>` for inlined records | RDF individual | The reification layer | `export_rdf.py` |
 
-A `node:` IRI is a class everywhere it appears. A `site:` or `proj:` IRI is an
+A `node:` IRI is a class everywhere it appears. A `wsite:` or `proj:` IRI is an
 individual everywhere it appears. No IRI is ever both, and `check_owl.py`
 fails the build if one is.
 
@@ -89,7 +89,7 @@ assertions. From `project/statements.ttl`:
 ```turtle
 stmt:kramer1995-c1 a warp:CausalStatement ;
     warp:subject   node:tidal_restoration_of_marsh ;      # an annotation assertion
-    warp:predicate camo:prevents ;
+    warp:predicate warp:decreases ;
     warp:object    node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
     warp:scope     <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:causal_language <https://w3id.org/ecoweaver/warp/ClaimStrengthEnum#direct_causal> ;
@@ -117,7 +117,7 @@ negated contributes one triple between its subject and object, using the
 predicate (or, for groups with polarity in a qualifier, a sub-property; §3.3):
 
 ```turtle
-node:tidal_restoration_of_marsh camo:prevents
+node:tidal_restoration_of_marsh warp:decreases
     node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage .
 ```
 
@@ -155,8 +155,11 @@ only in the relations file.) The file is hand-maintained
 and never generated. A new group adds its own predicates and touches nothing
 else.
 
-Predicates from other ontologies — RO's `RO:0002303 has habitat`, CAMO's
-`camo:prevents` — are **reused exactly as published and never re-declared**.
+Predicates from other ontologies — RO's `RO:0002303 has habitat`, `RO:0002470
+eats` — are **reused exactly as published and never re-declared**. WARP's own
+causal predicates (`WarpCausalPredicateEnum`, such as `warp:causes`,
+`warp:increases`, `warp:decreases`, `warp:inhibits`) live in
+`warp-relations.ttl` and carry `implements: [owl:ObjectProperty]` directly.
 
 The reason is specific. By default, generating OWL from the LinkML schema
 types every permissible value of a predicate enum as a class, so
@@ -232,8 +235,8 @@ enum class: `implements: [owl:NamedIndividual]` on every profile enum, and
 enums. Enum value IRIs (`…/SemanticUnitScopeEnum#assertional`) are not legal
 Turtle prefixed names (`#` needs escaping in a local part), so write them out
 in full in hand-written Turtle and SPARQL. Proposition IRIs are fine as
-`prop:9f0b068ca33b`, since `prop:` is a declared prefix; written as
-`warp:prop/9f0b068ca33b` they are not, because of the `/`.
+`prop:3c7266b4622e`, since `prop:` is a declared prefix; written as
+`warp:prop/3c7266b4622e` they are not, because of the `/`.
 
 `gen-owl` writes the covering axiom (`owl:oneOf`) directly onto the named enum
 class, which does not reverse-map to OWL 2 DL, so `clean_owl.py` moves it to
@@ -298,15 +301,17 @@ identity key has to be reachable.
 
 ## 6. The projection gate
 
-A proposition becomes an OWL class axiom only when **all four** conditions
-hold. `project_owl.py` prints every rejection with its reason.
+A proposition becomes an OWL class axiom only when **all five** conditions
+hold (`warp-projection-gate/2`). `project_owl.py` prints every rejection with
+its reason.
 
 | Condition | Why |
 |---|---|
 | `scope` is `universal` | OWL 2 has no defaults and no non-monotonic reasoning. `prototypical` means "typically, allowing exceptions", which a `subClassOf` axiom cannot express: projecting it would state something stronger than the source. `assertional` is about one plot and is not a class axiom at all. |
 | `negated` is false | A null result is not a relation. |
 | every grouped statement has `modality: observed` | An anticipated or inferred claim is a forecast or a derivation, not a report of how the world is. |
-| a `SynthesisAssessment` supports the proposition | One statement is a source's view. An axiom is WARP's. The assessment is where that judgement is made, by people or by the synthesis pipeline, and it is revisable. |
+| no spatial, contextual, or dose scoping (`place`, `context`, `ecosystem_context`, `dose`, `dose_level`) | An OWL 2 EL `subClassOf (p some Y)` axiom is unconditional and global; a scoped claim cannot be widened to a global class axiom. |
+| an undisputed `SynthesisAssessment` supports the proposition (not `very_low`/`not_assessed` strength or `conflicting` balance) | One statement is a source's view. An axiom is WARP's. The assessment is where that judgement is made, by people or by the synthesis pipeline, and it is revisable. |
 
 Scope is the condition that bites, and it should. Most ecological
 generalizations are prototypical, which is why WARP records scope at all. **On
@@ -321,13 +326,13 @@ causal and interaction is existential subsumption, annotated with its source:
 ```turtle
 node:soil_compaction rdfs:subClassOf _:r .
 _:r a owl:Restriction ;
-    owl:onProperty camo:prevents ;
+    owl:onProperty warp:decreases ;
     owl:someValuesFrom node:seedling_survival .
 [] a owl:Axiom ;                       # the axiom annotation
     owl:annotatedSource node:soil_compaction ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedTarget _:r ;
-    warp:derived_from prop:9f0b068ca33b .
+    warp:derived_from prop:3c7266b4622e .
 ```
 
 `project_owl.py` writes the report to `project/reports/projection.md`: how
@@ -350,6 +355,19 @@ Never `owl:equivalentClass`, and never a plain triple between two class IRIs.
   layer.
 - **Costs.** There is no universal-scope cost, and if there were it still
   would not be a class axiom.
+- **Study appraisals.** A risk-of-bias rating is a judgement about a study,
+  by someone, under a versioned scheme ([appraisal.md](appraisal.md)).
+  `EcoStudy`, `StudyAppraisal` and their parts are exported to
+  `statements.ttl` as individuals, with enum values as individuals as
+  everywhere else; `project_owl.py` has no entry for them. The one SEPIO
+  field filled from them, `informationQuality` on a study, is written by
+  `export_rdf.py` as an `EcoCoding` individual (`<study>/informationQuality`)
+  from the consensus overall rating. Appraisal schemes are SKOS in
+  `appraisal_schemes.ttl`: the scheme IRI is a `skos:ConceptScheme` there and
+  an `AppraisalScheme` record in `statements.ttl`, an individual in both.
+  Appraisal slots whose names other classes use for a different kind of
+  value have their own IRIs (`warp:bias_rating`, `warp:appraisal_criterion`,
+  `warp:appraisal_question`, `warp:signalling_response`, ...).
 
 ## 7. What each file means
 
@@ -358,6 +376,7 @@ Never `owl:equivalentClass`, and never a plain triple between two class IRIs.
 | `nodes.ttl` | What a node means: its genus and the relations in its definition. Classification under other node classes. | Anything about particular sites, populations or episodes. |
 | `axioms.ttl` | That WARP holds this of every instance, on the evidence as currently assessed. Each axiom names the proposition it came from. | That it is settled. An assessment can change and the axiom goes with it. |
 | `sites.ttl`, `projects.ttl` | That this piece of ground exists, is of these ecosystem types, is in this jurisdiction; that this project occurred, instantiating this strategy, at this site, over this period. | Anything about geometry — it is never exported. Anything about whether the project worked; that is a criteria claim. |
+| `appraisal_schemes.ttl` | An appraisal tool's criteria and questions, with their wording, as SKOS. | Anything about a study: ratings are in `statements.ttl`. |
 | `statements.ttl` | That someone said this, with this scope and hedging, on this evidence, under this CARE metadata. Relation triples read correctly on their own, including polarity. | **That anything in it is true.** Propositions are groupings, not findings; the relation triples are what a claimant asserted. |
 | `warp.owl.ttl` | The shape of the records: classes, slots, ranges, enum values and their definitions. | Anything about the world. `owl:minCardinality` here is LinkML's `required`, not a constraint a reasoner should act on. |
 | `warp-relations.ttl` | What each WARP predicate means, and how they nest. | Domains and ranges that are not written down; most are deliberately absent. |
@@ -391,12 +410,12 @@ section and record the answers in the register below.
 Management strategies are nodes, not a group, but they follow the same
 rules: the canonical strategy node is an OWL class (`rdfs:subClassOf` planned
 process and `has part some` per required part, never `owl:equivalentClass`),
-and its components are reification-layer individuals under `comp:`, linked by
+and its components are reification-layer individuals under `wcomp:`, linked by
 the annotation properties `warp:action` and `warp:component_of`.
 
 | Group | Predicates | Subject → object kinds | Polarity | Projects |
 |---|---|---|---|---|
-| causal | CAMO (`camo:causes`, `camo:prevents`, …) | class → class | `negated`: no triple | Existential subsumption, through the gate |
+| causal | WARP `WarpCausalPredicateEnum` (`warp:causes`, `warp:increases`, `warp:decreases`, `warp:inhibits`, …) | class → class | `negated`: no triple | Existential subsumption, through the gate (`inhibits` excluded from existential projection) |
 | interaction | RO (`RO:0002470`, …), reused | class → class | `negated`: no triple | Existential subsumption, through the gate |
 | recommendation | `suggested_to` (abstract) + `recommended_to_achieve`, `advised_against_for`, `suggested_for_consideration` | class → class | `guidance`; each `GuidanceEnum` value names its sub-property (`warp_subproperty`), and each sub-property its value (`warp:selected_by`) | **Nothing**, at any scope: deontic. The causal proposition a recommendation cites may project on its own if it passes the gate |
 | tolerance | `tolerates`, `prefers`, `intolerant_of`; `RO:0002303` reused | class → class; object kind varies by predicate (`check_tolerance.py`) | none | `has_habitat` only, through the gate. Ranges, optima, class values and curves never: measurements across populations, not class axioms |
@@ -407,10 +426,10 @@ the annotation properties `warp:action` and `warp:component_of`.
 Two entries in that table need their reason stated where someone will hit it:
 
 **The criteria object is the criteria set, not the concept.** The exported
-triple is `site:0412 warp:qualifies_as crit:degraded-area/fed-draft-1`, and the
+triple is `wsite:0412 warp:qualifies_as crit:degraded-area/fed-draft-1`, and the
 concept is recoverable through the set's `operationalizes`. Keeping the set in
-the object position is what stops the graph holding `site:0412 qualifies_as
-degraded_area` and `site:0412 does_not_qualify_as degraded_area` as a flat
+the object position is what stops the graph holding `wsite:0412 qualifies_as
+degraded_area` and `wsite:0412 does_not_qualify_as degraded_area` as a flat
 contradiction, when the two verdicts are about two different definitions. This
 is the only place where the exported object is not the annotated object.
 
@@ -434,7 +453,7 @@ makes the derivation's one-level flattening agree with the OWL.
 - no IRI is used as more than one kind of entity
 - no `xsd:date`, `xsd:gYear` or `xsd:duration` literal
 - every CURIE expands under a declared prefix, and nothing invented sits under
-  a real ontology's prefix (placeholders use `TODO:`)
+  a real ontology's prefix
 - no sentinel value was exported
 - every predicate in a relation triple is declared in `warp-relations.ttl` or
   comes from an upstream ontology
@@ -451,21 +470,22 @@ robot merge warp.owl.ttl warp-relations.ttl             | validate-profile --pro
 |---|---|
 | `nodes.ttl`, node classes in EL, with an ontology header | Built (`expand_nodes.py`) |
 | `warp.owl.ttl` | Built: `gen-owl`, then `clean_owl.py` (§9.1) |
-| `warp-relations.ttl` | Hand-maintained: the annotation properties, and every predicate WARP mints for the recommendation, tolerance, cost, implementation and criteria groups. Causal and interaction reuse CAMO and RO |
+| `warp-relations.ttl` | Hand-maintained: the annotation properties, and every predicate WARP mints for the causal, recommendation, tolerance, cost, implementation and criteria groups. Interaction reuses RO |
 | `statements.ttl` | Built (`export_rdf.py`) |
 | `axioms.ttl` | Built (`project_owl.py`); empty of axioms on the examples, by design |
 | `scales.ttl` | Built (`gen_vocab.py`) |
+| `appraisal_schemes.ttl` | Built (`gen_vocab.py --appraisal`), SKOS |
 | `check_owl.py` | In `make validate`; clean |
-| `make owl-check` | Skipped with a warning where `robot` is not on PATH. Direct ROBOT audit on 2026-11-24: logical layer passes EL; schema/relations fail DL, as does the pre-CAMO-upgrade schema. See TODOS §8.3 for undeclared annotations, property conflicts and a singleton intersection. |
+| `make owl-check` | `check_profiles.py`: the logical layer passes EL, the schema and relations pass DL. Without ROBOT it says the checks were not run; `--require` makes that a failure, and releases need it. |
 | `sites.ttl` | Built (`expand_nodes.py --sites`) |
 | `projects.ttl` | Built (`project_owl.py --projects`, from `derive_projects.py`) |
-| `local_terms.ttl`, `local_classes.ttl` | Built (`gen_vocab.py --local`); no class schemes yet, so no `local_classes.ttl` |
+| `local_terms.ttl`, `local_classes.ttl` | Built (`gen_vocab.py --local`); classes are in `local_classes.ttl` |
 | WARP IRIs for SEPIO's slots | **Done (Q13):** `slot_uri` in the profile; a SEPIO mapping file waits on SEPIO grounding its terms. SEPIO's own classes and slots still appear under `https://example.org/sepio-model/` in `warp.owl.ttl`, which carries the vendored schema as it is; `check_owl.py` refuses them in every data file. |
 
 ### 9.1 What `clean_owl.py` does
 
-There are eight jobs, each a function that reports
-every change, and each a candidate upstream issue (`TODOS.md`, "Upstream"):
+There are ten jobs, each a function that reports
+every change, most of them now with a fix upstream ([handoffs.md](handoffs.md), LinkML):
 
 | Job | Why |
 |---|---|
@@ -476,6 +496,8 @@ every change, and each a candidate upstream issue (`TODOS.md`, "Upstream"):
 | `declarations` | `gen-owl` uses `slot_uri` IRIs from `slot_usage` without declaring them; OWL 2 DL needs declarations |
 | `kind_conflicts` | same-named upstream attributes with different ranges (CAMO `id`, SEPIO `subtype`) come out as both object and datatype property |
 | `covering_axioms` | `owl:oneOf` on a named class (R15) |
+| `boolean_expressions` | removing a restriction can leave an intersection or union of one class or none, which is not OWL 2 DL |
+| `metadata_properties` | annotation properties are declared, and a schema annotation that shares an IRI with a data property moves to `<property>/schema_annotation` |
 | `relative_iris` | element metadata such as `status: Draft` comes out as a relative IRI |
 
 ## Checklist for a group's RDF and OWL
@@ -486,7 +508,7 @@ every change, and each a candidate upstream issue (`TODOS.md`, "Upstream"):
 - [ ] Object kind per predicate stated, and checked in a script where it varies
 - [ ] Projection answered, with its reason, in the register above
 - [ ] Any value another record will cite has an IRI, not a blank node
-- [ ] Scales registered in `vocab/scales.yaml`; units verified or `TODO:`
+- [ ] Scales registered in `vocab/scales.yaml`; units verified
 - [ ] Every term chosen by `docs/terminology.md`: an ontology term, else a register entry with its upstream status
 - [ ] Sentinel values listed in `clean_owl.py` and not exported
 - [ ] `check_owl.py` clean; `make owl-check` passes both profiles

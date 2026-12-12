@@ -17,9 +17,11 @@ import subset_schema as ss
 
 CONFIG = ROOT / "config" / "profiles.yaml"
 PROFILES = ROOT / "project" / "profiles"
-OPTIONAL = ["strategy_definitions", "site_definitions", "criteria_sets"]
+OPTIONAL = []
 SHARED_LISTS = {"id", "profile_version", "agents", "nodes", "node_definitions",
-                "assessments", "study_results", "documents"}
+                "assessments", "study_results", "documents",
+                # critical appraisal: core, since any evidence line may cite an appraisal
+                "studies", "study_links", "study_appraisals", "appraisal_schemes"}
 WARP = "https://w3id.org/ecoweaver/warp/"
 
 
@@ -51,7 +53,7 @@ def test_committed_profiles_are_current(tmp_path):
 
 
 def test_every_group_and_list_gives_the_whole_schema(schema):
-    """The closure misses nothing: all groups and lists keep every element."""
+    """The closure misses nothing: all groups keep every core element."""
     out, dropped = make(schema, ss.registry(schema), OPTIONAL)
     assert dropped == []
     for k in ("classes", "enums", "slots"):
@@ -61,15 +63,15 @@ def test_every_group_and_list_gives_the_whole_schema(schema):
 
 def test_causal_profile_keeps_only_the_core_and_causal(schema):
     out, dropped = make(schema, ["causal"])
-    assert set(out["classes"]["StatementSet"]["attributes"]) == SHARED_LISTS | {
+    assert set(out["classes"]["StatementSet"]["attributes"]) == {
         "causal_statements", "causal_propositions"}
+    assert "CoreSetMixin" in out["classes"]
+    assert set(out["classes"]["CoreSetMixin"]["attributes"]) == SHARED_LISTS
     assert "CausalStatement" in out["classes"] and "SynthesisAssessment" in out["classes"]
-    for gone in ("InteractionStatement", "CostStatement", "SiteDefinition", "CriteriaSet",
-                 "StrategyDefinition", "MonetaryAmount"):
-        assert gone not in out["classes"]
+    assert "InteractionStatement" not in out["classes"]
     assert "InteractionPredicateEnum" not in out["enums"]
-    assert "justified_by" not in out["slots"] and "scope" in out["slots"]
-    assert sorted(dropped) == sorted(set(ss.registry(schema)) - {"causal"})
+    assert "scope" in out["slots"]
+    assert sorted(dropped) == ["interaction"]
 
 
 def test_profile_changes_no_iri(schema):
@@ -88,31 +90,17 @@ def test_profile_errors(schema):
         make(schema, ["causal", "nonesuch"])
     with pytest.raises(ss.ProfileError, match="not optional lists"):
         make(schema, ["causal"], ["causal_statements"])
-    with pytest.raises(ss.ProfileError, match="criteria_sets"):
-        make(schema, ["criteria"])
-    make(schema, ["criteria"], ["criteria_sets", "site_definitions"])
 
 
 def test_relations_subset(schema):
-    rel, removed = ss.subset_relations(ss.DEFAULT_RELATIONS, schema,
-                                       sorted(set(ss.registry(schema)) - {"causal"}))
+    rel, removed = ss.subset_relations(ss.DEFAULT_RELATIONS, schema, ["interaction"])
     ops = {str(p) for p in rel.subjects(RDF.type, OWL.ObjectProperty)}
-    for gone in ("incurs_cost", "incurs_labour_cost", "suggested_to", "recommended_to_achieve",
-                 "qualifies_as", "does_not_qualify_as", "assessed_against", "tolerates",
-                 "carried_out_at"):
-        assert WARP + gone not in ops and WARP + gone in removed
+    assert WARP + "causes" in ops and WARP + "decreases" in ops
     assert (URIRef(WARP + "subject"), RDF.type, OWL.AnnotationProperty) in rel
-    assert not list(rel.triples((URIRef(WARP + "incurs_cost"), None, None)))
-
-
-def test_relations_keep_a_kept_groups_predicate_family(schema):
-    keep = {"causal", "recommendation"}
-    rel, removed = ss.subset_relations(ss.DEFAULT_RELATIONS, schema,
-                                       sorted(set(ss.registry(schema)) - keep))
-    ops = {str(p) for p in rel.subjects(RDF.type, OWL.ObjectProperty)}
-    for kept in ("suggested_to", "recommended_to_achieve", "advised_against_for",
-                 "suggested_for_consideration"):
-        assert WARP + kept in ops
+    # Dropping causal removes WARP's causal object properties
+    rel_no_causal, removed_causal = ss.subset_relations(ss.DEFAULT_RELATIONS, schema, ["causal"])
+    assert WARP + "decreases" in removed_causal
+    assert (URIRef(WARP + "decreases"), None, None) not in rel_no_causal
     full, none_removed = ss.subset_relations(ss.DEFAULT_RELATIONS, schema, [])
     assert none_removed == []
 

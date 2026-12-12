@@ -15,6 +15,7 @@
     <a class="l-camo" href="camo.html">CAMO annotators</a>
     <a class="l-advanced" href="advanced.html">Advanced</a>
     <a class="l-mechanic" href="mechanic.html">Mechanic</a>
+    <a class="l-map" href="schema-map.html">Schema map</a>
   </nav>
 </div></header>
 
@@ -127,13 +128,13 @@
     <p>Each statement links two things: the cause or actor, and what's affected. In WARP these are called <strong>nodes</strong>. One tip makes a big difference:</p>
     <div class="callout note">
       <strong class="t">Name the thing, not the change.</strong>
-      Write "garlic mustard population growth rate", not "decreased garlic mustard". Let the <em>relationship</em> carry the direction ("prevents", "causes"). That way a study finding an increase and a study finding a decrease meet on the same thing and can be compared.
+      Write "garlic mustard population growth rate", not "decreased garlic mustard". Let the <em>relationship</em> carry the direction ("decreases", "increases", "causes"). That way a study finding an increase and a study finding a decrease meet on the same thing and can be compared.
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>Instead of</th><th>Write</th></tr></thead>
       <tbody>
-        <tr><td>"bloodroot planting causes <em>less</em> garlic mustard"</td><td>planting bloodroot → <strong>prevents</strong> → garlic mustard population growth rate</td></tr>
-        <tr><td>"burning <em>increases</em> native forb cover"</td><td>prescribed burning → <strong>causes</strong> → native forb cover</td></tr>
+        <tr><td>"bloodroot planting causes <em>less</em> garlic mustard"</td><td>planting bloodroot → <strong>decreases</strong> → garlic mustard population growth rate</td></tr>
+        <tr><td>"burning <em>increases</em> native forb cover"</td><td>prescribed burning → <strong>increases</strong> → native forb cover</td></tr>
         <tr><td>"deer"</td><td>white-tailed deer population (if the statement is about the animals)</td></tr>
       </tbody>
     </table></div>
@@ -147,11 +148,13 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Relationship</th><th>Use it when the source says…</th></tr></thead>
       <tbody>
-        <tr><td><strong>causes</strong></td><td>A produces or increases B.</td></tr>
+        <tr><td><strong>causes</strong></td><td>A produces or brings about B.</td></tr>
+        <tr><td><strong>increases</strong></td><td>A raises the level, rate, abundance or magnitude of B.</td></tr>
+        <tr><td><strong>decreases</strong></td><td>A lowers the level, rate, abundance or magnitude of B.</td></tr>
         <tr><td><strong>contributes to</strong></td><td>A is one of several factors behind B.</td></tr>
         <tr><td><strong>enables</strong></td><td>A makes B possible or easier, but isn't enough on its own.</td></tr>
-        <tr><td><strong>prevents</strong></td><td>A reduces, blocks or inhibits B.</td></tr>
-        <tr><td><strong>disrupts</strong></td><td>A degrades or suppresses B.</td></tr>
+        <tr><td><strong>inhibits</strong></td><td>A blocks, suppresses or impedes the occurrence or progression of B.</td></tr>
+        <tr><td><strong>disrupts</strong></td><td>A degrades or interferes with B.</td></tr>
         <tr><td><strong>regulates</strong></td><td>A changes B, but the direction depends on circumstances.</td></tr>
         <tr><td><strong>mediates</strong></td><td>A is a step on the pathway by which something else affects B.</td></tr>
         <tr><td><strong>moderates</strong></td><td>A changes how strongly something else affects B.</td></tr>
@@ -229,11 +232,12 @@
       </tbody>
     </table></div>
     <p>If the source reports numbers (means, sample sizes, effect sizes), mention where to find them. You don't need to copy them out.</p>
+    <p>For a study, these six facts help whoever later judges how far it can be trusted. Answer what the methods section says, or "unclear": was there a control or comparison group? Were data collected before the treatment? Were treatments assigned at random? Did the researchers apply the treatment, or observe it? Were any plots or sites lost along the way? Were statistical tests used? You never rate a study yourself; trained appraisers do that, only for studies that enter a synthesis.</p>
   </section>
 
   <section id="question">
     <h2>Suggesting an open question</h2>
-    <p>You can suggest a question nobody has answered yet: something a practitioner wants to know, or a gap you've noticed. It's stored as an <strong>open question</strong>, keeps its place, and is automatically marked as answered once statements about it arrive. It goes back to being open if those statements are later removed.</p>
+    <p>You can suggest a question nobody has answered yet: something a practitioner wants to know, or a gap you've noticed. It's stored as an <strong>open question</strong>, keeps its place, and is marked as asserted once matching statements arrive; this does not mean the question has been scientifically settled. It goes back to being open if those statements are later removed.</p>
 <pre><span class="k">Title:</span> Question: &lt;the question in a few words&gt;
 
 <span class="k">The question:</span>                 <span class="c">e.g. "Does planting bloodroot typically suppress garlic mustard?"</span>
@@ -250,9 +254,9 @@
     <p>WARP treats practitioners and Indigenous knowledge holders as <strong>people making statements in their own right</strong>, not only as sources for other people's statements. If you've seen something in your own practice, you are the author of that statement, and it's recorded that way.</p>
     <div class="callout care">
       <strong class="t">Indigenous and community knowledge: please don't post it in a public issue unless it's yours to share openly.</strong>
-      GitHub issues are public and permanent. WARP records who holds a piece of knowledge, the community with authority over it, the consent it was shared under, and how it may be shared (open, with attribution, within the community only, or not beyond its original context). A statement from a knowledge holder or community member can't enter EcoWeaver without that information. If any of it applies, open an issue that only says you'd like to contribute community knowledge, and a maintainer will arrange a private route.
+      GitHub issues are public and permanent. WARP records who holds a piece of knowledge, the community with authority over it, the consent it was shared under, and how it may be shared (open, with attribution, within the community only, or not beyond its original context). A statement from a knowledge holder or community member can't enter EcoWeaver without that information. If any of it applies, wait until an agreed consent process, responsible person and private intake channel have been established. No private intake service is currently defined.
     </div>
-    <p>You can stay pseudonymous. Tell us how you'd like to be credited: a name, an ORCID, or a pseudonym.</p>
+    <p>The schema supports a name, an ORCID or a pseudonymous local identifier. Credit and any identity disclosure must be agreed with the contributor and, where applicable, the community authority.</p>
   </section>
 
   <section id="example">
@@ -279,11 +283,12 @@
 <span class="k">Compared with what?</span>          the same spot the year before
 <span class="k">Can this be shared openly?</span>    with attribution
 </pre>
-    <p>A maintainer turns this into a WARP statement. Because it's about one plot, it gets its own one-case proposition. When EcoWeaver later assesses the general idea "planting bloodroot <em>typically</em> suppresses garlic mustard", this observation is counted as weak, supporting evidence alongside any experiments.</p>
+    <p>In the proposed workflow, a maintainer would turn this into a WARP statement. Because it's about one plot, it gets its own one-case proposition. When EcoWeaver later assesses the general idea "planting bloodroot <em>typically</em> suppresses garlic mustard", this observation retains its own provenance. Its weight alongside experiments requires an explicit synthesis policy.</p>
   </section>
 
   <section id="next">
-    <h2>What happens next</h2>
+    <h2>Proposed intake workflow</h2>
+    <p>This is a proposed process, not a staffed intake service. Public suggestions can be filed using the <a href="https://github.com/timalamenciak/warp/issues/new?template=evidence-suggestion.yml">evidence suggestion form</a>.</p>
     <ol>
       <li><strong>A maintainer records it.</strong> They'll match your two things to EcoWeaver's existing nodes (or create new ones), and may ask about scope, wording or sharing.</li>
       <li><strong>It's checked.</strong> Automatic checks make sure every reference resolves, the right people are credited, and community knowledge carries its consent and sharing information.</li>
@@ -297,7 +302,7 @@
     <h2>Glossary</h2>
     <dl class="gloss">
       <dt>Node</dt><dd>One of the two "things" in a statement: a population, a management action, a measurable quantity.</dd>
-      <dt>Predicate</dt><dd>The relationship word: causes, prevents, eats.</dd>
+      <dt>Predicate</dt><dd>The relationship word: causes, increases, decreases, eats.</dd>
       <dt>Negated</dt><dd>A statement that something does <em>not</em> happen.</dd>
       <dt>Hedging</dt><dd>How cautiously the source words it: "reduces" versus "may be associated with".</dd>
       <dt>Evidence line</dt><dd>One argument for or against a proposition, built from evidence of one kind.</dd>
@@ -307,6 +312,6 @@
   </section>
 </main>
 </div>
-<footer>WARP 0.7.0 · <a href="camo.html">CAMO annotators</a> · Contributor guide · <a href="advanced.html">Advanced</a> · <a href="mechanic.html">Mechanic</a></footer>
+<footer>WARP 0.8.1 · <a href="camo.html">CAMO annotators</a> · Contributor guide · <a href="advanced.html">Advanced</a> · <a href="mechanic.html">Mechanic</a> · <a href="schema-map.html">Schema map</a></footer>
 </body>
 </html>

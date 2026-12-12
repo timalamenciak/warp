@@ -16,6 +16,9 @@ prefixes:
   - {prefix: GO, expansion: "http://purl.obolibrary.org/obo/GO_"}
   - {prefix: ENVO, expansion: "http://purl.obolibrary.org/obo/ENVO_"}
   - {prefix: NCBITaxon, expansion: "http://purl.obolibrary.org/obo/NCBITaxon_"}
+  - {prefix: AGRO, expansion: "http://purl.obolibrary.org/obo/AGRO_"}
+  - {prefix: term, expansion: "https://w3id.org/ecoweaver/warp/term/"}
+  - {prefix: UO, expansion: "http://purl.obolibrary.org/obo/UO_"}
   - {prefix: ELMO, expansion: "https://w3id.org/elmo/elmo_"}
   - {prefix: ecoskos, expansion: "https://w3id.org/ecoskos/ECOSKOS_"}
   - {prefix: OBA, expansion: "http://purl.obolibrary.org/obo/OBA_"}
@@ -25,8 +28,8 @@ prefixes:
   - {prefix: FLOPO, expansion: "http://purl.obolibrary.org/obo/FLOPO_"}
   - {prefix: CHEBI, expansion: "http://purl.obolibrary.org/obo/CHEBI_"}
   - {prefix: node, expansion: "https://w3id.org/causal-mosaic/node/"}
-  # Placeholder terms (decision D20). Any variable may be filled with a TODO:
-  # term while the real one is unverified; expand_nodes.py allows it everywhere.
+  # Unresolved terms. expand_nodes.py refuses them as fillers; the prefix stays
+  # declared so that the error can name one.
   - {prefix: TODO, expansion: "https://w3id.org/ecoweaver/warp/TODO/"}
   - {prefix: OBI, expansion: "http://purl.obolibrary.org/obo/OBI_"}
 
@@ -47,7 +50,7 @@ terms:
   - {id: "RO:0000057", label: has participant, kind: object_property}
   - {id: "RO:0002351", label: has member, kind: object_property}
   - {id: "RO:0000053", label: has characteristic, kind: object_property}
-  - {id: "RO:0002491", label: existence starts and ends during, kind: object_property}
+  - {id: "BFO:0000056", label: participates in, kind: object_property}
   - {id: "RO:0001025", label: located in, kind: object_property}
   - {id: "RO:0002233", label: has input, kind: object_property}
   - {id: "RO:0002092", label: happens during, kind: object_property}
@@ -105,7 +108,7 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, ecoskos]
+        allowed_prefixes: [PATO, ENVO, ecoskos]
         description: "Usually PATO:0000161 rate; also magnitude or duration terms."
       - name: process
         range: "BFO:0000015"
@@ -149,7 +152,7 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO, ecoskos]
+        allowed_prefixes: [ELMO, AGRO, ecoskos]
         description: "An ELMO conservation action term."
       - name: taxon
         range: "NCBITaxon:131567"
@@ -163,7 +166,7 @@ templates:
         - property: "RO:0000057"
           filler: {var: taxon}
     examples:
-      - "action=TODO:planting taxon=NCBITaxon:3472"
+      - "action=ELMO:3620601 taxon=NCBITaxon:3472"
 
   # ===========================================================================
   # Part A node shapes. Optional fillers (life stage, layer, intensity, value,
@@ -219,9 +222,11 @@ templates:
     description: >-
       As attribute_of_population, restricted to members at one life stage.
       Seedling survival and sapling growth are different nodes. Members are
-      organisms whose existence starts and ends during the stage, the usual
-      OBO way of naming a stage-specific organism. Example: survival of Picea
-      glauca at seedling stage.
+      organisms participating in the developmental or life-cycle stage
+      (BFO:0000056 participates in, domain continuant, range occurrent),
+      avoiding RO:0002491 (existence starts and ends during) because organisms
+      persist across life stages. Example: survival of Picea glauca at seedling
+      stage.
     camo_entity_type: taxon
     vars:
       - name: attribute
@@ -237,7 +242,7 @@ templates:
     name: "{attribute} of {taxon} population at {life_stage}"
     definition: >-
       The {attribute} of a population of organisms whose members are {taxon}
-      at the {life_stage}.
+      participating in the {life_stage}.
     equivalent_to:
       var: attribute
       restrictions:
@@ -249,7 +254,7 @@ templates:
                 filler:
                   var: taxon
                   restrictions:
-                    - property: "RO:0002491"
+                    - property: "BFO:0000056"
                       filler: {var: life_stage}
     examples:
       - "attribute=PATO:<survival> taxon=NCBITaxon:<Picea glauca> life_stage=PO:<seedling development stage>"
@@ -375,7 +380,7 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, ecoskos]
+        allowed_prefixes: [PATO, ENVO, ecoskos]
         description: "Usually PATO:0000161 rate."
       - name: process
         range: "BFO:0000015"
@@ -415,10 +420,10 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO, ecoskos]
+        allowed_prefixes: [ELMO, AGRO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term, ecoskos]
         description: "The taxon, environment or system acted on."
     name: "{action} of {target}"
     definition: "A {action} process acting on {target}."
@@ -437,17 +442,19 @@ templates:
       An intervention with a level: deer density reduction to 7.5 km-2;
       environmental flow with increased minimum flow. A numeric level has no
       ontology class: mint it under node: (deer density of 7.5 per km2) as a
-      subclass of the attribute it sets. The level is attached with has
-      characteristic; review whether it should instead characterize the
-      target's resulting state.
+      subclass of the attribute it sets. BFO caveat: RO:0000053 (has
+      characteristic) has domain independent continuant in BFO/RO while action
+      is a process (occurrent), so merging with BFO/RO makes this template
+      unsatisfiable; review alongside quality_of_process_of_population (BFO
+      2020 process profile or characterizing the target's resulting state).
     camo_entity_type: management_intervention
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO, ecoskos]
+        allowed_prefixes: [ELMO, AGRO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term, ecoskos]
       - name: level
         range: "PATO:0000001"
         allowed_prefixes: [PATO, OBA, node, ecoskos]
@@ -476,13 +483,13 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO, ecoskos]
+        allowed_prefixes: [ELMO, AGRO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term, ecoskos]
       - name: method
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO, CHEBI, NCBITaxon, node, ecoskos]
+        allowed_prefixes: [ENVO, CHEBI, NCBITaxon, node, term, ecoskos]
         description: "The material, agent or seed mix applied (an input of the action)."
     name: "{action} of {target} with {method}"
     definition: "A {action} process acting on {target} that has {method} as input."
@@ -506,10 +513,10 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO, ecoskos]
+        allowed_prefixes: [ELMO, AGRO, ecoskos]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node, ecoskos]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term, ecoskos]
       - name: timing
         range: "BFO:0000003"
         allowed_prefixes: [ENVO, PO, node, ecoskos]
@@ -560,7 +567,10 @@ templates:
     description: >-
       As disturbance_or_stressor, with an intensity in node identity (severe
       drought; Cu and Ni at a stated concentration). Numeric intensities are
-      minted under node:, as for intervention levels.
+      minted under node:, as for intervention levels. BFO caveat: RO:0000053
+      (has characteristic) has domain independent continuant in BFO/RO while
+      process is an occurrent; review alongside quality_of_process_of_population
+      (BFO 2020 process profile).
     camo_entity_type: environmental_process
     vars:
       - name: process
@@ -620,11 +630,11 @@ templates:
         range: "BFO:0000003"
         allowed_prefixes: [PO, UBERON, ecoskos]
     name: "{taxon} at {life_stage}"
-    definition: "An organism of {taxon} whose existence starts and ends during the {life_stage}."
+    definition: "An organism of {taxon} participating in the {life_stage}."
     equivalent_to:
       var: taxon
       restrictions:
-        - property: "RO:0002491"
+        - property: "BFO:0000056"
           filler: {var: life_stage}
     examples:
       - "taxon=NCBITaxon:<Clinostomus elongatus> life_stage=UBERON:<embryo stage>"
@@ -711,7 +721,7 @@ templates:
         allowed_prefixes: [TO, FLOPO, PATO, OBA, ecoskos]
       - name: value
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, ecoskos]
+        allowed_prefixes: [PATO, ENVO, ecoskos]
     name: "{value} {trait}"
     definition: "The trait {trait} with value {value}."
     equivalent_to:
@@ -742,7 +752,7 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO, ecoskos]
+        allowed_prefixes: [PATO, ENVO, ecoskos]
         description: "pH, temperature, salinity, wetness, water potential, velocity."
       - name: material
         range: "BFO:0000040"
@@ -758,7 +768,7 @@ templates:
     refinements: [depth, season]
     examples:
       - "quality=PATO:0000146 material=ENVO:00002006 (temperature of liquid water)"
-      - "quality=TODO:ph material=ENVO:00001998 depth={min: 0, max: 15, unit: TODO:unit_centimetre}"
+      - "quality=PATO:0001842 material=ENVO:00001998 depth={min: 0, max: 15, unit: UO:0000015}"
 
   # ===========================================================================
   # 0.7.0 templates whose OWL does not come from a class expression.

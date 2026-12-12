@@ -1,0 +1,25 @@
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix term: <https://w3id.org/ecoweaver/warp/term/> .
+
+obo:IAO_0000115 a owl:AnnotationProperty .
+
+<https://w3id.org/ecoweaver/warp/ontology/local_classes> a owl:Ontology ;
+    rdfs:label "WARP local classes" ;
+    owl:versionInfo "warp-local-terms/2" .
+
+term:example_native_seed_mix_a a owl:Class ;
+    rdfs:label "illustrative native seed mix A"@en ;
+    obo:IAO_0000115 "The class of seed mixtures designated mix A in WARP's synthetic strategy example. It is a scenario-specific input, not a named commercial mixture or a claim about the composition of any real seed mixture."@en ;
+    rdfs:comment "Local by design, not upstreamed: An explicitly synthetic scenario-specific class, not a missing general ontology term."@en ;
+    rdfs:subClassOf obo:BFO_0000040 .
+
+term:example_weedy_vegetation a owl:Class ;
+    rdfs:label "illustrative vegetation designated as weeds"@en ;
+    obo:IAO_0000115 "The class of vegetation designated unwanted in WARP's synthetic strategy example. The designation is local to that scenario, not an intrinsic property of a species or a universal category of weeds."@en ;
+    rdfs:comment "Local by design, not upstreamed: An explicitly synthetic scenario-specific designation, not a missing general ontology term."@en ;
+    rdfs:subClassOf obo:BFO_0000040 .
+
+obo:BFO_0000040 a owl:Class .
+

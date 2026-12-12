@@ -7,7 +7,7 @@ classes:
   occurrent: BFO:0000003
   cellular organisms: NCBITaxon:131567
 relations:
-  existence starts and ends during: RO:0002491
+  participates in: BFO:0000056
 vars:
   taxon: '''cellular organisms'''
   life_stage: '''occurrent'''
@@ -17,12 +17,12 @@ name:
   - taxon
   - life_stage
 def:
-  text: An organism of %s whose existence starts and ends during the %s.
+  text: An organism of %s participating in the %s.
   vars:
   - taxon
   - life_stage
 equivalentTo:
-  text: '%s and (''existence starts and ends during'' some %s)'
+  text: '%s and (''participates in'' some %s)'
   vars:
   - taxon
   - life_stage

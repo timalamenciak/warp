@@ -17,9 +17,14 @@ The gate. A proposition projects only when ALL of these hold:
   2. negated is false. A null result is not a relation.
   3. every statement grouped under it has `modality: observed`. An inferred
      or anticipated statement is a derivation or a forecast, not a report.
-  4. at least one SynthesisAssessment supports it (direction `supports`). One
-     statement is a source's view; an axiom is WARP's, and the assessment is
-     where that judgement is made.
+  4. at least one SynthesisAssessment supports it (direction `supports`,
+     neither `very_low`/`not_assessed` strength nor `conflicting` balance)
+     and no SynthesisAssessment disputes it. One statement is a source's view;
+     an axiom is WARP's, and the assessment is where that judgement is made.
+  5. neither the proposition nor its grouped statements carry spatial,
+     contextual, or dose scoping (`place`, `context`, `ecosystem_context`,
+     `dose`, `dose_level`), which cannot be expressed in an unconditional
+     OWL 2 EL `subClassOf (p some Y)` axiom.
 
 Then the group's projection function, if it has one, decides the axiom. A
 group with none projects nothing, which is the default (PROJECTIONS below).
@@ -52,13 +57,16 @@ import warp_schema as ws  # noqa: E402
 
 AXIOMS_ONTOLOGY = URIRef("https://w3id.org/ecoweaver/warp/ontology/axioms")
 PROJECTS_ONTOLOGY = URIRef("https://w3id.org/ecoweaver/warp/ontology/projects")
-LOCATED_IN = URIRef("http://purl.obolibrary.org/obo/RO_0001025")       # located in (checked, ENVO import)
+OCCURS_IN = URIRef("http://purl.obolibrary.org/obo/BFO_0000066")        # BFO occurs in (occurrent -> independent continuant / site)
 TERM_REPLACED_BY = URIRef("http://purl.obolibrary.org/obo/IAO_0100001")
 PERIOD_START = URIRef("https://w3id.org/ecoweaver/warp/period_start")
 PERIOD_END = URIRef("https://w3id.org/ecoweaver/warp/period_end")
 NODES_ONTOLOGY = URIRef("https://w3id.org/ecoweaver/warp/ontology/nodes")
 DERIVED_FROM = URIRef("https://w3id.org/ecoweaver/warp/derived_from")
-GATE_VERSION = "warp-projection-gate/1"
+GATE_VERSION = "warp-projection-gate/2"
+WEAK_STRENGTHS = frozenset({"very_low", "not_assessed"})
+SCOPING_SLOTS = ("place", "context", "ecosystem_context", "dose", "dose_level")
+NON_EXISTENTIAL_PREDICATES = frozenset({"inhibits"})
 
 
 # --- projection functions, per group --------------------------------------------
@@ -67,6 +75,8 @@ GATE_VERSION = "warp-projection-gate/1"
 # an empty list when this proposition has nothing to project.
 
 def existential(pj, group, prop):
+    if prop.get("predicate") in NON_EXISTENTIAL_PREDICATES:
+        return []
     p = pj.predicate_iri(group, prop)
     if p is None:
         return []
@@ -119,7 +129,22 @@ class Projector:
         not_observed = [s for s in members if (statements.get(s) or {}).get("modality") != "observed"]
         if not_observed:
             reasons.append(f"{len(not_observed)} of {len(members)} statement(s) not modality observed")
-        if not any(a.get("direction") == "supports" for a in assessments.get(prop["id"], [])):
+        scoping = sorted({
+            slot for rec in [prop] + [statements.get(s) or {} for s in members]
+            for slot in SCOPING_SLOTS if rec.get(slot)
+        })
+        if scoping:
+            reasons.append(f"scoped by {', '.join(scoping)} (cannot project as unconditional universal axiom)")
+        prop_assessments = assessments.get(prop["id"], [])
+        if any(a.get("direction") == "disputes" for a in prop_assessments):
+            reasons.append("disputed by a SynthesisAssessment")
+        supporting = [
+            a for a in prop_assessments
+            if a.get("direction") == "supports"
+            and a.get("strength") not in WEAK_STRENGTHS
+            and a.get("evidence_balance") != "conflicting"
+        ]
+        if not supporting:
             reasons.append("no supporting SynthesisAssessment")
         return reasons
 
@@ -190,18 +215,19 @@ def project_individuals(pj, sets):
     (decision D17), the implementation group's logical-layer output. It comes
     from the derivation rule (derive_projects.py), not from the gate: the
     project is an occurrent, `rdf:type` its strategy (or action) class,
-    located in (RO:0001025) its site individual, with its period's
+    occurring in (BFO:0000066) its site individual, with its period's
     normalized bounds. Superseded project IRIs are deprecated."""
     import warp_time
     from rdflib.namespace import XSD
     g = Graph()
-    for p in ("proj", "site", "node"):
-        g.bind(p, pj.pm[p])
+    for p in ("proj", "wsite", "node", "BFO"):
+        if p in pj.pm:
+            g.bind(p, pj.pm[p])
     g.bind("warp", "https://w3id.org/ecoweaver/warp/")
     g.add((PROJECTS_ONTOLOGY, RDF.type, OWL.Ontology))
     g.add((PROJECTS_ONTOLOGY, RDFS.label, Literal("WARP projects (individuals)")))
     g.add((PROJECTS_ONTOLOGY, OWL.imports, NODES_ONTOLOGY))
-    g.add((LOCATED_IN, RDF.type, OWL.ObjectProperty))
+    g.add((OCCURS_IN, RDF.type, OWL.ObjectProperty))
     group = next((x for x in pj.groups if x["group"] == "implementation"), None)
     if group is None:
         return g, 0
@@ -214,7 +240,7 @@ def project_individuals(pj, sets):
             g.add((proj, RDF.type, strategy))
             g.add((strategy, RDF.type, OWL.Class))
             g.add((site, RDF.type, OWL.NamedIndividual))
-            g.add((proj, LOCATED_IN, site))
+            g.add((proj, OCCURS_IN, site))
             g.add((proj, RDFS.label, Literal(p.get("propositionText", p["about_project"]))))
             period = p.get("period") or {}
             if period.get("start"):

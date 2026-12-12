@@ -38,7 +38,7 @@ def term(tid, **extra):
     return t
 
 
-PLACES = {"id": "places", "label": "Places", "prefix": "place", "kind": "concept"}
+PLACES = {"id": "places", "label": "Places", "prefix": "wplace", "kind": "concept"}
 ACTIONS = {"id": "actions", "label": "Actions", "prefix": "term", "kind": "class"}
 
 
@@ -46,25 +46,31 @@ ACTIONS = {"id": "actions", "label": "Actions", "prefix": "term", "kind": "class
 
 def test_register_prefixes_are_warp_spaces_in_the_profile(pm):
     for prefix in gen_vocab.REGISTER_PREFIXES:
-        assert pm[prefix] == f"{WARP}{prefix}/"
+        assert pm[prefix].startswith(WARP) and pm[prefix].endswith("/")
 
 
 def test_committed_register_loads_and_covers_every_local_place(pm):
     index = gen_vocab.register_index(gen_vocab.load_register(LOCAL, pm))
+    assert index
     used = set()
-    for f in EXAMPLES.glob("*_statements.yaml"):
-        for stmts in load_yaml(f).values():
-            for s in stmts if isinstance(stmts, list) else []:
-                if isinstance(s, dict):
-                    used.update(p for p in s.get("place") or [] if p.startswith("place:"))
+    for folder in (EXAMPLES, ROOT / "extensions" / "examples"):
+        if not folder.exists():
+            continue
+        for f in folder.glob("*_statements.yaml"):
+            for stmts in load_yaml(f).values():
+                for s in stmts if isinstance(stmts, list) else []:
+                    if isinstance(s, dict):
+                        used.update(p for p in s.get("place") or [] if p.startswith("wplace:"))
     assert used
     assert {PLACE + p.split(":", 1)[1] for p in used} <= set(index)
 
 
-def test_criteria_concepts_stay_where_the_enum_points(pm, schemaview):
+def test_criteria_concepts_stay_where_the_enum_points(pm):
+    from linkml_runtime.utils.schemaview import SchemaView
+    full_sv = SchemaView(str(ROOT / "src" / "warp" / "schema" / "extensions" / "warp_full.yaml"))
     index = gen_vocab.register_index(gen_vocab.load_register(LOCAL, pm))
-    for pv in schemaview.get_enum("CriteriaConceptEnum").permissible_values.values():
-        iri = schemaview.expand_curie(pv.meaning)
+    for pv in full_sv.get_enum("CriteriaConceptEnum").permissible_values.values():
+        iri = full_sv.expand_curie(pv.meaning)
         assert index[iri]["kind"] == "concept"
 
 
@@ -82,7 +88,7 @@ def test_generated_local_terms_are_current(pm):
 # --- generation ------------------------------------------------------------------------
 
 def test_concepts_are_skos_and_classes_are_owl(tmp_path, pm):
-    d = write_scheme(tmp_path / "local", "places", PLACES, [term("plains"), term("north_plains", broader="place:plains")])
+    d = write_scheme(tmp_path / "local", "places", PLACES, [term("plains"), term("north_plains", broader="wplace:plains")])
     write_scheme(d, "actions", ACTIONS, [term("hand_seeding", broader="ELMO:0000001",
                                              upstream={"target": "ELMO", "status": "to_request"})])
     concepts, classes = gen_vocab.build_local_graphs(gen_vocab.load_register(d, pm), pm)
@@ -109,7 +115,7 @@ def test_external_broader_is_a_broad_match(tmp_path, pm):
     assert (URIRef(PLACE + "plains"), SKOS.broadMatch, URIRef(pm["wd"] + "Q1")) in concepts
 
 
-def test_accepted_terms_are_deprecated_and_replaced(tmp_path, pm):
+def test_accepted_terms_keep_stable_iris_and_mapping(tmp_path, pm):
     up = {"target": "Wikidata", "status": "accepted", "replaced_by": "wd:Q1"}
     d = write_scheme(tmp_path / "local", "places", PLACES, [term("plains", upstream=up)])
     write_scheme(d, "actions", ACTIONS, [term("hand_seeding", broader="ELMO:0000001",
@@ -117,11 +123,11 @@ def test_accepted_terms_are_deprecated_and_replaced(tmp_path, pm):
                                                        "replaced_by": "ELMO:0000002"})])
     concepts, classes = gen_vocab.build_local_graphs(gen_vocab.load_register(d, pm), pm)
     plains, seed = URIRef(PLACE + "plains"), URIRef(TERM + "hand_seeding")
-    assert (plains, OWL.deprecated, Literal(True)) in concepts
+    assert (plains, OWL.deprecated, Literal(True)) not in concepts
     assert (plains, gen_vocab.TERM_REPLACED_BY, URIRef(pm["wd"] + "Q1")) in concepts
     assert (plains, SKOS.exactMatch, URIRef(pm["wd"] + "Q1")) in concepts
-    assert (seed, OWL.deprecated, Literal(True)) in classes
-    assert not list(classes.triples((seed, RDFS.subClassOf, None)))  # no logical axioms once deprecated
+    assert (seed, OWL.deprecated, Literal(True)) not in classes
+    assert list(classes.triples((seed, RDFS.subClassOf, None)))  # local class remains usable
 
 
 def test_generated_files_pass_the_owl_lint(tmp_path, pm):
@@ -158,7 +164,7 @@ def test_generated_files_pass_the_owl_lint(tmp_path, pm):
     (PLACES, [term("x", upstream={"status": "to_request", "target": "W", "replaced_by": "wd:Q1"})],
      "only for status accepted"),
     (PLACES, [term("x", upstream={"status": "not_checked", "owner": "me"})], "unknown upstream field"),
-    (PLACES, [term("x", broader="place:missing")], "not registered"),
+    (PLACES, [term("x", broader="wplace:missing")], "not registered"),
 ])
 def test_malformed_register_is_refused(tmp_path, pm, scheme, terms, message):
     d = write_scheme(tmp_path / "local", "bad", scheme, terms)
@@ -185,11 +191,11 @@ def place_errors(schemaview, register_dir, place):
 
 
 @pytest.mark.parametrize("place, message", [
-    (["place:plains"], None),
+    (["wplace:plains"], None),
     (["https://w3id.org/ecoweaver/warp/place/plains"], None),
-    (["place:unregistered"], "not in the register"),
+    (["wplace:unregistered"], "not in the register"),
     (["https://w3id.org/ecoweaver/warp/place/unregistered"], "not in the register"),
-    (["place:old_plains"], "deprecated"),
+    (["wplace:old_plains"], None),
     (["wd:Q1"], None),                                                # not a local IRI
 ])
 def test_local_terms_must_be_registered_and_current(schemaview, register_dir, place, message):

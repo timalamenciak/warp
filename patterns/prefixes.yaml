@@ -1,4 +1,5 @@
 # GENERATED. Pass to dosdp-tools with --prefixes.
+AGRO: http://purl.obolibrary.org/obo/AGRO_
 BFO: http://purl.obolibrary.org/obo/BFO_
 CHEBI: http://purl.obolibrary.org/obo/CHEBI_
 ECOCORE: http://purl.obolibrary.org/obo/ECOCORE_
@@ -16,5 +17,7 @@ RO: http://purl.obolibrary.org/obo/RO_
 TO: http://purl.obolibrary.org/obo/TO_
 TODO: https://w3id.org/ecoweaver/warp/TODO/
 UBERON: http://purl.obolibrary.org/obo/UBERON_
+UO: http://purl.obolibrary.org/obo/UO_
 ecoskos: https://w3id.org/ecoskos/ECOSKOS_
 node: https://w3id.org/causal-mosaic/node/
+term: https://w3id.org/ecoweaver/warp/term/

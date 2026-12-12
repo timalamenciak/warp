@@ -28,25 +28,24 @@ either end optional (not both) and `min <= max`.
 3. **A scale** (`scale:`), when the number is a position on a source's own
    scale rather than a physical quantity. EIVE reaction values (0 to 10) are
    an example: `range: {min: 5.9, max: 7.7, unit: scale:eive-1.0-reaction}`.
-4. **A `TODO:` placeholder** when the term has not been verified. Placeholders
-   are listed in `TODOS.md` and replaced as terms are verified.
+
+There is no placeholder unit: an unverified one is an error. Keep the source's
+wording in `original_text` until a term is verified.
 
 **One quantity, one IRI.** Site area and cost scale must use the same IRI for
 the hectare, or nothing aggregates. These are the units the examples use:
 
 | Quantity | Use | Status |
 |---|---|---|
-| hectare | `TODO:unit_hectare` | Not verified offline. Candidates: a UO term, else QUDT `unit:HA`. |
-| person-day (labour effort) | `TODO:unit_person_day` | Not verified offline. UO has no person-day that we know of; check QUDT. |
-| pH | `TODO:unit_pH` | Not verified offline. Candidate: the UO pH term. |
-| centimetre (depth) | `TODO:unit_centimetre` | Not verified offline. Candidate: the UO centimetre term. |
-
-Replace a placeholder everywhere at once (search the repository for it), so
-the one-IRI rule keeps holding.
+| hectare | `UO:0010010` | Verified in OLS, December 2026. |
+| labour effort | `UO:0000032` (hour) | No person-day term was found in UO. Record hours, and say in `original_text` what the source gave. |
+| pH | `UO:0000196` | Verified. |
+| centimetre (depth) | `UO:0000015` | Verified. |
+| degree Celsius | `UO:0000027` | Verified. |
 
 **A count is not a unit.** "46 protected areas" is a `Count`:
-`{value: 46, entity: TODO:protected_area}`. `entity` names the kind of thing
-counted (a node, an ENVO term, or a placeholder). Writing
+`{value: 46, entity: ENVO:01001567}`. `entity` names the kind of thing
+counted (a node or an ENVO term). Writing
 `{value: 46, unit: protected_area}` would claim that "protected area" is a
 unit of measurement.
 
@@ -116,10 +115,10 @@ Work down this list and stop at the first that has the place:
      `tgn:<id>`.
 4. **An ENVO ecoregion individual**, for an ecoregion as such (ENVO has the
    WWF ecoregions as named individuals): `ENVO:<number>`.
-5. **A local concept**, failing all of these: `place:<slug>`, registered in
+5. **A local concept**, failing all of these: `wplace:<slug>`, registered in
    `vocab/local/places.yaml` with a label, a definition, the place it nests
    inside (`broader`) where known, and its upstream status
-   (`docs/terminology.md`). `check_values.py` refuses a `place:` IRI that is
+   (`docs/terminology.md`). `check_values.py` refuses a `wplace:` IRI that is
    not registered. Use this rather than inventing a Wikidata QID.
 
 For Indigenous territories, prefer the IRI the nation itself uses or
@@ -165,10 +164,16 @@ Every prefix an example uses is declared in `warp.yaml`. WARP's own spaces:
 | `scale:` | `…/warp/scale/` | source scales and their values |
 | `place:` | `…/warp/place/` | locally minted places (`vocab/local/places.yaml`) |
 | `term:` | `…/warp/term/` | local OWL classes no ontology has yet (`vocab/local/`) |
-| `TODO:` | `…/warp/TODO/` | placeholders for unverified terms |
+| `TODO:` | `…/warp/TODO/` | unresolved terms: refused in data |
 
-`…` is `https://w3id.org/ecoweaver`. **Placeholders always use `TODO:`.**
-`TODO:planting` can never be mistaken for an ELMO term; `ELMO:TODO_planting`
-can, and in Turtle it is indistinguishable from a real one.
-`check_values.py` refuses a placeholder under a real prefix, and a
-non-numeric ID under an OBO prefix.
+Critical appraisal records ([appraisal.md](appraisal.md)) have no prefix of
+their own; they use `warp:` paths: `warp:study/<document>/s<n>` (studies),
+`warp:studylink/<n>`, `warp:appraisal/<study>/<appraiser or consensus>` and
+`warp:scheme/<tool>/<version>` (appraisal schemes, whose criteria and
+questions are SKOS concepts under `<scheme>/criterion/…` and
+`<scheme>/question/…`).
+
+`…` is `https://w3id.org/ecoweaver`. `check_values.py`
+refuses every unresolved placeholder, under `TODO:` or under a real prefix
+(`ELMO:TODO_planting`, which in Turtle is indistinguishable from a real
+term), and a non-numeric ID under an OBO prefix.

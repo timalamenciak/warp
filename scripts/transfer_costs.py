@@ -14,11 +14,11 @@ are never modified.
 
 The rule (config/cost_transfer/<rule>.yaml) declares the target place, price
 year and currency, a price index table per currency, exchange rates, a
-regional labour rate per person-day, and per cost category whether it is
+regional labour rate per unit of effort, and per cost category whether it is
 re-priced, indexed or left unchanged:
 
   - reprice (labour): when the source gives effort in the labour rate's unit
-    (person-days), the amount is effort x the regional rate, rather than a
+    (labour hours in rule 2), the amount is effort x the regional rate, rather than a
     scaled dollar total; without such effort, it falls back to index.
   - index: amount x index[target year] / index[price year], in the source
     currency, then converted at the exchange rate.
@@ -107,9 +107,9 @@ def transfer(source, rule):
     effort = [e for e in q.get("effort") or [] if labour and e.get("unit") == labour.get("unit")]
 
     if treatment == "reprice" and effort:
-        days = sum(e["value"] for e in effort)
-        value = days * labour["rate"]
-        steps.append(f"labour re-priced from effort: {days:g} person-days x {labour['rate']:g} "
+        units = sum(e["value"] for e in effort)
+        value = units * labour["rate"]
+        steps.append(f"labour re-priced from effort: {units:g} {labour['unit']} x {labour['rate']:g} "
                      f"{rule['target_currency']} ({rule['target_place']}, {rule['target_price_year']})")
         derived_from = None
     else:
@@ -122,8 +122,17 @@ def transfer(source, rule):
             raise TransferRefused("amount has no price_year")
         value, currency, year = float(amount["value"]), amount["currency"], amount["price_year"]
         if treatment == "reprice":
-            steps.append("no effort in person-days to re-price: indexed instead")
+            steps.append("no effort in the labour rate's unit to re-price: indexed instead")
         if treatment in ("index", "reprice"):
+            adj = amount.get("adjustment")
+            base_year = amount.get("adjustment_base_year")
+            if adj == "discounted":
+                raise TransferRefused("discounted amount cannot be indexed without explicit undiscounting")
+            if adj == "inflation":
+                if base_year is None:
+                    raise TransferRefused("amount is already inflation-adjusted without adjustment_base_year")
+                year = base_year
+                steps.append(f"indexed from adjustment_base_year {base_year} to avoid double-adjustment")
             value = index_amount(value, currency, year, rule, steps)
             indexed = True
         value, conversion = convert(value, currency, rule, steps)
@@ -142,7 +151,7 @@ def transfer(source, rule):
     local = sid.split(":", 1)[-1]
     rid = slug(rule["id"])
     new_id = f"stmt:transfer/{rid}/{local}"
-    return {
+    out = {
         "id": new_id,
         "type": "CostStatement",
         "subject": source["subject"],
@@ -150,6 +159,7 @@ def transfer(source, rule):
         "object": source["object"],
         "scope": source.get("scope"),
         "modality": "inferred",
+        "assertion_method": "automatic",
         "place": [rule["target_place"]],
         "statementText": (f"{source.get('statementText', sid)} Re-stated for {rule['target_place']} in "
                           f"{rule['target_price_year']} {rule['target_currency']} under {rule['id']}."),
@@ -164,9 +174,13 @@ def transfer(source, rule):
                                               "type": "EcoContribution", "role": "annotator",
                                               "contributor": ECOWEAVER}]},
         "hasEvidenceLines": [{"id": f"warp:el/transfer/{rid}/{local}", "type": "EcoEvidenceLine",
-                              "evidence_type": "modeling_simulation", "directionOfEvidenceProvided": "supports",
+                              "evidence_type": "modeling_simulation", "assertion_method": "automatic",
+                              "directionOfEvidenceProvided": "supports",
                               "evidence_item_refs": [sid]}],
     }
+    if source.get("care"):
+        out["care"] = copy.deepcopy(source["care"])
+    return out
 
 
 def run(sets, selection, rule):
@@ -196,7 +210,7 @@ def build_set(sets, selection, rule, schema=dp.DEFAULT_SCHEMA):
     derived, refused = run(sets, selection, rule)
     out = {
         "id": f"warp:statementset/cost-transfers-{slug(rule['id'])}",
-        "profile_version": sets[0].get("profile_version", "0.7.0") if sets else "0.7.0",
+        "profile_version": sets[0].get("profile_version", "0.8.1") if sets else "0.8.1",
         "agents": [{"id": ECOWEAVER, "type": "EcoAgent", "name": "EcoWeaver synthesis pipeline",
                     "subtype": "software", "agent_kind": "synthesis_pipeline"}],
         "cost_statements": derived,
