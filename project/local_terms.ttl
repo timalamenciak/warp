@@ -1,12 +1,15 @@
 @prefix concept: <https://w3id.org/ecoweaver/warp/concept/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix place: <https://w3id.org/ecoweaver/warp/place/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
+obo:IAO_0100001 a owl:AnnotationProperty .
+
 <https://w3id.org/ecoweaver/warp/ontology/local_terms> a owl:Ontology ;
     rdfs:label "WARP local terms" ;
-    owl:versionInfo "warp-local-terms/1" .
+    owl:versionInfo "warp-local-terms/2" .
 
 concept:degraded_area a skos:Concept ;
     skos:definition "An area whose ecological condition is judged, under some named and versioned definition, to have declined relative to a reference."@en ;
@@ -21,32 +24,46 @@ concept:effective_restoration a skos:Concept ;
     skos:prefLabel "effective restoration"@en .
 
 place:europe a skos:Concept ;
+    obo:IAO_0100001 <http://www.wikidata.org/entity/Q46> ;
     skos:definition "Europe, as the region a European indicator-value source covers in the tolerance example."@en ;
-    skos:editorialNote "Upstream: Wikidata; status not_checked."@en ;
+    skos:editorialNote "Upstream: Wikidata; status accepted."@en ;
+    skos:exactMatch <http://www.wikidata.org/entity/Q46> ;
     skos:inScheme place:local-places ;
     skos:prefLabel "Europe"@en .
 
+place:illustrative-project-x-site a skos:Concept ;
+    skos:definition "The fictional location designated project X in the synthetic cost example; no real coordinates or geographic identity are asserted."@en ;
+    skos:editorialNote "Local by design, not upstreamed: A fictional scenario-specific location, not a missing geographic term."@en ;
+    skos:inScheme place:local-places ;
+    skos:prefLabel "illustrative project X site"@en .
+
 place:mediterranean-coastal-israel a skos:Concept ;
     skos:definition "The Mediterranean coastal region of Israel, where the cost example's invasive Acacia saligna control was carried out."@en ;
-    skos:editorialNote "Upstream: Wikidata; status not_checked."@en ;
+    skos:editorialNote "Local by design, not upstreamed: Source-scoped coastal region without a specified boundary; the country and coast are broader or different entities, so no exact replacement is asserted."@en ;
     skos:inScheme place:local-places ;
     skos:prefLabel "Mediterranean coastal Israel"@en .
 
+place:milk-river-drainage a skos:Concept ;
+    skos:definition "The source-scoped Milk River drainage region referenced by the Mountain Sucker recovery-strategy example; no inferred boundary is asserted."@en ;
+    skos:editorialNote "Local by design, not upstreamed: Source-scoped region; a river entity or a generic administrative region is not an exact replacement."@en ;
+    skos:inScheme place:local-places ;
+    skos:prefLabel "Milk River drainage as used by the recovery-strategy example"@en .
+
 place:northern-great-plains a skos:Concept ;
     skos:definition "The northern part of the North American Great Plains, as the tolerance and cost examples use it."@en ;
-    skos:editorialNote "Upstream: Wikidata; status not_checked."@en ;
+    skos:editorialNote "Local by design, not upstreamed: Source-scoped northern region without a specified boundary; the whole Great Plains is broader, so no exact replacement is asserted."@en ;
     skos:inScheme place:local-places ;
     skos:prefLabel "northern Great Plains"@en .
 
 place:nwpl-great-plains a skos:Concept ;
     skos:definition "The Great Plains region of the US National Wetland Plant List, the region a wetland indicator status rating applies to in the tolerance example."@en ;
-    skos:editorialNote "Upstream: no target chosen; status not_checked."@en ;
+    skos:editorialNote "Local by design, not upstreamed: NWPL-specific regionalization; retain its source identity rather than equating it to a generic geographic region."@en ;
     skos:inScheme place:local-places ;
     skos:prefLabel "National Wetland Plant List Great Plains region"@en .
 
 place:nwpl-midwest a skos:Concept ;
     skos:definition "The Midwest region of the US National Wetland Plant List, the region a wetland indicator status rating applies to in the tolerance example."@en ;
-    skos:editorialNote "Upstream: no target chosen; status not_checked."@en ;
+    skos:editorialNote "Local by design, not upstreamed: NWPL-specific regionalization; retain its source identity rather than equating it to a generic geographic region."@en ;
     skos:inScheme place:local-places ;
     skos:prefLabel "National Wetland Plant List Midwest region"@en .
 
@@ -57,7 +74,9 @@ concept:criteria-concepts a skos:ConceptScheme ;
 
 place:local-places a skos:ConceptScheme ;
     skos:hasTopConcept place:europe,
+        place:illustrative-project-x-site,
         place:mediterranean-coastal-israel,
+        place:milk-river-drainage,
         place:northern-great-plains,
         place:nwpl-great-plains,
         place:nwpl-midwest ;

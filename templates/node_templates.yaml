@@ -16,6 +16,9 @@ prefixes:
   - {prefix: GO, expansion: "http://purl.obolibrary.org/obo/GO_"}
   - {prefix: ENVO, expansion: "http://purl.obolibrary.org/obo/ENVO_"}
   - {prefix: NCBITaxon, expansion: "http://purl.obolibrary.org/obo/NCBITaxon_"}
+  - {prefix: AGRO, expansion: "http://purl.obolibrary.org/obo/AGRO_"}
+  - {prefix: term, expansion: "https://w3id.org/ecoweaver/warp/term/"}
+  - {prefix: UO, expansion: "http://purl.obolibrary.org/obo/UO_"}
   - {prefix: ELMO, expansion: "https://w3id.org/elmo/elmo_"}
   - {prefix: OBA, expansion: "http://purl.obolibrary.org/obo/OBA_"}
   - {prefix: UBERON, expansion: "http://purl.obolibrary.org/obo/UBERON_"}
@@ -24,8 +27,8 @@ prefixes:
   - {prefix: FLOPO, expansion: "http://purl.obolibrary.org/obo/FLOPO_"}
   - {prefix: CHEBI, expansion: "http://purl.obolibrary.org/obo/CHEBI_"}
   - {prefix: node, expansion: "https://w3id.org/causal-mosaic/node/"}
-  # Placeholder terms (decision D20). Any variable may be filled with a TODO:
-  # term while the real one is unverified; expand_nodes.py allows it everywhere.
+  # Unresolved terms. expand_nodes.py refuses them as fillers; the prefix stays
+  # declared so that the error can name one.
   - {prefix: TODO, expansion: "https://w3id.org/ecoweaver/warp/TODO/"}
   - {prefix: OBI, expansion: "http://purl.obolibrary.org/obo/OBI_"}
 
@@ -104,7 +107,7 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ENVO]
         description: "Usually PATO:0000161 rate; also magnitude or duration terms."
       - name: process
         range: "BFO:0000015"
@@ -148,7 +151,7 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, AGRO]
         description: "An ELMO conservation action term."
       - name: taxon
         range: "NCBITaxon:131567"
@@ -162,7 +165,7 @@ templates:
         - property: "RO:0000057"
           filler: {var: taxon}
     examples:
-      - "action=TODO:planting taxon=NCBITaxon:3472"
+      - "action=ELMO:3620601 taxon=NCBITaxon:3472"
 
   # ===========================================================================
   # Part A node shapes. Optional fillers (life stage, layer, intensity, value,
@@ -374,7 +377,7 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ENVO]
         description: "Usually PATO:0000161 rate."
       - name: process
         range: "BFO:0000015"
@@ -414,10 +417,10 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, AGRO]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term]
         description: "The taxon, environment or system acted on."
     name: "{action} of {target}"
     definition: "A {action} process acting on {target}."
@@ -443,10 +446,10 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, AGRO]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term]
       - name: level
         range: "PATO:0000001"
         allowed_prefixes: [PATO, OBA, node]
@@ -475,13 +478,13 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, AGRO]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term]
       - name: method
         range: "BFO:0000040"
-        allowed_prefixes: [ENVO, CHEBI, NCBITaxon, node]
+        allowed_prefixes: [ENVO, CHEBI, NCBITaxon, node, term]
         description: "The material, agent or seed mix applied (an input of the action)."
     name: "{action} of {target} with {method}"
     definition: "A {action} process acting on {target} that has {method} as input."
@@ -505,10 +508,10 @@ templates:
     vars:
       - name: action
         range: "BFO:0000015"
-        allowed_prefixes: [ELMO]
+        allowed_prefixes: [ELMO, AGRO]
       - name: target
         range: "BFO:0000040"
-        allowed_prefixes: [NCBITaxon, ENVO, node]
+        allowed_prefixes: [NCBITaxon, ENVO, node, term]
       - name: timing
         range: "BFO:0000003"
         allowed_prefixes: [ENVO, PO, node]
@@ -710,7 +713,7 @@ templates:
         allowed_prefixes: [TO, FLOPO, PATO, OBA]
       - name: value
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ENVO]
     name: "{value} {trait}"
     definition: "The trait {trait} with value {value}."
     equivalent_to:
@@ -741,7 +744,7 @@ templates:
     vars:
       - name: quality
         range: "PATO:0000001"
-        allowed_prefixes: [PATO]
+        allowed_prefixes: [PATO, ENVO]
         description: "pH, temperature, salinity, wetness, water potential, velocity."
       - name: material
         range: "BFO:0000040"
@@ -757,7 +760,7 @@ templates:
     refinements: [depth, season]
     examples:
       - "quality=PATO:0000146 material=ENVO:00002006 (temperature of liquid water)"
-      - "quality=TODO:ph material=ENVO:00001998 depth={min: 0, max: 15, unit: TODO:unit_centimetre}"
+      - "quality=PATO:0001842 material=ENVO:00001998 depth={min: 0, max: 15, unit: UO:0000015}"
 
   # ===========================================================================
   # 0.7.0 templates whose OWL does not come from a class expression.

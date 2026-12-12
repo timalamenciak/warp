@@ -50,7 +50,7 @@ departures from the plan: `docs/proposals/warp-0.8-appraisal.md`.
   `derive_appraisals.py` (`warp-design-prefill/1`, `warp-ceecat-0.3/1`,
   `warp-appraisal-overall/1`). Proposals sit beside the appraiser's ratings
   and never replace them.
-- No derived ID changed. The committed derived files of the earlier
+- The appraisal work changed no derived ID. The committed derived files of the earlier
   examples differ only in `profile_version`.
 
 ### Checks, reports, RDF
@@ -83,6 +83,52 @@ departures from the plan: `docs/proposals/warp-0.8-appraisal.md`.
   `docs/predicate-groups.md`, `docs/values.md` and the HTML guides updated.
 - TODOS §1.1 to §1.3 updated: the scheme chosen and modelled, the certainty
   grade decision, and the open questions for CEECAT's authors and CEE.
+
+### Backlog work (`docs/todo-execution-plan.md`, packages P1 to P8)
+
+Every item of the old `TODOS.md` that did not need a person. What is left is
+in `TODOS.md` (who does what), `docs/decisions.md` (choices, each with a
+recommendation) and `docs/handoffs.md` (drafts for people outside).
+
+- **Schema.** `assertion_method` on `EcoStatement` and `EcoEvidenceLine`
+  (manual or automatic); `source_reported_certainty` (the source's own grade,
+  unconverted); `EcoRecordMetadata` gains `annotation_confidence`,
+  `annotation_notes` and `review_flags`; `EcoStudy` gains reported study
+  metadata (datasets, data reuse, period, coordinates, country, duration,
+  source design, sample size, sampling effort). Contribution roles map to CRO,
+  and appraisal criteria to SEVCO 3.0 (close or related, never exact), with
+  definitions paraphrased from Konno et al. 2024.
+- **No unresolved terms.** `TODO:` placeholders are now errors wherever they
+  appear, and no slot or template variable allows them. Examples use verified
+  NCBITaxon, ENVO, ELMO, AGRO, PATO and UO terms (`config/verified-terms.yaml`),
+  registered local classes (`vocab/local/illustrative-classes.yaml`) or source
+  text. `kramer1995_statements.yaml` no longer defines
+  `node:tidal_restoration_of_marsh`, which has no verified action term.
+- **Vocabulary.** `warp-scales/2`: EIVE reaction is continuous, without WARP's
+  five bins; soil texture classes carry no rank. `warp-local-terms/2`: when a
+  term is accepted upstream the local IRI stays valid and gains a mapping,
+  rather than being deprecated. Places reviewed one by one.
+- **Rules.** `warp-prop-identity/5` and `warp-rosetta/3` keep the capitals of
+  proper names and say "reduces", not "prevents", of a measured quantity; the
+  identity key is unchanged. `warp-cost-transfer/2` prices labour by the hour
+  (`UO:0000032`), because no verified person-day unit exists.
+- **Derived IDs that changed.** Two strategy cost propositions, because their
+  place is now `place:illustrative-project-x-site` and place is part of the
+  key: `9797650932b3` and `b8a8f3da7637` became `30b7a37a8805` and
+  `8096b55d8ac7`. Three transferred cost statements, because the rule version
+  is in their ID: `warp-cost-transfer-1/…` became `warp-cost-transfer-2/…`.
+- **OWL.** `clean_owl.py` repairs the generator output that broke OWL DL, and
+  `check_profiles.py` runs ROBOT's EL and DL profile checks on any platform.
+- **Tools.** `build.py` (the build without make), `find_term.py`,
+  `merge_statements.py`, `report_study_candidates.py` (suggests links, never
+  makes them), `report_terminology.py` (fails on unresolved terms) and
+  `export_outputs.py` (four prototype outputs, driven by
+  `config/output-policy.example.yaml`). The derivation
+  scripts refuse to overwrite an authored file. `report_target2.py` now requires `--policy`, and stops on mixed area
+  units or a treated area larger than its site.
+- **Documentation.** `docs/execution-guide.md`, `docs/release-checklist.md`, an
+  evidence-suggestion issue template, and HTML guides corrected against the
+  schema. The CAMO page's side-by-side edge now validates against CAMO 0.10.0.
 
 ## 0.7.0 (unreleased)
 

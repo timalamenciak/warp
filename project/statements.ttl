@@ -1,7 +1,8 @@
 @prefix ECO: <http://purl.obolibrary.org/obo/ECO_> .
+@prefix ENVO: <http://purl.obolibrary.org/obo/ENVO_> .
 @prefix IAO: <http://purl.obolibrary.org/obo/IAO_> .
 @prefix RO: <http://purl.obolibrary.org/obo/RO_> .
-@prefix TODO: <https://w3id.org/ecoweaver/warp/TODO/> .
+@prefix UO: <http://purl.obolibrary.org/obo/UO_> .
 @prefix camo: <https://w3id.org/camo/> .
 @prefix causal_mosaic: <https://w3id.org/causal-mosaic/> .
 @prefix doc: <https://w3id.org/ecoweaver/warp/doc/> .
@@ -159,7 +160,7 @@ warp:end_upper_bound a owl:AnnotationProperty ;
 
 prop:question-road-salt-spring-salamander a warp:CausalProposition ;
     warp:identity_key "causal|node:road_salt_application|prevents|node:abundance_of_spring_salamander|affirmed|contingent" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:object node:abundance_of_spring_salamander ;
     warp:predicate camo:prevents ;
     warp:propositionText "Does road salt application reduce Spring Salamander abundance? The recovery strategy says its impact cannot be properly assessed (TODO check wording)." ;
@@ -192,7 +193,7 @@ warp:start_upper_bound a owl:AnnotationProperty ;
 
 <https://w3id.org/ecoweaver/warp/statementset/cost-example> a warp:StatementSet .
 
-<https://w3id.org/ecoweaver/warp/statementset/cost-transfers-warp-cost-transfer-1> a warp:StatementSet .
+<https://w3id.org/ecoweaver/warp/statementset/cost-transfers-warp-cost-transfer-2> a warp:StatementSet .
 
 <https://w3id.org/ecoweaver/warp/statementset/implementation-example> a warp:StatementSet .
 
@@ -933,27 +934,27 @@ warp:start_upper_bound a owl:AnnotationProperty ;
     warp:date_upper_bound "2026-10-28T00:00:00Z"^^xsd:dateTime ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#author> .
 
-<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/inpa-wattle-cost-author> a warp:EcoContribution ;
+<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/inpa-wattle-cost-author> a warp:EcoContribution ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/ecoweaver-synthesis> ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#author> .
 
-<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/inpa-wattle-cost-record> a warp:EcoContribution ;
+<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/inpa-wattle-cost-record> a warp:EcoContribution ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/ecoweaver-synthesis> ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#annotator> .
 
-<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour-author> a warp:EcoContribution ;
+<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour-author> a warp:EcoContribution ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/ecoweaver-synthesis> ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#author> .
 
-<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour-record> a warp:EcoContribution ;
+<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour-record> a warp:EcoContribution ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/ecoweaver-synthesis> ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#annotator> .
 
-<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-total-author> a warp:EcoContribution ;
+<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-total-author> a warp:EcoContribution ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/ecoweaver-synthesis> ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#author> .
 
-<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-total-record> a warp:EcoContribution ;
+<https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-total-record> a warp:EcoContribution ;
     warp:contributor <https://w3id.org/ecoweaver/warp/agent/ecoweaver-synthesis> ;
     warp:role <https://w3id.org/ecoweaver/warp/ContributionRoleEnum#annotator> .
 
@@ -1366,19 +1367,19 @@ doc:provincial-definition a warp:EcoDocument ;
     warp:strengthOfEvidenceProvided <https://w3id.org/ecoweaver/warp/EvidenceStrengthEnum#weak> ;
     warp:targetProposition prop:question-tidal-restoration-aedes-dorsalis .
 
-<https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-1/inpa-wattle-cost> a warp:EcoEvidenceLine ;
+<https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-2/inpa-wattle-cost> a warp:EcoEvidenceLine ;
     warp:directionOfEvidenceProvided <https://w3id.org/ecoweaver/warp/EvidenceDirectionEnum#supports> ;
     warp:evidence_item_refs stmt:inpa-wattle-cost ;
     warp:evidence_type <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#modeling_simulation> ;
     warp:targetProposition prop:5e77695b6702 .
 
-<https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour> a warp:EcoEvidenceLine ;
+<https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour> a warp:EcoEvidenceLine ;
     warp:directionOfEvidenceProvided <https://w3id.org/ecoweaver/warp/EvidenceDirectionEnum#supports> ;
     warp:evidence_item_refs stmt:land-trust-strategy-follow-up-labour ;
     warp:evidence_type <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#modeling_simulation> ;
     warp:targetProposition prop:76daefe75c6e .
 
-<https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-1/land-trust-strategy-total> a warp:EcoEvidenceLine ;
+<https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-2/land-trust-strategy-total> a warp:EcoEvidenceLine ;
     warp:directionOfEvidenceProvided <https://w3id.org/ecoweaver/warp/EvidenceDirectionEnum#supports> ;
     warp:evidence_item_refs stmt:land-trust-strategy-total ;
     warp:evidence_type <https://w3id.org/ecoweaver/warp/WarpEvidenceTypeEnum#modeling_simulation> ;
@@ -1412,13 +1413,13 @@ doc:provincial-definition a warp:EcoDocument ;
 prop:2526825eea7e a warp:CostProposition ;
     warp:derived_from_statements stmt:practitioner-drill-vs-plugs ;
     warp:identity_key "cost|node:drill_seeding_native_grassland_mix|costs_relative_to|node:planting_plugs_native_grassland|affirmed|contingent|place=[\"place:northern-great-plains\"]|predicate_qualifiers.phase=\"initial\"|predicate_qualifiers.reporting_level=null" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:planting_plugs_native_grassland ;
     warp:place place:northern-great-plains ;
     warp:predicate warp:costs_relative_to ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/2526825eea7e/predicate_qualifiers> ;
-    warp:propositionText "Sometimes, drill seeding of a native grassland mix costs relative to Planting native grassland plugs." ;
+    warp:propositionText "Sometimes, drill seeding of a native grassland mix costs relative to planting native grassland plugs." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:drill_seeding_native_grassland_mix .
@@ -1429,7 +1430,7 @@ prop:2526825eea7e a warp:CostProposition ;
 prop:2541d8c17181 a warp:CostProposition ;
     warp:derived_from_statements stmt:agency-c-removal-maintenance ;
     warp:identity_key "cost|node:manual_removal_of_acacia_saligna|incurs_cost|total|affirmed|assertional|place=[\"place:mediterranean-coastal-israel\"]|predicate_qualifiers.phase=\"maintenance\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place place:mediterranean-coastal-israel ;
@@ -1447,18 +1448,36 @@ prop:2541d8c17181 a warp:CostProposition ;
 prop:2812c13c41fc a warp:RecommendationProposition ;
     warp:derived_from_statements stmt:ms-09-rec ;
     warp:identity_key "recommendation|node:water_conservation_measures_milk_river|suggested_to|node:maintained_habitat_quantity_of_mountain_sucker_milk_river|affirmed|contingent|predicate_qualifiers.guidance=\"do\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:maintained_habitat_quantity_of_mountain_sucker_milk_river ;
     warp:predicate warp:recommended_to_achieve ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/2812c13c41fc/predicate_qualifiers> ;
-    warp:propositionText "Sometimes, do: Water management and conservation measures in the Milk River drainage, for Maintained habitat quantity and quality for Mountain Sucker, Milk River." ;
+    warp:propositionText "Sometimes, do: water management and conservation measures in the Milk River drainage, for maintained habitat quantity and quality for Mountain Sucker, Milk River." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:water_conservation_measures_milk_river .
 
 <https://w3id.org/ecoweaver/warp/prop/2812c13c41fc/predicate_qualifiers> a warp:RecommendationQualifiers ;
     warp:guidance <https://w3id.org/ecoweaver/warp/GuidanceEnum#do> .
+
+prop:30b7a37a8805 a warp:CostProposition ;
+    warp:derived_from_statements stmt:land-trust-strategy-total ;
+    warp:identity_key "cost|node:strategy-f38f3a2661ee|incurs_cost|total|affirmed|assertional|place=[\"place:illustrative-project-x-site\"]|predicate_qualifiers.phase=\"whole_project\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
+    warp:negated false ;
+    warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
+    warp:place place:illustrative-project-x-site ;
+    warp:predicate warp:incurs_total_cost ;
+    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/30b7a37a8805/predicate_qualifiers> ;
+    warp:propositionText "In a particular case, earthworks then seeding then mowing incurs total cost." ;
+    warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
+    warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
+    warp:subject node:strategy-f38f3a2661ee .
+
+<https://w3id.org/ecoweaver/warp/prop/30b7a37a8805/predicate_qualifiers> a warp:CostIdentityQualifiers ;
+    warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#whole_project> ;
+    warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> .
 
 <https://w3id.org/ecoweaver/warp/prop/5e77695b6702/predicate_qualifiers> a warp:CostIdentityQualifiers ;
     warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#whole_project> ;
@@ -1478,7 +1497,7 @@ prop:71e3dff9f480 a warp:ImplementationProposition ;
     warp:object site:0517 ;
     warp:period <https://w3id.org/ecoweaver/warp/prop/71e3dff9f480/period> ;
     warp:predicate warp:carried_out_at ;
-    warp:propositionText "In a particular case, earthworks then seeding then mowing was carried out at Site 0517." ;
+    warp:propositionText "In a particular case, earthworks then seeding then mowing was carried out at site 0517." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:status_by_claimant <https://w3id.org/ecoweaver/warp/prop/71e3dff9f480/status_by_claimant/0> ;
@@ -1490,7 +1509,7 @@ prop:71e3dff9f480 a warp:ImplementationProposition ;
     warp:statement stmt:land-trust-0517 .
 
 <https://w3id.org/ecoweaver/warp/prop/71e3dff9f480/area_by_claimant/0/area> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "25"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/prop/71e3dff9f480/period> a warp:Period ;
@@ -1510,6 +1529,24 @@ prop:71e3dff9f480 a warp:ImplementationProposition ;
     warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#follow_up> ;
     warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> .
 
+prop:8096b55d8ac7 a warp:CostProposition ;
+    warp:derived_from_statements stmt:land-trust-strategy-follow-up-labour ;
+    warp:identity_key "cost|node:strategy-f38f3a2661ee|incurs_cost|labour|affirmed|assertional|place=[\"place:illustrative-project-x-site\"]|predicate_qualifiers.phase=\"follow_up\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
+    warp:negated false ;
+    warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#labour> ;
+    warp:place place:illustrative-project-x-site ;
+    warp:predicate warp:incurs_labour_cost ;
+    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/8096b55d8ac7/predicate_qualifiers> ;
+    warp:propositionText "In a particular case, earthworks then seeding then mowing incurs labour cost." ;
+    warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
+    warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
+    warp:subject node:strategy-f38f3a2661ee .
+
+<https://w3id.org/ecoweaver/warp/prop/8096b55d8ac7/predicate_qualifiers> a warp:CostIdentityQualifiers ;
+    warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#follow_up> ;
+    warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> .
+
 <https://w3id.org/ecoweaver/warp/prop/80f68139f485/predicate_qualifiers> a warp:CostIdentityQualifiers ;
     warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#initial> ;
     warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> .
@@ -1517,7 +1554,7 @@ prop:71e3dff9f480 a warp:ImplementationProposition ;
 prop:8c9fe6c7764a a warp:CostProposition ;
     warp:derived_from_statements stmt:fwc-invasive-program ;
     warp:identity_key "cost|node:herbicide_mechanical_control_invasive_plants_florida_pa|incurs_cost|total|affirmed|assertional|place=[\"ISO3166-2:US-FL\"]|predicate_qualifiers.phase=\"maintenance\"|predicate_qualifiers.reporting_level=\"program\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place <https://www.iso.org/obp/ui/#iso:code:3166:US-FL> ;
@@ -1531,24 +1568,6 @@ prop:8c9fe6c7764a a warp:CostProposition ;
 <https://w3id.org/ecoweaver/warp/prop/8c9fe6c7764a/predicate_qualifiers> a warp:CostIdentityQualifiers ;
     warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#maintenance> ;
     warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#program> .
-
-prop:9797650932b3 a warp:CostProposition ;
-    warp:derived_from_statements stmt:land-trust-strategy-follow-up-labour ;
-    warp:identity_key "cost|node:strategy-f38f3a2661ee|incurs_cost|labour|affirmed|assertional|place=[\"TODO:place_project_x_site\"]|predicate_qualifiers.phase=\"follow_up\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
-    warp:negated false ;
-    warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#labour> ;
-    warp:place TODO:place_project_x_site ;
-    warp:predicate warp:incurs_labour_cost ;
-    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/9797650932b3/predicate_qualifiers> ;
-    warp:propositionText "In a particular case, earthworks then seeding then mowing incurs labour cost." ;
-    warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
-    warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
-    warp:subject node:strategy-f38f3a2661ee .
-
-<https://w3id.org/ecoweaver/warp/prop/9797650932b3/predicate_qualifiers> a warp:CostIdentityQualifiers ;
-    warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#follow_up> ;
-    warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> .
 
 prop:98c90f1839c7 a warp:CriteriaProposition ;
     warp:derived_from_statements stmt:ecoweaver-project-0517-effective ;
@@ -1608,7 +1627,7 @@ prop:98c90f1839c7 a warp:CriteriaProposition ;
     warp:statement stmt:land-trust-0412 .
 
 <https://w3id.org/ecoweaver/warp/prop/agreement-0412/area_by_claimant/0/area> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "42"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/prop/agreement-0412/area_by_claimant/1> a warp:ClaimantArea ;
@@ -1617,7 +1636,7 @@ prop:98c90f1839c7 a warp:CriteriaProposition ;
     warp:statement stmt:funder-0412 .
 
 <https://w3id.org/ecoweaver/warp/prop/agreement-0412/area_by_claimant/1/area> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "40"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/prop/agreement-0412/external_ids/0> a warp:ExternalId ;
@@ -1645,24 +1664,6 @@ prop:98c90f1839c7 a warp:CriteriaProposition ;
     warp:statement stmt:land-trust-0412 ;
     warp:status <https://w3id.org/ecoweaver/warp/ImplementationStatusEnum#in_progress> .
 
-prop:b8a8f3da7637 a warp:CostProposition ;
-    warp:derived_from_statements stmt:land-trust-strategy-total ;
-    warp:identity_key "cost|node:strategy-f38f3a2661ee|incurs_cost|total|affirmed|assertional|place=[\"TODO:place_project_x_site\"]|predicate_qualifiers.phase=\"whole_project\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
-    warp:negated false ;
-    warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
-    warp:place TODO:place_project_x_site ;
-    warp:predicate warp:incurs_total_cost ;
-    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/b8a8f3da7637/predicate_qualifiers> ;
-    warp:propositionText "In a particular case, earthworks then seeding then mowing incurs total cost." ;
-    warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
-    warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
-    warp:subject node:strategy-f38f3a2661ee .
-
-<https://w3id.org/ecoweaver/warp/prop/b8a8f3da7637/predicate_qualifiers> a warp:CostIdentityQualifiers ;
-    warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#whole_project> ;
-    warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> .
-
 <https://w3id.org/ecoweaver/warp/prop/bbc212383aad/predicate_qualifiers> a warp:CriteriaIdentityQualifiers ;
     warp:assessed_period <https://w3id.org/ecoweaver/warp/prop/bbc212383aad/predicate_qualifiers/assessed_period> ;
     warp:criteria_set <https://w3id.org/ecoweaver/warp/criteria/effective-restoration/fed-draft-1> .
@@ -1678,12 +1679,12 @@ prop:b8a8f3da7637 a warp:CostProposition ;
 prop:c34ece72a226 a warp:RecommendationProposition ;
     warp:derived_from_statements stmt:burn-avoid-agency ;
     warp:identity_key "recommendation|node:prescribed_burning_of_grassland|suggested_to|node:decrease_in_shrub_cover_in_grassland|affirmed|prototypical|predicate_qualifiers.guidance=\"avoid\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:decrease_in_shrub_cover_in_grassland ;
     warp:predicate warp:advised_against_for ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/c34ece72a226/predicate_qualifiers> ;
-    warp:propositionText "Typically, avoid: Prescribed burning of grassland, for Decrease in shrub cover in grassland." ;
+    warp:propositionText "Typically, avoid: prescribed burning of grassland, for decrease in shrub cover in grassland." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:prescribed_burning_of_grassland .
@@ -1706,13 +1707,13 @@ prop:c34ece72a226 a warp:RecommendationProposition ;
 prop:e4c87fd740d3 a warp:CostProposition ;
     warp:derived_from_statements stmt:inpa-wattle-cost ;
     warp:identity_key "cost|node:cut_treat_acacia_saligna_coastal_reserves|incurs_cost|total|affirmed|assertional|place=[\"place:mediterranean-coastal-israel\"]|predicate_qualifiers.phase=\"whole_project\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place place:mediterranean-coastal-israel ;
     warp:predicate warp:incurs_total_cost ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/e4c87fd740d3/predicate_qualifiers> ;
-    warp:propositionText "In a particular case, cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas incurs total cost." ;
+    warp:propositionText "In a particular case, Cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas incurs total cost." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:cut_treat_acacia_saligna_coastal_reserves .
@@ -2427,7 +2428,7 @@ stmt:agency-c-removal-initial-1 a warp:CostStatement ;
     warp:scale <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-initial-1/predicate_qualifiers/scale/0> .
 
 <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-initial-1/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "100"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-initial-1/recordMetadata> a warp:EcoRecordMetadata ;
@@ -2456,7 +2457,7 @@ stmt:agency-c-removal-initial-2 a warp:CostStatement ;
     warp:scale <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-initial-2/predicate_qualifiers/scale/0> .
 
 <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-initial-2/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "50"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-initial-2/recordMetadata> a warp:EcoRecordMetadata ;
@@ -2484,7 +2485,7 @@ stmt:agency-c-removal-maintenance a warp:CostStatement ;
     warp:scale <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-maintenance/predicate_qualifiers/scale/0> .
 
 <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-maintenance/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "100"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/agency-c-removal-maintenance/recordMetadata> a warp:EcoRecordMetadata ;
@@ -2793,7 +2794,6 @@ stmt:eive-taxon-r a warp:ToleranceStatement ;
     warp:response <https://w3id.org/ecoweaver/warp/ToleranceResponseEnum#occurrence> .
 
 <https://w3id.org/ecoweaver/warp/statement/eive-taxon-r/predicate_qualifiers/class_value> a warp:ScaledValue ;
-    warp:concept <https://w3id.org/ecoweaver/warp/scale/eive-1.0-reaction/6-8> ;
     warp:scale scale:eive-1.0-reaction ;
     warp:value "6.8" .
 
@@ -2826,7 +2826,7 @@ stmt:flora-bogr-ph a warp:ToleranceStatement ;
 <https://w3id.org/ecoweaver/warp/statement/flora-bogr-ph/predicate_qualifiers/range> a warp:QuantityRange ;
     warp:max "8.0"^^xsd:float ;
     warp:min "6.5"^^xsd:float ;
-    warp:unit TODO:unit_pH .
+    warp:unit UO:0000196 .
 
 <https://w3id.org/ecoweaver/warp/statement/flora-bogr-ph/recordMetadata> a warp:EcoRecordMetadata ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/flora-bogr-ph-annotation> .
@@ -2881,7 +2881,7 @@ stmt:flora-spartina-habitat a warp:ToleranceStatement ;
     warp:status <https://w3id.org/ecoweaver/warp/ImplementationStatusEnum#in_progress> .
 
 <https://w3id.org/ecoweaver/warp/statement/funder-0412/predicate_qualifiers/area_treated> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "40"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/funder-0412/predicate_qualifiers/external_ids/0> a warp:ExternalId ;
@@ -2930,11 +2930,11 @@ stmt:fwc-invasive-program a warp:CostStatement ;
     warp:scale <https://w3id.org/ecoweaver/warp/statement/fwc-invasive-program/predicate_qualifiers/scale/0> .
 
 <https://w3id.org/ecoweaver/warp/statement/fwc-invasive-program/predicate_qualifiers/count/0> a warp:Count ;
-    warp:entity TODO:protected_area ;
+    warp:entity ENVO:01001567 ;
     warp:value 46 .
 
 <https://w3id.org/ecoweaver/warp/statement/fwc-invasive-program/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "69996"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/fwc-invasive-program/recordMetadata> a warp:EcoRecordMetadata ;
@@ -2964,7 +2964,7 @@ stmt:hsi-y-temperature a warp:ToleranceStatement ;
 <https://w3id.org/ecoweaver/warp/statement/hsi-y-temperature/predicate_qualifiers/range> a warp:QuantityRange ;
     warp:max "26"^^xsd:float ;
     warp:min "5"^^xsd:float ;
-    warp:unit TODO:unit_degree_celsius .
+    warp:unit UO:0000027 .
 
 <https://w3id.org/ecoweaver/warp/statement/hsi-y-temperature/predicate_qualifiers/response_curve/0> a warp:CurvePoint ;
     warp:suitability "0.0"^^xsd:float ;
@@ -2993,7 +2993,7 @@ stmt:hsi-y-temperature a warp:ToleranceStatement ;
     warp:scale <https://w3id.org/ecoweaver/warp/statement/inpa-wattle-cost/predicate_qualifiers/scale/0> .
 
 <https://w3id.org/ecoweaver/warp/statement/inpa-wattle-cost/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "600"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/inpa-wattle-cost/recordMetadata> a warp:EcoRecordMetadata ;
@@ -3064,7 +3064,7 @@ stmt:hsi-y-temperature a warp:ToleranceStatement ;
     warp:status <https://w3id.org/ecoweaver/warp/ImplementationStatusEnum#in_progress> .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-0412/predicate_qualifiers/area_treated> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "42"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-0412/predicate_qualifiers/external_ids/0> a warp:ExternalId ;
@@ -3089,7 +3089,7 @@ stmt:hsi-y-temperature a warp:ToleranceStatement ;
     warp:status <https://w3id.org/ecoweaver/warp/ImplementationStatusEnum#maintained> .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-0517/predicate_qualifiers/area_treated> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "25"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-0517/predicate_qualifiers/period> a warp:Period ;
@@ -3109,7 +3109,7 @@ stmt:hsi-y-temperature a warp:ToleranceStatement ;
     warp:scale <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-follow-up-labour/predicate_qualifiers/scale/0> .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-follow-up-labour/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "42"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-follow-up-labour/recordMetadata> a warp:EcoRecordMetadata ;
@@ -3123,7 +3123,7 @@ stmt:hsi-y-temperature a warp:ToleranceStatement ;
     warp:scale <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-total/predicate_qualifiers/scale/0> .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-total/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+    warp:unit UO:0010010 ;
     warp:value "42"^^xsd:float .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-total/recordMetadata> a warp:EcoRecordMetadata ;
@@ -3136,7 +3136,7 @@ stmt:ms-09-causal a warp:CausalStatement ;
     warp:modality <https://w3id.org/ecoweaver/warp/ModalityEnum#anticipated> ;
     warp:object node:habitat_quantity_of_mountain_sucker_milk_river ;
     warp:original_text "TODO: verbatim wording of Table 4, approach 9" ;
-    warp:place TODO:place_milk_river_drainage ;
+    warp:place place:milk-river-drainage ;
     warp:predicate camo:prevents ;
     warp:proposition prop:c16be9de6aa6 ;
     warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/ms-09-causal/recordMetadata> ;
@@ -3154,7 +3154,7 @@ stmt:ms-09-rec a warp:RecommendationStatement ;
     warp:modality <https://w3id.org/ecoweaver/warp/ModalityEnum#anticipated> ;
     warp:object node:maintained_habitat_quantity_of_mountain_sucker_milk_river ;
     warp:original_text "TODO: verbatim wording of Table 4, approach 9" ;
-    warp:place TODO:place_milk_river_drainage ;
+    warp:place place:milk-river-drainage ;
     warp:predicate warp:recommended_to_achieve ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/ms-09-rec/predicate_qualifiers> ;
     warp:proposition prop:2812c13c41fc ;
@@ -3191,7 +3191,7 @@ stmt:ms-11-causal a warp:CausalStatement ;
     warp:modality <https://w3id.org/ecoweaver/warp/ModalityEnum#anticipated> ;
     warp:object node:abundance_of_mountain_sucker_milk_river ;
     warp:original_text "TODO: verbatim wording of Table 4, approach 11" ;
-    warp:place TODO:place_milk_river_drainage ;
+    warp:place place:milk-river-drainage ;
     warp:predicate camo:prevents ;
     warp:proposition prop:4f9905a0d7a2 ;
     warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/ms-11-causal/recordMetadata> ;
@@ -3210,7 +3210,7 @@ stmt:ms-11-rec a warp:RecommendationStatement ;
     warp:modality <https://w3id.org/ecoweaver/warp/ModalityEnum#anticipated> ;
     warp:object node:decrease_in_abundance_of_mountain_sucker_milk_river ;
     warp:original_text "TODO: verbatim wording of Table 4, approach 11" ;
-    warp:place TODO:place_milk_river_drainage ;
+    warp:place place:milk-river-drainage ;
     warp:predicate warp:advised_against_for ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/ms-11-rec/predicate_qualifiers> ;
     warp:proposition prop:69ccdaf69ec4 ;
@@ -3491,105 +3491,105 @@ stmt:strategy-b-native-cover a warp:CausalStatement ;
 <https://w3id.org/ecoweaver/warp/statement/strategy-b-native-cover/recordMetadata> a warp:EcoRecordMetadata ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/strategy-b-native-cover-annotation> .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost> a warp:CostStatement ;
-    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/inpa-wattle-cost-author> ;
-    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-1/inpa-wattle-cost> ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost> a warp:CostStatement ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/inpa-wattle-cost-author> ;
+    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-2/inpa-wattle-cost> ;
     warp:modality <https://w3id.org/ecoweaver/warp/ModalityEnum#inferred> ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place <https://www.iso.org/obp/ui/#iso:code:3166:CA-SK> ;
     warp:predicate warp:incurs_total_cost ;
-    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers> ;
+    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers> ;
     warp:proposition prop:5e77695b6702 ;
-    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/recordMetadata> ;
+    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/recordMetadata> ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
-    warp:statementText "Treating about 600 ha of golden wreath wattle cost about NIS 17,600. Re-stated for ISO3166-2:CA-SK in 2026 CAD under warp-cost-transfer/1." ;
+    warp:statementText "Treating about 600 ha of golden wreath wattle cost about NIS 17,600. Re-stated for ISO3166-2:CA-SK in 2026 CAD under warp-cost-transfer/2." ;
     warp:subject node:cut_treat_acacia_saligna_coastal_reserves ;
-    warp:transfer_rule "warp-cost-transfer/1" ;
+    warp:transfer_rule "warp-cost-transfer/2" ;
     warp:transfer_steps "converted ILS to CAD at 0.5",
         "indexed ILS 2008 to 2026 (x1.5000)" ;
     warp:transferred_from stmt:inpa-wattle-cost .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers> a warp:CostQualifiers ;
-    warp:amount <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers/amount> ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers> a warp:CostQualifiers ;
+    warp:amount <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers/amount> ;
     warp:cost_basis <https://w3id.org/ecoweaver/warp/CostBasisEnum#actual_expenditure> ;
     warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#whole_project> ;
     warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> ;
-    warp:scale <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers/scale/0> .
+    warp:scale <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers/scale/0> .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers/scale/0> a warp:Quantity ;
+    warp:unit UO:0010010 ;
     warp:value "600"^^xsd:float .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/recordMetadata> a warp:EcoRecordMetadata ;
-    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/inpa-wattle-cost-record> .
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/recordMetadata> a warp:EcoRecordMetadata ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/inpa-wattle-cost-record> .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour> a warp:CostStatement ;
-    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour-author> ;
-    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour> ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour> a warp:CostStatement ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour-author> ;
+    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour> ;
     warp:modality <https://w3id.org/ecoweaver/warp/ModalityEnum#inferred> ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#labour> ;
     warp:place <https://www.iso.org/obp/ui/#iso:code:3166:CA-SK> ;
     warp:predicate warp:incurs_labour_cost ;
-    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers> ;
+    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers> ;
     warp:proposition prop:76daefe75c6e ;
-    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/recordMetadata> ;
+    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/recordMetadata> ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
-    warp:statementText "Illustrative: the three years of mowing took 12 person-days of labour. Re-stated for ISO3166-2:CA-SK in 2026 CAD under warp-cost-transfer/1." ;
+    warp:statementText "Illustrative: the three years of mowing took 96 hours of labour (12 eight-hour days). Re-stated for ISO3166-2:CA-SK in 2026 CAD under warp-cost-transfer/2." ;
     warp:subject node:strategy-f38f3a2661ee ;
-    warp:transfer_rule "warp-cost-transfer/1" ;
-    warp:transfer_steps "labour re-priced from effort: 12 person-days x 400 CAD (ISO3166-2:CA-SK, 2026)" ;
+    warp:transfer_rule "warp-cost-transfer/2" ;
+    warp:transfer_steps "labour re-priced from effort: 96 UO:0000032 x 50 CAD (ISO3166-2:CA-SK, 2026)" ;
     warp:transferred_from stmt:land-trust-strategy-follow-up-labour .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers> a warp:CostQualifiers ;
-    warp:amount <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers/amount> ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers> a warp:CostQualifiers ;
+    warp:amount <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers/amount> ;
     warp:cost_basis <https://w3id.org/ecoweaver/warp/CostBasisEnum#actual_expenditure> ;
     warp:covers_roles <https://w3id.org/ecoweaver/warp/StrategyRoleEnum#follow_up> ;
-    warp:effort <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers/effort/0> ;
+    warp:effort <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers/effort/0> ;
     warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#follow_up> ;
     warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> ;
-    warp:scale <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers/scale/0> .
+    warp:scale <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers/scale/0> .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers/effort/0> a warp:Quantity ;
-    warp:unit TODO:unit_person_day ;
-    warp:value "12"^^xsd:float .
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers/effort/0> a warp:Quantity ;
+    warp:unit UO:0000032 ;
+    warp:value "96"^^xsd:float .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers/scale/0> a warp:Quantity ;
+    warp:unit UO:0010010 ;
     warp:value "42"^^xsd:float .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/recordMetadata> a warp:EcoRecordMetadata ;
-    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour-record> .
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/recordMetadata> a warp:EcoRecordMetadata ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour-record> .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total> a warp:CostStatement ;
-    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-total-author> ;
-    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-1/land-trust-strategy-total> ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total> a warp:CostStatement ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-total-author> ;
+    warp:hasEvidenceLines <https://w3id.org/ecoweaver/warp/el/transfer/warp-cost-transfer-2/land-trust-strategy-total> ;
     warp:modality <https://w3id.org/ecoweaver/warp/ModalityEnum#inferred> ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place <https://www.iso.org/obp/ui/#iso:code:3166:CA-SK> ;
     warp:predicate warp:incurs_total_cost ;
-    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/predicate_qualifiers> ;
+    warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/predicate_qualifiers> ;
     warp:proposition prop:0a2c8c5cbc76 ;
-    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/recordMetadata> ;
+    warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/recordMetadata> ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
-    warp:statementText "Illustrative: recontouring, seeding and three years of mowing on 42 ha cost $48,000. Re-stated for ISO3166-2:CA-SK in 2026 CAD under warp-cost-transfer/1." ;
+    warp:statementText "Illustrative: recontouring, seeding and three years of mowing on 42 ha cost $48,000. Re-stated for ISO3166-2:CA-SK in 2026 CAD under warp-cost-transfer/2." ;
     warp:subject node:strategy-f38f3a2661ee ;
-    warp:transfer_rule "warp-cost-transfer/1" ;
+    warp:transfer_rule "warp-cost-transfer/2" ;
     warp:transfer_steps "indexed CAD 2025 to 2026 (x1.0200)" ;
     warp:transferred_from stmt:land-trust-strategy-total .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/predicate_qualifiers> a warp:CostQualifiers ;
-    warp:amount <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/predicate_qualifiers/amount> ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/predicate_qualifiers> a warp:CostQualifiers ;
+    warp:amount <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/predicate_qualifiers/amount> ;
     warp:cost_basis <https://w3id.org/ecoweaver/warp/CostBasisEnum#actual_expenditure> ;
     warp:phase <https://w3id.org/ecoweaver/warp/CostPhaseEnum#whole_project> ;
     warp:reporting_level <https://w3id.org/ecoweaver/warp/ReportingLevelEnum#intervention> ;
-    warp:scale <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/predicate_qualifiers/scale/0> .
+    warp:scale <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/predicate_qualifiers/scale/0> .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/predicate_qualifiers/scale/0> a warp:Quantity ;
-    warp:unit TODO:unit_hectare ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/predicate_qualifiers/scale/0> a warp:Quantity ;
+    warp:unit UO:0010010 ;
     warp:value "42"^^xsd:float .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/recordMetadata> a warp:EcoRecordMetadata ;
-    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-1/land-trust-strategy-total-record> .
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/recordMetadata> a warp:EcoRecordMetadata ;
+    warp:contributions <https://w3id.org/ecoweaver/warp/contrib/transfer/warp-cost-transfer-2/land-trust-strategy-total-record> .
 
 stmt:trial-bogr-ph a warp:ToleranceStatement ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/trial-bogr-ph-author> ;
@@ -3612,7 +3612,7 @@ stmt:trial-bogr-ph a warp:ToleranceStatement ;
 <https://w3id.org/ecoweaver/warp/statement/trial-bogr-ph/predicate_qualifiers/range> a warp:QuantityRange ;
     warp:max "5.8"^^xsd:float ;
     warp:min "4.8"^^xsd:float ;
-    warp:unit TODO:unit_pH .
+    warp:unit UO:0000196 .
 
 <https://w3id.org/ecoweaver/warp/statement/trial-bogr-ph/recordMetadata> a warp:EcoRecordMetadata ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/trial-bogr-ph-annotation> .
@@ -3638,7 +3638,7 @@ stmt:usda-bogr-ph a warp:ToleranceStatement ;
 <https://w3id.org/ecoweaver/warp/statement/usda-bogr-ph/predicate_qualifiers/range> a warp:QuantityRange ;
     warp:max "8.5"^^xsd:float ;
     warp:min "6.0"^^xsd:float ;
-    warp:unit TODO:unit_pH .
+    warp:unit UO:0000196 .
 
 <https://w3id.org/ecoweaver/warp/statement/usda-bogr-ph/recordMetadata> a warp:EcoRecordMetadata ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/usda-bogr-ph-annotation> .
@@ -3730,9 +3730,9 @@ prop:093dff0cf91f a warp:CriteriaProposition ;
     warp:subject site:0517 .
 
 prop:0a2c8c5cbc76 a warp:CostProposition ;
-    warp:derived_from_statements <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total> ;
+    warp:derived_from_statements <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total> ;
     warp:identity_key "cost|node:strategy-f38f3a2661ee|incurs_cost|total|affirmed|assertional|place=[\"ISO3166-2:CA-SK\"]|predicate_qualifiers.phase=\"whole_project\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place <https://www.iso.org/obp/ui/#iso:code:3166:CA-SK> ;
@@ -3746,11 +3746,11 @@ prop:0a2c8c5cbc76 a warp:CostProposition ;
 prop:3cee880350a6 a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:practitioner-spartina-sand ;
     warp:identity_key "tolerance|node:spartina_pectinata|intolerant_of|node:texture_class_of_soil|affirmed|contingent|place=null" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:texture_class_of_soil ;
     warp:predicate warp:intolerant_of ;
-    warp:propositionText "Sometimes, spartina pectinata is intolerant of Texture class of soil." ;
+    warp:propositionText "Sometimes, Spartina pectinata is intolerant of texture class of soil." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:spartina_pectinata .
@@ -3758,25 +3758,25 @@ prop:3cee880350a6 a warp:ToleranceProposition ;
 prop:5a6e55a1a03c a warp:CausalProposition ;
     warp:derived_from_statements stmt:inpa-wattle-natives-regenerate ;
     warp:identity_key "causal|node:cut_treat_acacia_saligna_coastal_reserves|causes|node:native_vegetation_cover_coastal_reserves|affirmed|assertional" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:native_vegetation_cover_coastal_reserves ;
     warp:predicate camo:causes ;
-    warp:propositionText "In a particular case, cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas causes Native vegetation cover in the coastal protected areas." ;
+    warp:propositionText "In a particular case, Cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas causes native vegetation cover in the coastal protected areas." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:cut_treat_acacia_saligna_coastal_reserves .
 
 prop:5e77695b6702 a warp:CostProposition ;
-    warp:derived_from_statements <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost> ;
+    warp:derived_from_statements <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost> ;
     warp:identity_key "cost|node:cut_treat_acacia_saligna_coastal_reserves|incurs_cost|total|affirmed|assertional|place=[\"ISO3166-2:CA-SK\"]|predicate_qualifiers.phase=\"whole_project\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place <https://www.iso.org/obp/ui/#iso:code:3166:CA-SK> ;
     warp:predicate warp:incurs_total_cost ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/5e77695b6702/predicate_qualifiers> ;
-    warp:propositionText "In a particular case, cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas incurs total cost." ;
+    warp:propositionText "In a particular case, Cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas incurs total cost." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:cut_treat_acacia_saligna_coastal_reserves .
@@ -3784,12 +3784,12 @@ prop:5e77695b6702 a warp:CostProposition ;
 prop:69ccdaf69ec4 a warp:RecommendationProposition ;
     warp:derived_from_statements stmt:ms-11-rec ;
     warp:identity_key "recommendation|node:stocking_of_predacious_sportfish_milk_river|suggested_to|node:decrease_in_abundance_of_mountain_sucker_milk_river|affirmed|contingent|predicate_qualifiers.guidance=\"avoid\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:decrease_in_abundance_of_mountain_sucker_milk_river ;
     warp:predicate warp:advised_against_for ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/69ccdaf69ec4/predicate_qualifiers> ;
-    warp:propositionText "Sometimes, avoid: Stocking of predacious sportfish in the Milk River drainage, for Decrease in abundance of the Mountain Sucker population, Milk River." ;
+    warp:propositionText "Sometimes, avoid: stocking of predacious sportfish in the Milk River drainage, for decrease in abundance of the Mountain Sucker population, Milk River." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:stocking_of_predacious_sportfish_milk_river .
@@ -3797,7 +3797,7 @@ prop:69ccdaf69ec4 a warp:RecommendationProposition ;
 prop:6ac6fc0d7703 a warp:InteractionProposition ;
     warp:derived_from_statements stmt:notebook-i1 ;
     warp:identity_key "interaction|node:population_of_odocoileus_virginianus|eats|node:population_of_alliaria_petiolata|negated|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated true ;
     warp:object node:population_of_alliaria_petiolata ;
     warp:predicate RO:0002470 ;
@@ -3807,9 +3807,9 @@ prop:6ac6fc0d7703 a warp:InteractionProposition ;
     warp:subject node:population_of_odocoileus_virginianus .
 
 prop:76daefe75c6e a warp:CostProposition ;
-    warp:derived_from_statements <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour> ;
+    warp:derived_from_statements <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour> ;
     warp:identity_key "cost|node:strategy-f38f3a2661ee|incurs_cost|labour|affirmed|assertional|place=[\"ISO3166-2:CA-SK\"]|predicate_qualifiers.phase=\"follow_up\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#labour> ;
     warp:place <https://www.iso.org/obp/ui/#iso:code:3166:CA-SK> ;
@@ -3823,12 +3823,12 @@ prop:76daefe75c6e a warp:CostProposition ;
 prop:7e7264c393d3 a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:nwpl-spartina-great-plains ;
     warp:identity_key "tolerance|node:spartina_pectinata|prefers|node:wetness_of_soil|affirmed|prototypical|place=[\"place:nwpl-great-plains\"]" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:wetness_of_soil ;
     warp:place place:nwpl-great-plains ;
     warp:predicate warp:prefers ;
-    warp:propositionText "Typically, spartina pectinata prefers Wetness of soil." ;
+    warp:propositionText "Typically, Spartina pectinata prefers wetness of soil." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:spartina_pectinata .
@@ -3837,7 +3837,7 @@ prop:80f68139f485 a warp:CostProposition ;
     warp:derived_from_statements stmt:agency-c-removal-initial-1,
         stmt:agency-c-removal-initial-2 ;
     warp:identity_key "cost|node:manual_removal_of_acacia_saligna|incurs_cost|total|affirmed|assertional|place=[\"place:mediterranean-coastal-israel\"]|predicate_qualifiers.phase=\"initial\"|predicate_qualifiers.reporting_level=\"intervention\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
     warp:place place:mediterranean-coastal-israel ;
@@ -3851,12 +3851,12 @@ prop:80f68139f485 a warp:CostProposition ;
 prop:8754905f709c a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:nwpl-spartina-midwest ;
     warp:identity_key "tolerance|node:spartina_pectinata|prefers|node:wetness_of_soil|affirmed|prototypical|place=[\"place:nwpl-midwest\"]" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:wetness_of_soil ;
     warp:place place:nwpl-midwest ;
     warp:predicate warp:prefers ;
-    warp:propositionText "Typically, spartina pectinata prefers Wetness of soil." ;
+    warp:propositionText "Typically, Spartina pectinata prefers wetness of soil." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:spartina_pectinata .
@@ -3864,11 +3864,11 @@ prop:8754905f709c a warp:ToleranceProposition ;
 prop:876e82c18c36 a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:flora-spartina-habitat ;
     warp:identity_key "tolerance|node:spartina_pectinata|has_habitat|node:wet_meadow|affirmed|prototypical|place=null" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:wet_meadow ;
     warp:predicate RO:0002303 ;
-    warp:propositionText "Typically, spartina pectinata has habitat Wet meadow." ;
+    warp:propositionText "Typically, Spartina pectinata has habitat wet meadow." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:spartina_pectinata .
@@ -3876,11 +3876,11 @@ prop:876e82c18c36 a warp:ToleranceProposition ;
 prop:8bcd4cb76ab0 a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:hsi-y-temperature ;
     warp:identity_key "tolerance|node:fish_taxon_y|tolerates|node:temperature_of_water|affirmed|prototypical|place=null" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:temperature_of_water ;
     warp:predicate warp:tolerates ;
-    warp:propositionText "Typically, fish taxon Y (TODO: a fish taxon) tolerates Temperature of water." ;
+    warp:propositionText "Typically, Pantosteus platyrhynchus (illustrative response) tolerates temperature of water." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:fish_taxon_y .
@@ -3902,12 +3902,12 @@ prop:9c043c560227 a warp:RecommendationProposition ;
     warp:derived_from_statements stmt:burn-do-plan,
         stmt:burn-do-practitioner ;
     warp:identity_key "recommendation|node:prescribed_burning_of_grassland|suggested_to|node:decrease_in_shrub_cover_in_grassland|affirmed|prototypical|predicate_qualifiers.guidance=\"do\"" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:decrease_in_shrub_cover_in_grassland ;
     warp:predicate warp:recommended_to_achieve ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/9c043c560227/predicate_qualifiers> ;
-    warp:propositionText "Typically, do: Prescribed burning of grassland, for Decrease in shrub cover in grassland." ;
+    warp:propositionText "Typically, do: prescribed burning of grassland, for decrease in shrub cover in grassland." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:prescribed_burning_of_grassland .
@@ -3920,7 +3920,7 @@ prop:a309012ef67d a warp:CriteriaProposition ;
     warp:object <https://w3id.org/ecoweaver/warp/concept/degraded_area> ;
     warp:predicate warp:assessed_against ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/a309012ef67d/predicate_qualifiers> ;
-    warp:propositionText "In a particular case, agreement site 0412 qualifies as degraded area." ;
+    warp:propositionText "In a particular case, Agreement site 0412 qualifies as degraded area." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject site:0412 .
@@ -3928,11 +3928,11 @@ prop:a309012ef67d a warp:CriteriaProposition ;
 prop:a685acd466a3 a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:flora-bogr-saturation ;
     warp:identity_key "tolerance|node:bouteloua_gracilis|intolerant_of|node:wetness_of_soil|affirmed|prototypical|place=null" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:wetness_of_soil ;
     warp:predicate warp:intolerant_of ;
-    warp:propositionText "Typically, bouteloua gracilis is intolerant of Wetness of soil." ;
+    warp:propositionText "Typically, Bouteloua gracilis is intolerant of wetness of soil." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:bouteloua_gracilis .
@@ -3940,11 +3940,11 @@ prop:a685acd466a3 a warp:ToleranceProposition ;
 prop:aea4ac8269ae a warp:CausalProposition ;
     warp:derived_from_statements stmt:notebook-c1 ;
     warp:identity_key "causal|node:planting_of_sanguinaria_canadensis|prevents|node:rate_of_population_growth_of_alliaria_petiolata|affirmed|assertional" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:rate_of_population_growth_of_alliaria_petiolata ;
     warp:predicate camo:prevents ;
-    warp:propositionText "In a particular case, planting of Sanguinaria canadensis prevents Population growth rate of Alliaria petiolata." ;
+    warp:propositionText "In a particular case, planting of Sanguinaria canadensis reduces population growth rate of Alliaria petiolata." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:planting_of_sanguinaria_canadensis .
@@ -3987,11 +3987,11 @@ prop:bbc212383aad a warp:CriteriaProposition ;
 prop:e73587275d57 a warp:CausalProposition ;
     warp:derived_from_statements stmt:inpa-wattle-seedlings-persist ;
     warp:identity_key "causal|node:cut_treat_acacia_saligna_coastal_reserves|prevents|node:abundance_of_acacia_saligna_seedlings|negated|assertional" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated true ;
     warp:object node:abundance_of_acacia_saligna_seedlings ;
     warp:predicate camo:prevents ;
-    warp:propositionText "In a particular case, it is not the case that Cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas prevents Abundance of Acacia saligna seedlings." ;
+    warp:propositionText "In a particular case, it is not the case that Cutting, stump treatment and seedling control of Acacia saligna in coastal protected areas reduces abundance of Acacia saligna seedlings." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:cut_treat_acacia_saligna_coastal_reserves .
@@ -3999,18 +3999,18 @@ prop:e73587275d57 a warp:CausalProposition ;
 prop:f1a52b9a290c a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:practitioner-spartina-wet ;
     warp:identity_key "tolerance|node:spartina_pectinata|prefers|node:wetness_of_soil|affirmed|contingent|place=null" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:wetness_of_soil ;
     warp:predicate warp:prefers ;
-    warp:propositionText "Sometimes, spartina pectinata prefers Wetness of soil." ;
+    warp:propositionText "Sometimes, Spartina pectinata prefers wetness of soil." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:spartina_pectinata .
 
 prop:question-tidal-restoration-aedes-dorsalis a warp:CausalProposition ;
     warp:identity_key "causal|node:tidal_restoration_of_marsh|prevents|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:object node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
     warp:predicate camo:prevents ;
     warp:propositionText "Does restoring tidal action to a marsh typically reduce Aedes dorsalis larval density?" ;
@@ -4113,8 +4113,8 @@ stmt:kramer1995-c1 a warp:CausalStatement ;
     warp:temporal_extent <https://w3id.org/ecoweaver/warp/statement/kramer1995-c1/temporal_extent> .
 
 <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-follow-up-labour/predicate_qualifiers/effort/0> a warp:Quantity ;
-    warp:unit TODO:unit_person_day ;
-    warp:value "12"^^xsd:float .
+    warp:unit UO:0000032 ;
+    warp:value "96"^^xsd:float .
 
 stmt:notebook-c1 a warp:CausalStatement ;
     warp:care <https://w3id.org/ecoweaver/warp/statement/notebook-c1/care> ;
@@ -4133,7 +4133,7 @@ stmt:notebook-c1 a warp:CausalStatement ;
     warp:statementText "After bloodroot was planted by the path, there was less garlic mustard the following year." ;
     warp:subject node:planting_of_sanguinaria_canadensis .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers/amount> a warp:MonetaryAmount ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers/amount> a warp:MonetaryAmount ;
     warp:adjustment <https://w3id.org/ecoweaver/warp/CostAdjustmentEnum#inflation> ;
     warp:conversion_rate 0.5 ;
     warp:currency "CAD" ;
@@ -4141,13 +4141,13 @@ stmt:notebook-c1 a warp:CausalStatement ;
     warp:price_year 2026 ;
     warp:value 13200.0 .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers/amount> a warp:MonetaryAmount ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers/amount> a warp:MonetaryAmount ;
     warp:adjustment <https://w3id.org/ecoweaver/warp/CostAdjustmentEnum#none> ;
     warp:currency "CAD" ;
     warp:price_year 2026 ;
     warp:value 4800.0 .
 
-<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/predicate_qualifiers/amount> a warp:MonetaryAmount ;
+<https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/predicate_qualifiers/amount> a warp:MonetaryAmount ;
     warp:adjustment <https://w3id.org/ecoweaver/warp/CostAdjustmentEnum#inflation> ;
     warp:currency "CAD" ;
     warp:derived_from_amount <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-total/predicate_qualifiers/amount> ;
@@ -4203,11 +4203,11 @@ proj:agreement-0412 warp:qualifies_as <https://w3id.org/ecoweaver/warp/criteria/
 prop:4f9905a0d7a2 a warp:CausalProposition ;
     warp:derived_from_statements stmt:ms-11-causal ;
     warp:identity_key "causal|node:stocking_of_predacious_sportfish_milk_river|prevents|node:abundance_of_mountain_sucker_milk_river|affirmed|contingent" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:abundance_of_mountain_sucker_milk_river ;
     warp:predicate camo:prevents ;
-    warp:propositionText "Sometimes, stocking of predacious sportfish in the Milk River drainage prevents Abundance of the Mountain Sucker population, Milk River." ;
+    warp:propositionText "Sometimes, stocking of predacious sportfish in the Milk River drainage reduces abundance of the Mountain Sucker population, Milk River." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:stocking_of_predacious_sportfish_milk_river .
@@ -4215,12 +4215,12 @@ prop:4f9905a0d7a2 a warp:CausalProposition ;
 prop:64861871b8fb a warp:ToleranceProposition ;
     warp:derived_from_statements stmt:eive-taxon-r ;
     warp:identity_key "tolerance|node:taxon_x|prefers|node:ph_of_soil|affirmed|prototypical|place=[\"place:europe\"]" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:ph_of_soil ;
     warp:place place:europe ;
     warp:predicate warp:prefers ;
-    warp:propositionText "Typically, taxon X (TODO: a European taxon) prefers pH of soil." ;
+    warp:propositionText "Typically, Sanguinaria canadensis (illustrative rating) prefers pH of soil." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:taxon_x .
@@ -4228,11 +4228,11 @@ prop:64861871b8fb a warp:ToleranceProposition ;
 prop:73cb84fbf99d a warp:CausalProposition ;
     warp:derived_from_statements stmt:saturation-root-anoxia ;
     warp:identity_key "causal|node:wetness_of_soil|causes|node:root_anoxia_of_bouteloua_gracilis|affirmed|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:root_anoxia_of_bouteloua_gracilis ;
     warp:predicate camo:causes ;
-    warp:propositionText "Typically, wetness of soil causes Root anoxia in Bouteloua gracilis." ;
+    warp:propositionText "Typically, wetness of soil causes root anoxia in Bouteloua gracilis." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:wetness_of_soil .
@@ -4240,11 +4240,11 @@ prop:73cb84fbf99d a warp:CausalProposition ;
 prop:9f0b068ca33b a warp:CausalProposition ;
     warp:derived_from_statements stmt:kramer1995-c1 ;
     warp:identity_key "causal|node:tidal_restoration_of_marsh|prevents|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|assertional" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
     warp:predicate camo:prevents ;
-    warp:propositionText "In a particular case, tidal restoration of marsh prevents Larval density of Aedes (Ochlerotatus) dorsalis." ;
+    warp:propositionText "In a particular case, tidal restoration of marsh reduces larval density of Aedes (Ochlerotatus) dorsalis." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:tidal_restoration_of_marsh .
@@ -4252,11 +4252,11 @@ prop:9f0b068ca33b a warp:CausalProposition ;
 prop:c16be9de6aa6 a warp:CausalProposition ;
     warp:derived_from_statements stmt:ms-09-causal ;
     warp:identity_key "causal|node:water_extraction_milk_river|prevents|node:habitat_quantity_of_mountain_sucker_milk_river|affirmed|contingent" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:habitat_quantity_of_mountain_sucker_milk_river ;
     warp:predicate camo:prevents ;
-    warp:propositionText "Sometimes, water extraction or degradation in the Milk River drainage prevents Habitat quantity and quality for Mountain Sucker, Milk River." ;
+    warp:propositionText "Sometimes, water extraction or degradation in the Milk River drainage reduces habitat quantity and quality for Mountain Sucker, Milk River." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#contingent> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:water_extraction_milk_river .
@@ -4346,23 +4346,23 @@ stmt:land-trust-0517 a warp:ImplementationStatement ;
 stmt:land-trust-strategy-follow-up-labour a warp:CostStatement ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/land-trust-follow-up-author> ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#labour> ;
-    warp:place TODO:place_project_x_site ;
+    warp:place place:illustrative-project-x-site ;
     warp:predicate warp:incurs_labour_cost ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-follow-up-labour/predicate_qualifiers> ;
-    warp:proposition prop:9797650932b3 ;
+    warp:proposition prop:8096b55d8ac7 ;
     warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-follow-up-labour/recordMetadata> ;
     warp:reportedIn doc:project-report-x ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
-    warp:statementText "Illustrative: the three years of mowing took 12 person-days of labour." ;
+    warp:statementText "Illustrative: the three years of mowing took 96 hours of labour (12 eight-hour days)." ;
     warp:subject node:strategy-f38f3a2661ee .
 
 stmt:land-trust-strategy-total a warp:CostStatement ;
     warp:contributions <https://w3id.org/ecoweaver/warp/contrib/land-trust-strategy-total-author> ;
     warp:object <https://w3id.org/ecoweaver/warp/CostCategoryEnum#total> ;
-    warp:place TODO:place_project_x_site ;
+    warp:place place:illustrative-project-x-site ;
     warp:predicate warp:incurs_total_cost ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-total/predicate_qualifiers> ;
-    warp:proposition prop:b8a8f3da7637 ;
+    warp:proposition prop:30b7a37a8805 ;
     warp:recordMetadata <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-total/recordMetadata> ;
     warp:reportedIn doc:project-report-x ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
@@ -4432,11 +4432,11 @@ prop:83d87b9d22ad a warp:CausalProposition ;
     warp:derived_from_statements stmt:strategy-a-native-cover,
         stmt:strategy-b-native-cover ;
     warp:identity_key "causal|node:strategy-f38f3a2661ee|causes|node:native_plant_cover|affirmed|assertional" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:native_plant_cover ;
     warp:predicate camo:causes ;
-    warp:propositionText "In a particular case, earthworks then seeding then mowing causes Native plant cover." ;
+    warp:propositionText "In a particular case, earthworks then seeding then mowing causes native plant cover." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:strategy-f38f3a2661ee .
@@ -4450,7 +4450,7 @@ prop:e17519ff723f a warp:CriteriaProposition ;
     warp:object <https://w3id.org/ecoweaver/warp/concept/degraded_area> ;
     warp:predicate warp:assessed_against ;
     warp:predicate_qualifiers <https://w3id.org/ecoweaver/warp/prop/e17519ff723f/predicate_qualifiers> ;
-    warp:propositionText "In a particular case, agreement site 0412 qualifies as degraded area." ;
+    warp:propositionText "In a particular case, Agreement site 0412 qualifies as degraded area." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#assertional> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject site:0412 .
@@ -4488,10 +4488,10 @@ prop:question-bloodroot-garlic-mustard a warp:CausalProposition ;
     warp:derived_from_statements stmt:murphy2005-c1 ;
     warp:description "Raised as an open question: Does planting bloodroot typically suppress garlic mustard population growth?" ;
     warp:identity_key "causal|node:planting_of_sanguinaria_canadensis|prevents|node:rate_of_population_growth_of_alliaria_petiolata|affirmed|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:object node:rate_of_population_growth_of_alliaria_petiolata ;
     warp:predicate camo:prevents ;
-    warp:propositionText "Typically, planting of Sanguinaria canadensis prevents Population growth rate of Alliaria petiolata." ;
+    warp:propositionText "Typically, planting of Sanguinaria canadensis reduces population growth rate of Alliaria petiolata." ;
     warp:raised_as_question true ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
@@ -4516,11 +4516,11 @@ node:bouteloua_gracilis warp:intolerant_of node:wetness_of_soil ;
 prop:247fc9907bf5 a warp:CausalProposition ;
     warp:derived_from_statements stmt:burn-study-c1 ;
     warp:identity_key "causal|node:prescribed_burning_of_grassland|prevents|node:shrub_cover_in_grassland|affirmed|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:shrub_cover_in_grassland ;
     warp:predicate camo:prevents ;
-    warp:propositionText "Typically, prescribed burning of grassland prevents Shrub cover in grassland." ;
+    warp:propositionText "Typically, prescribed burning of grassland reduces shrub cover in grassland." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:prescribed_burning_of_grassland .
@@ -4530,12 +4530,12 @@ prop:a36155eb3670 a warp:ToleranceProposition ;
         stmt:trial-bogr-ph,
         stmt:usda-bogr-ph ;
     warp:identity_key "tolerance|node:bouteloua_gracilis|tolerates|node:ph_of_soil_0_15cm|affirmed|prototypical|place=[\"place:northern-great-plains\"]" ;
-    warp:identity_rule_version "warp-prop-identity/4" ;
+    warp:identity_rule_version "warp-prop-identity/5" ;
     warp:negated false ;
     warp:object node:ph_of_soil_0_15cm ;
     warp:place place:northern-great-plains ;
     warp:predicate warp:tolerates ;
-    warp:propositionText "Typically, bouteloua gracilis tolerates pH of soil, 0 to 15 cm." ;
+    warp:propositionText "Typically, Bouteloua gracilis tolerates pH of soil, 0 to 15 cm." ;
     warp:scope <https://w3id.org/ecoweaver/warp/SemanticUnitScopeEnum#prototypical> ;
     warp:status <https://w3id.org/ecoweaver/warp/PropositionStatusEnum#asserted> ;
     warp:subject node:bouteloua_gracilis .
@@ -4566,7 +4566,7 @@ site:0517 warp:does_not_qualify_as <https://w3id.org/ecoweaver/warp/criteria/deg
 
 node:cut_treat_acacia_saligna_coastal_reserves camo:causes node:native_vegetation_cover_coastal_reserves ;
     warp:incurs_total_cost <https://w3id.org/ecoweaver/warp/statement/inpa-wattle-cost/predicate_qualifiers/amount>,
-        <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers/amount> .
+        <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers/amount> .
 
 <https://w3id.org/ecoweaver/warp/criteria/degraded-area/fed-draft-1> a warp:CriteriaSet ;
     warp:assessment_unit <https://w3id.org/ecoweaver/warp/AssessmentUnitEnum#site> ;
@@ -4610,9 +4610,9 @@ node:strategy-f38f3a2661ee camo:causes node:native_plant_cover ;
     warp:carried_out_at site:0412,
         site:0517 ;
     warp:incurs_labour_cost <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-follow-up-labour/predicate_qualifiers/effort/0>,
-        <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-follow-up-labour/predicate_qualifiers/amount> ;
+        <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-follow-up-labour/predicate_qualifiers/amount> ;
     warp:incurs_total_cost <https://w3id.org/ecoweaver/warp/statement/land-trust-strategy-total/predicate_qualifiers/amount>,
-        <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-1/land-trust-strategy-total/predicate_qualifiers/amount> .
+        <https://w3id.org/ecoweaver/warp/statement/transfer/warp-cost-transfer-2/land-trust-strategy-total/predicate_qualifiers/amount> .
 
 orcid:0000-0000-0000-0000 a warp:EcoAgent ;
     warp:agent_kind <https://w3id.org/ecoweaver/warp/AgentKindEnum#researcher> ;

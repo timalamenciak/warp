@@ -55,11 +55,17 @@ prefixes:
   scale: https://w3id.org/ecoweaver/warp/scale/
   place: https://w3id.org/ecoweaver/warp/place/
   term: https://w3id.org/ecoweaver/warp/term/
+  AGRO: http://purl.obolibrary.org/obo/AGRO_
+  CRO: http://purl.obolibrary.org/obo/CRO_
+  SEVCO: 'https://fevir.net/sevco#SEVCO:'
   TODO: https://w3id.org/ecoweaver/warp/TODO/
   skos: http://www.w3.org/2004/02/skos/core#
   owl: http://www.w3.org/2002/07/owl#
 default_prefix: warp
 default_range: string
+annotations:
+  warp_text_fallback_slots: CausalNode.entity_term SiteDefinition.jurisdiction ScaledValue.value EcoStudy.sample_size_unit
+    EcoStudy.study_country EcoStudy.study_state_or_province
 imports:
 - linkml:types
 - ../../src/warp/schema/upstream/sepio_classes
@@ -139,19 +145,29 @@ enums:
     - owl:NamedIndividual
     description: What an agent did toward a statement, evidence line or record. Specializes SEPIO Contribution.activityType.
     comments:
-    - 'TODO: map values to Contribution Role Ontology (CRO) terms.'
+    - CRO mappings verified against OLS on 2026-12-12; broader roles are not asserted equivalent.
     permissible_values:
       author:
+        broad_mappings:
+        - CRO:0000107
         description: 'Made the statement: put the proposition forward (Assertion Mode) or assessed it
           (Proposition Assessment Mode). Use on Statement.contributions.'
       evidence_assessor:
+        broad_mappings:
+        - CRO:0000106
         description: Judged the direction and strength of an evidence line. Use on EvidenceLine.contributions.
       annotator:
+        close_mappings:
+        - CRO:0000038
         description: 'Recorded the statement in EcoWeaver from its source. Use on recordMetadata.contributions:
           it is provenance of the record, not of the knowledge.'
       reviewer:
+        broad_mappings:
+        - CRO:0000106
         description: Checked an annotation or assessment made by someone else.
       appraiser:
+        broad_mappings:
+        - CRO:0000106
         description: Appraised a study's risk of bias. Use on StudyAppraisal.contributions. Never someone
           who contributed to the study's documents.
   AccessLevelEnum:
@@ -189,7 +205,8 @@ enums:
       CAMO is not edited; tests/test_evidence_types.py fails if CAMO gains a value this enum lacks, so
       re-vendoring cannot silently drop one.
     comments:
-    - 'TODO: propose not_stated to CAMO (and to an evidence ontology); see TODOS.md.'
+    - 'not_stated is WARP''s own value: it says the source gives no evidence type, so it has no evidence-ontology
+      term. WARP succeeds CAMO, so it is not proposed there.'
     permissible_values:
       randomized_experiment:
         description: Randomized controlled trial or field experiment.
@@ -257,9 +274,10 @@ enums:
     description: A comparative study design, after Christie et al. (2019). Derived from the design facts
       has_comparator, has_before_period and randomised by scripts/derive_studies.py (warp-study-design/1);
       annotators never choose it. Each value's evidence_type annotation is the WarpEvidenceTypeEnum value
-      it usually falls under, and the values are candidates for the ECO term request (TODOS §2).
+      it usually falls under, and the values are candidates for the ECO term request (docs/handoffs.md,
+      packet 1).
     comments:
-    - 'TODO: request ECO terms for the designs (TODOS §2).'
+    - No ECO term exists for these designs yet; the drafted request is docs/handoffs.md, packet 1.
     permissible_values:
       after_only:
         title: After
@@ -313,33 +331,54 @@ enums:
     description: 'The criteria of the appraisal schemes WARP supports: today the seven of CEECAT v0.3
       (Konno, Livoreil and Pullin 2021). A later scheme adds its own values here, not new slots.'
     comments:
-    - 'TODO: close_mappings to SEVCO bias codes once verified (TODOS §1.2).'
-    - 'TODO: definitions from Konno et al. 2024 (TODOS §1.2).'
+    - SEVCO 3.0 codes checked against their definitions in the HL7 EBM-on-FHIR risk-of-bias value set
+      (181524), 2026-12-12. CEECAT groups biases by when they arise, so none is an exact match.
+    - Definitions paraphrased from Konno et al. 2024, doi:10.1186/s13750-024-00324-7; criterion applicability
+      follows CEECAT v0.3.
     permissible_values:
       confounding:
         title: Confounding
-        description: 'CEECAT criterion 1: confounding biases.'
+        close_mappings:
+        - SEVCO:00016
+        description: 'CEECAT criterion 1: other causes of the outcome differ between comparison groups,
+          distorting the estimated intervention or exposure effect.'
       post_selection:
         title: Post-intervention/exposure selection
-        description: 'CEECAT criterion 2: selection of subjects or areas into the study or analysis after
-          the intervention or exposure.'
+        related_mappings:
+        - SEVCO:00002
+        - SEVCO:00019
+        description: 'CEECAT criterion 2: selection or loss after intervention/exposure changes which
+          subjects, areas or observations contribute to the comparison.'
       misclassified_comparison:
         title: Misclassified comparison
-        description: 'CEECAT criterion 3: misclassified or mismeasured intervention, exposure or comparator.
-          Observational studies only.'
+        close_mappings:
+        - SEVCO:00043
+        description: 'CEECAT criterion 3: errors in classifying or measuring exposure/intervention distort
+          comparison groups. Applies to observational studies.'
       performance:
         title: Performance
-        description: 'CEECAT criterion 4: altered or unbalanced treatments. Experimental studies (treatments
-          applied) only.'
+        close_mappings:
+        - SEVCO:00017
+        description: 'CEECAT criterion 4: departures from intended treatment or unequal additional treatment
+          distort the experimental comparison.'
       detection:
         title: Detection
-        description: 'CEECAT criterion 5: systematic differences in how outcomes were measured.'
+        close_mappings:
+        - SEVCO:00042
+        description: 'CEECAT criterion 5: outcome observation or measurement systematically differs from
+          the intended measurement or between comparison groups.'
       outcome_reporting:
         title: Outcome reporting
-        description: 'CEECAT criterion 6: selective reporting of findings.'
+        close_mappings:
+        - SEVCO:00024
+        description: 'CEECAT criterion 6: selecting which outcomes or results to report distorts the available
+          evidence.'
       outcome_assessment:
         title: Outcome assessment
-        description: 'CEECAT criterion 7: errors in the statistical analyses.'
+        close_mappings:
+        - SEVCO:00021
+        description: 'CEECAT criterion 7: inappropriate analytical choices or statistical errors distort
+          the estimated effect.'
   RiskOfBiasRatingEnum:
     implements:
     - owl:NamedIndividual
@@ -410,8 +449,8 @@ enums:
   AssertionMethodEnum:
     implements:
     - owl:NamedIndividual
-    description: Whether a person or a pipeline made a record (TODOS §1.1). A model's suggestion a person
-      has confirmed is a manual assertion, with the model listed as a contributor.
+    description: Whether a person or a pipeline made a record. A model's suggestion a person has confirmed
+      is a manual assertion, with the model listed as a contributor.
     permissible_values:
       manual:
         meaning: ECO:0000218
@@ -444,14 +483,14 @@ slots:
     description: 'The REGION the statement is about, as an IRI from a registered place scheme: an ISO
       3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park,
       lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion
-      individual; or, failing all of these, a locally minted place: concept with a TODO to replace it.
+      individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml).
       Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which
       is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18).
       How to find an IRI: docs/values.md.'
     range: uriorcurie
     multivalued: true
     annotations:
-      warp_allowed_prefixes: ISO3166-2 wd geonames tgn ENVO place TODO
+      warp_allowed_prefixes: ISO3166-2 wd geonames tgn ENVO place
   temporal_extent:
     description: 'The temporal window over which the stated effect or condition was observed (CAMO TemporalExtent).
       Not a calendar period: dated periods use Period (start and end as ISO 8601 strings).'
@@ -556,8 +595,8 @@ classes:
     - Subject, predicate, object and negated are recorded on the statement as annotated, and normalized
       into a separate Proposition by scripts/derive_propositions.py. SEPIO allows either pattern; WARP
       uses both, with the Proposition authoritative for identity.
-    - 'TODO: add exact_mappings to the SEPIO OWL term for ''statement'' once its IRI is confirmed; the
-      upstream LinkML schema has no mappings yet.'
+    - 'No mapping to the SEPIO OWL term for ''statement'' yet: the upstream LinkML schema has none (docs/handoffs.md,
+      packet 2).'
     - Hedging (how cautiously something is said) belongs to the statement. Scope (what it is said about)
       belongs to the proposition, and is copied here so propositions can be derived from statements.
     slots:
@@ -631,6 +670,16 @@ classes:
       description:
         slot_uri: warp:description
     attributes:
+      assertion_method:
+        slot_uri: warp:assertion_method
+        range: AssertionMethodEnum
+        description: Manual when a person confirms the assertion; automatic before review. Credit the
+          pipeline as a contributor. Unknown is left absent.
+      source_reported_certainty:
+        slot_uri: warp:source_reported_certainty
+        range: CertaintyGradeEnum
+        description: The source's own certainty grade, preserved without conversion to evidence strength,
+          study quality or synthesis certainty.
       original_text:
         description: The statement as worded in its source (verbatim sentence, notebook line, transcript
           passage). Distinct from statementText, which is the normalized rendering.
@@ -793,7 +842,7 @@ classes:
       grouping statements under a versioned identity rule, or written by people as an open question. Each
       predicate group has a concrete subclass that constrains subject, predicate and object.
     comments:
-    - 'TODO: exact_mappings to the SEPIO OWL term for ''proposition''.'
+    - No mapping to the SEPIO OWL term for 'proposition' yet (docs/handoffs.md, packet 2).
     slots:
     - scope
     slot_usage:
@@ -920,6 +969,11 @@ classes:
       description:
         slot_uri: warp:description
     attributes:
+      assertion_method:
+        slot_uri: warp:assertion_method
+        range: AssertionMethodEnum
+        description: 'Who asserted this evidence argument: manual after human confirmation, otherwise
+          automatic; absent means unknown.'
       evidence_type:
         description: Kind of study or reasoning (CAMO's values, ECO parents as broad mappings, plus not_stated).
           Specializes SEPIO EvidenceLine.subtype, which is left empty. Use CAMO's expert_judgment for
@@ -997,6 +1051,20 @@ classes:
         inlined_as_list: true
       dateRecordCreated:
         slot_uri: warp:dateRecordCreated
+    attributes:
+      annotation_confidence:
+        slot_uri: warp:annotation_confidence
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: Annotator confidence in the annotation, never evidence strength.
+      annotation_notes:
+        slot_uri: warp:annotation_notes
+        description: Annotator notes, preserved from source workflow metadata.
+      review_flags:
+        slot_uri: warp:review_flags
+        multivalued: true
+        description: Unresolved annotation decisions; quantitative exporters exclude flagged records.
   EcoStudyResult:
     is_a: StudyResult
     class_uri: warp:EcoStudyResult
@@ -1084,6 +1152,60 @@ classes:
     - place
     - temporal_extent
     attributes:
+      dataset_dois:
+        slot_uri: warp:dataset_dois
+        multivalued: true
+        description: Reported dataset DOIs, retained as identifiers for candidate study matching.
+      data_reuse_of:
+        slot_uri: warp:data_reuse_of
+        range: EcoStudy
+        multivalued: true
+        inlined: false
+        description: Source-stated data reuse; a signal for review, never an automatic same-study decision.
+      study_period:
+        slot_uri: warp:study_period
+        range: Period
+        inlined: true
+        description: Data-collection period, distinct from publication date and effect duration.
+      study_coordinates:
+        slot_uri: warp:study_coordinates
+        range: StudyCoordinates
+        multivalued: true
+        inlined_as_list: true
+        description: Reported CAMO study coordinates, including their uncertainty and location basis.
+      study_country:
+        slot_uri: warp:study_country
+        description: Country as reported; retained source wording, not a canonical place identity.
+      study_state_or_province:
+        slot_uri: warp:study_state_or_province
+        description: Region as reported; retained source wording.
+      study_duration_months:
+        slot_uri: warp:study_duration_months
+        range: float
+        minimum_value: 0
+        description: Reported data-collection duration in months.
+      study_temporal_note:
+        slot_uri: warp:study_temporal_note
+        description: Source wording about the data-collection period.
+      source_study_design:
+        slot_uri: warp:source_study_design
+        range: WarpEvidenceTypeEnum
+        description: Source-reported design, kept separately from the design derived from recorded facts.
+      sample_size_value:
+        slot_uri: warp:sample_size_value
+        range: float
+        minimum_value: 0
+        description: Reported sample size or sampling effort; interpret together with sample_size_unit.
+      sample_size_unit:
+        slot_uri: warp:sample_size_unit
+        description: Verbatim source sample-size unit; retained text pending terminology review.
+      sampling_effort_protocol:
+        slot_uri: warp:sampling_effort_protocol
+        description: Source explanation of how sampling effort was measured.
+      is_sampling_effort_reported:
+        slot_uri: warp:is_sampling_effort_reported
+        range: boolean
+        description: Whether the source reported effort; does not automatically change certainty.
       label:
         slot_uri: warp:label
         description: A short name for the study, e.g. "Murphy 2005 bloodroot plots".
@@ -1487,7 +1609,7 @@ classes:
         range: uriorcurie
         required: true
         annotations:
-          warp_allowed_prefixes: UO unit scale TODO
+          warp_allowed_prefixes: UO unit scale
     any_of:
     - slot_conditions:
         min:
@@ -1495,3 +1617,19 @@ classes:
     - slot_conditions:
         max:
           required: true
+  Period:
+    class_uri: warp:Period
+    description: 'A calendar period. CAMO''s TemporalExtent has no start or end, so this is a separate
+      class (R2). Start and end are ISO 8601 strings at whatever granularity the source gives: a year
+      (2023), a year and month (2024-05) or a full date (2026-03-31). An absent end means open or ongoing.
+      Exporters write normalized xsd:dateTime bounds beside the verbatim strings; xsd:date, xsd:gYear
+      and xsd:duration never reach a generated file, because they are not in the OWL 2 datatype map (decision
+      D19). Overlap is computed on the bounds (scripts/warp_time.py), never by comparing strings.'
+    attributes:
+      start:
+        description: ISO 8601 year, year-month or date.
+        required: true
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$
+      end:
+        description: ISO 8601 year, year-month or date. Absent if open or ongoing.
+        pattern: ^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$

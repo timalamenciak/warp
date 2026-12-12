@@ -48,7 +48,7 @@ graph is left alone.
    guide's appendix has the upstream patch. One-value enums get an explicit
    one-item list, never `Enum owl:equivalentClass <value>`.
 
-Jobs 3 to 8 are candidate upstream LinkML issues (TODOS.md, "Upstream").
+Jobs 3 to 8 are candidate upstream LinkML issues (docs/handoffs.md, packet 7).
 """
 
 import argparse
@@ -277,21 +277,95 @@ class Cleaner:
 
     # 6
     def kind_conflicts(self):
-        both = set(self.g.subjects(RDF.type, OWL.ObjectProperty)) & set(self.g.subjects(RDF.type, OWL.DatatypeProperty))
-        for prop in sorted(both):
+        # A declaration of just one kind can still have restrictions of the
+        # other kind (slot_usage overrides do not change the base declaration).
+        props = set(self.g.subjects(RDF.type, OWL.ObjectProperty)) | set(self.g.subjects(RDF.type, OWL.DatatypeProperty))
+        # Honor WARP's RDF contract: uriorcurie and enum values are IRIs,
+        # even when gen-owl emitted an xsd:anyURI or string restriction.
+        expected = defaultdict(set)
+        for cname in self.sv.schema.classes:
+            for slot in self.sv.class_induced_slots(cname):
+                if slot.identifier or "owl:AnnotationProperty" in (slot.implements or []):
+                    continue
+                prop = URIRef(self.sv.get_uri(slot, expand=True, native=False))
+                ranges = [slot.range] + [v.range for v in (slot.any_of or [])]
+                object_value = any(r in ws.CURIE_RANGES or ws.is_class(self.sv, r) or r in self.sv.all_enums() for r in ranges if r)
+                expected[prop].add("object" if object_value else "data")
+        for prop in sorted(props):
             rs = restrictions_on(self.g, prop)
             kinds = Counter(restriction_kind(self.g, r) for r in rs)
-            keep = "object" if kinds["object"] > kinds["data"] else "data"
+            if not kinds["object"] and not kinds["data"]:
+                continue
+            keep = next(iter(expected[prop])) if len(expected[prop]) == 1 else ("object" if kinds["object"] > kinds["data"] else "data")
             drop_type = OWL.DatatypeProperty if keep == "object" else OWL.ObjectProperty
+            keep_type = OWL.ObjectProperty if keep == "object" else OWL.DatatypeProperty
+            changed = (prop, RDF.type, drop_type) in self.g
             self.g.remove((prop, RDF.type, drop_type))
+            self.g.add((prop, RDF.type, keep_type))
+            for rng in list(self.g.objects(prop, RDFS.range)):
+                if is_datatype(self.g, rng) != (keep == "data"):
+                    self.g.remove((prop, RDFS.range, rng))
             dropped = 0
             for r in rs:
                 k = restriction_kind(self.g, r)
                 if k and k != keep:
                     remove_node(self.g, r)
                     dropped += 1
-            self.report["kind_conflicts"].append(
-                f"{prop}: kept {keep} property, dropped {dropped} restriction(s) of the other kind")
+            if changed or dropped:
+                self.report["kind_conflicts"].append(
+                    f"{prop}: kept {keep} property, dropped {dropped} restriction(s) of the other kind")
+
+    def metadata_properties(self):
+        """Declare metadata and separate annotations from logical properties.
+
+        LinkML annotations can reuse a slot name (evidence_type, unit, ...).
+        Their schema-level text is preserved under a distinct metadata IRI;
+        data and restriction IRIs retain their original meaning.
+        """
+        logical = set(self.g.subjects(RDF.type, OWL.ObjectProperty)) | set(self.g.subjects(RDF.type, OWL.DatatypeProperty))
+        structural = {RDF.type, RDF.first, RDF.rest, RDFS.subClassOf,
+                      RDFS.subPropertyOf, RDFS.domain, RDFS.range}
+        schema_entities = set(self.g.subjects(RDF.type, OWL.Class)) | logical
+        schema_entities |= set(self.g.subjects(RDF.type, OWL.Ontology))
+        enum_members = set(self.g.subjects(RDF.type, OWL.NamedIndividual))
+        annotations = set(self.g.subjects(RDF.type, OWL.AnnotationProperty))
+        for s, p, o in list(self.g):
+            if p in structural or str(p).startswith((str(OWL), str(XSD))):
+                continue
+            if p in logical:
+                # Literal metadata on a class/property or an enum individual
+                # is not an assertion using the corresponding data-model slot.
+                if s in schema_entities or s in enum_members:
+                    replacement = URIRef(str(p).rstrip("/") + "/schema_annotation")
+                    self.g.remove((s, p, o))
+                    self.g.add((s, replacement, o))
+                    annotations.add(replacement)
+                    self.report["metadata_properties"].append(f"{p} metadata -> {replacement}")
+            else:
+                annotations.add(p)
+        for p in annotations - logical:
+            self.g.add((p, RDF.type, OWL.AnnotationProperty))
+        for p in annotations & logical:
+            self.g.remove((p, RDF.type, OWL.AnnotationProperty))
+
+    def boolean_expressions(self):
+        """Simplify singleton/empty intersections left after removing restrictions."""
+        for pred in (OWL.intersectionOf, OWL.unionOf):
+            for node, head in list(self.g.subject_objects(pred)):
+                items = list_items(self.g, head)
+                if len(items) > 1:
+                    continue
+                target = items[0] if items else (OWL.Thing if pred == OWL.intersectionOf else OWL.Nothing)
+                self.g.remove((node, pred, head))
+                drop_list(self.g, head)
+                if isinstance(node, BNode):
+                    for s, p in list(self.g.subject_predicates(node)):
+                        self.g.remove((s, p, node))
+                        self.g.add((s, p, target))
+                    self.g.remove((node, None, None))
+                else:
+                    self.g.add((node, OWL.equivalentClass, target))
+                self.report["boolean_expressions"].append(f"{node}: {len(items)} operand(s)")
 
     # 7
     def covering_axioms(self):
@@ -325,7 +399,8 @@ class Cleaner:
                 self.report["relative_iris"].append(f"<{word}> -> \"{word}\" ({p})")
 
     JOBS = ("predicate_enums", "sentinels", "annotation_restrictions", "datatypes",
-            "declarations", "kind_conflicts", "covering_axioms")
+            "declarations", "kind_conflicts", "covering_axioms", "boolean_expressions",
+            "metadata_properties")
 
     def run(self, base=None):
         for job in self.JOBS:

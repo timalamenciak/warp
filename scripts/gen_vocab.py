@@ -48,8 +48,8 @@ WARP = Namespace("https://w3id.org/ecoweaver/warp/")
 SCALE = Namespace("https://w3id.org/ecoweaver/warp/scale/")
 OBO = Namespace("http://purl.obolibrary.org/obo/")
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-VOCAB_VERSION = "warp-scales/1"
-LOCAL_VERSION = "warp-local-terms/1"
+VOCAB_VERSION = "warp-scales/2"
+LOCAL_VERSION = "warp-local-terms/2"
 APPRAISAL_VOCAB_VERSION = "warp-appraisal-skos/1"
 DEFINITION = OBO.IAO_0000115
 TERM_REPLACED_BY = OBO.IAO_0100001
@@ -86,6 +86,10 @@ def load_scales(path):
         if s.get("not_a_scale"):
             continue
         values = s.get("values") or []
+        if s.get("continuous"):
+            if values:
+                raise VocabError(f"continuous scale {sid!r} must not impose arbitrary bins")
+            continue
         if len(values) < 2:
             raise VocabError(f"scale {sid!r} needs at least two ordered values")
         vids = [v.get("id") for v in values]
@@ -114,7 +118,7 @@ def scale_index(scales):
             continue
         index[str(scheme_iri(s["id"]))] = {
             str(concept_iri(s["id"], v["id"])): i
-            for i, v in enumerate(s["values"], start=1)
+            for i, v in enumerate(s.get("values") or [], start=1)
         }
     return index, refused
 
@@ -147,13 +151,14 @@ def build_graph(scales):
             g.add((sch, SKOS.scopeNote, Literal("Ordinal order: " + s["ordinal"], lang="en")))
         if s.get("comment"):
             g.add((sch, RDFS.comment, Literal(" ".join(s["comment"].split()), lang="en")))
-        for i, v in enumerate(s["values"], start=1):
+        for i, v in enumerate(s.get("values") or [], start=1):
             c = concept_iri(s["id"], v["id"])
             g.add((c, RDF.type, SKOS.Concept))
             g.add((c, SKOS.inScheme, sch))
             g.add((c, SKOS.prefLabel, Literal(v.get("label", v["id"]), lang="en")))
             g.add((c, SKOS.notation, Literal(str(v["id"]))))
-            g.add((c, WARP.ordinal, Literal(i, datatype=XSD.integer)))
+            if s.get("ordinal"):
+                g.add((c, WARP.ordinal, Literal(i, datatype=XSD.integer)))
             g.add((sch, SKOS.hasTopConcept, c))   # flat schemes: every value is a top concept
     return g
 
@@ -256,7 +261,7 @@ def register_index(schemes):
         for t in sch["terms"]:
             up = t["upstream"]
             index[t["iri"]] = {"kind": sch["kind"], "scheme": sch["id"],
-                               "deprecated": up["status"] == "accepted",
+                               "deprecated": False,
                                "replaced_by": up.get("replaced_by")}
     return index
 
@@ -305,7 +310,7 @@ def build_local_graphs(schemes, pm):
 
 def _deprecate(g, iri, up, pm, where):
     new = URIRef(_expand(up["replaced_by"], pm, where))
-    g.add((iri, OWL.deprecated, Literal(True)))
+    # Upstream acceptance records a mapping; existing local IRIs remain valid.
     g.add((iri, TERM_REPLACED_BY, new))
     g.add((TERM_REPLACED_BY, RDF.type, OWL.AnnotationProperty))
     return new
@@ -342,8 +347,10 @@ def _add_classes(g, sch, pm):
         g.add((c, DEFINITION, _text(t["definition"])))
         g.add((c, RDFS.comment, _text(_upstream_note(up))))
         if up["status"] == "accepted":
-            _deprecate(g, c, up, pm, t["id"])   # OBO convention: no logical axioms once deprecated
-        elif t["broader_iri"]:
+            new = _deprecate(g, c, up, pm, t["id"])
+            g.add((c, OWL.equivalentClass, new))
+            g.add((new, RDF.type, OWL.Class))
+        if t["broader_iri"]:
             parent = URIRef(t["broader_iri"])
             g.add((c, RDFS.subClassOf, parent))
             g.add((parent, RDF.type, OWL.Class))   # declared, so the file is OWL 2 DL on its own

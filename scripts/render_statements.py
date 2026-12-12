@@ -7,7 +7,7 @@ A proposition's text (derive_propositions.py) says only subject, predicate,
 object, scope and negation. This script says everything a statement records,
 in one sentence per statement, so a reviewer can read the structured record
 next to the source's own words (`statementText`, `original_text`,
-`source_spans`) and see whether they agree. Rule `warp-rosetta/2`
+`source_spans`) and see whether they agree. Rule `warp-rosetta/3`
 (constant RULE_VERSION).
 
 What each slot contributes is set in config/rosetta.yaml, by class, and
@@ -36,6 +36,7 @@ as its CURIE and listed under the statement in the report.
 """
 
 import argparse
+from text_labels import in_sentence, measured_nodes
 import re
 import sys
 from dataclasses import dataclass, field
@@ -48,7 +49,7 @@ import warp_schema as ws  # noqa: E402
 from derive_propositions import load_groups  # noqa: E402
 from gen_vocab import SCALE, load_register, load_scales  # noqa: E402
 
-RULE_VERSION = "warp-rosetta/2"
+RULE_VERSION = "warp-rosetta/3"
 ROOT = ws.ROOT
 DEFAULT_CONFIG = ROOT / "config" / "rosetta.yaml"
 CLAIM = "@claim"
@@ -251,6 +252,9 @@ class Renderer:
         of the StatementSet slot that lists it."""
         slots = ws.induced_slots(self.sv, "StatementSet")
         for data in datas:
+            self.measured = getattr(self, "measured", set()) | measured_nodes(data)
+            self.node_ids = getattr(self, "node_ids", set()) | {
+                n["id"] for n in (data or {}).get("nodes") or [] if n.get("id")}
             for key, items in (data or {}).items():
                 slot = slots.get(key)
                 if slot is None or not ws.is_class(self.sv, slot.range) or not isinstance(items, list):
@@ -272,7 +276,7 @@ class Renderer:
                     text = r.text.strip()
                     if self.cfg.first(cls, "label_lower_first"):
                         text = text[:1].lower() + text[1:]
-                    return clean_text(text)
+                    return clean_text(in_sentence(text) if ref in self.node_ids else text)
         try:
             iri = ws.expand(ref, self.pm)
         except ws.CurieError:
@@ -457,6 +461,8 @@ class Renderer:
             raise RosettaError(f"{cls} is not a registered predicate group")
         predicate = st.get("predicate")
         template = g["templates"].get(predicate, "{subject} " + str(predicate).replace("_", " ") + " {object}")
+        if predicate == "prevents" and st.get("object") in getattr(self, "measured", ()):
+            template = "{subject} reduces {object}"
         forms = self.forms(predicate, template)
         (neg, frame), past = self.framing(st), self.past(st)
         key = ("past_" if past else "") + ("negative" if neg else "")

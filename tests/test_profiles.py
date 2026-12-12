@@ -52,6 +52,13 @@ def test_committed_profiles_are_current(tmp_path):
             assert fresh == committed, f"{f} is stale: run make profiles"
 
 
+def test_group_requires_supporting_lists(schema):
+    with pytest.raises(ValueError, match="site_definitions"):
+        make(schema, ["implementation"])
+    with pytest.raises(ValueError, match="criteria_sets"):
+        make(schema, ["criteria"], ["site_definitions"])
+
+
 def test_every_group_and_list_gives_the_whole_schema(schema):
     """The closure misses nothing: all groups and lists keep every element."""
     out, dropped = make(schema, ss.registry(schema), OPTIONAL)

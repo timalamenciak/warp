@@ -109,7 +109,7 @@ def test_external_broader_is_a_broad_match(tmp_path, pm):
     assert (URIRef(PLACE + "plains"), SKOS.broadMatch, URIRef(pm["wd"] + "Q1")) in concepts
 
 
-def test_accepted_terms_are_deprecated_and_replaced(tmp_path, pm):
+def test_accepted_terms_keep_stable_iris_and_mapping(tmp_path, pm):
     up = {"target": "Wikidata", "status": "accepted", "replaced_by": "wd:Q1"}
     d = write_scheme(tmp_path / "local", "places", PLACES, [term("plains", upstream=up)])
     write_scheme(d, "actions", ACTIONS, [term("hand_seeding", broader="ELMO:0000001",
@@ -117,11 +117,11 @@ def test_accepted_terms_are_deprecated_and_replaced(tmp_path, pm):
                                                        "replaced_by": "ELMO:0000002"})])
     concepts, classes = gen_vocab.build_local_graphs(gen_vocab.load_register(d, pm), pm)
     plains, seed = URIRef(PLACE + "plains"), URIRef(TERM + "hand_seeding")
-    assert (plains, OWL.deprecated, Literal(True)) in concepts
+    assert (plains, OWL.deprecated, Literal(True)) not in concepts
     assert (plains, gen_vocab.TERM_REPLACED_BY, URIRef(pm["wd"] + "Q1")) in concepts
     assert (plains, SKOS.exactMatch, URIRef(pm["wd"] + "Q1")) in concepts
-    assert (seed, OWL.deprecated, Literal(True)) in classes
-    assert not list(classes.triples((seed, RDFS.subClassOf, None)))  # no logical axioms once deprecated
+    assert (seed, OWL.deprecated, Literal(True)) not in classes
+    assert list(classes.triples((seed, RDFS.subClassOf, None)))  # local class remains usable
 
 
 def test_generated_files_pass_the_owl_lint(tmp_path, pm):
@@ -189,7 +189,7 @@ def place_errors(schemaview, register_dir, place):
     (["https://w3id.org/ecoweaver/warp/place/plains"], None),
     (["place:unregistered"], "not in the register"),
     (["https://w3id.org/ecoweaver/warp/place/unregistered"], "not in the register"),
-    (["place:old_plains"], "deprecated"),
+    (["place:old_plains"], None),
     (["wd:Q1"], None),                                                # not a local IRI
 ])
 def test_local_terms_must_be_registered_and_current(schemaview, register_dir, place, message):

@@ -24,8 +24,9 @@ The graph contract is `docs/rdf-owl.md`.
   this environment have folded its backslash line continuations.
 - Windows: GNU make is not in Git Bash. Rtools ships one: put
   `/c/rtools45/usr/bin` on `PATH` (`export PATH="$PATH:/c/rtools45/usr/bin"`).
-- `robot` is not on `PATH` on the development machine. `make owl-check` warns
-  and exits 0 without it (Q9); releases are checked with ROBOT.
+- `python scripts/build.py all --require-robot` is the portable build.
+  `check_profiles.py` also resolves Windows ROBOT batch launchers to their JAR.
+  Releases require real EL/DL checks; an unavailable optional check is not a pass.
 - `pip install -r requirements.txt` installs everything, including `dosdp`,
   which `make patterns` needs.
 
@@ -44,16 +45,15 @@ The graph contract is `docs/rdf-owl.md`.
 - **New predicate groups** follow `docs/predicate-groups.md` and are discovered
   from schema annotations. Derivation code is group-agnostic unless a rule
   cannot be expressed as an identity key.
-- **Examples are illustrative.** Mark placeholders with TODO. Never invent DOIs,
+- **Examples are illustrative.** Label synthetic evidence explicitly. Never invent DOIs,
   ontology IDs or figures that could pass as real.
 - **Choose terms by `docs/terminology.md`**: an ontology term, else a local
   term in `vocab/local/` with its upstream status (a plan to upstream it, or
   why not), and text only where a slot allows it.
-- **Use only ontology CURIEs you have verified.** Otherwise use a placeholder
-  under the `TODO:` prefix (`TODO:planting`, never `ELMO:TODO_planting`) and add
-  it to `TODOS.md`. Nothing under a real ontology's prefix is invented. Offline,
-  the ECOCORE imports in `C:\ODK\harvest\ecocore\imports\*.owl` are a local
-  source for BFO, RO, IAO, ENVO, PATO, PCO, PO, UBERON, CHEBI and GO IDs.
+- **Use only verified ontology CURIEs.** No unresolved ontology placeholders
+  in examples or positive test fixtures (user decision 2026-12-11). If no
+  exact term is verified, retain source text where permitted and omit the
+  incomplete OWL definition. Do not infer ontology absence from a failed search.
 - **Every prefix an example uses is declared in the profile.** A CURIE that
   cannot be expanded is an error, not a warning.
 - **The graph rules in `docs/rdf-owl.md` hold for every group**: one IRI is one
@@ -79,8 +79,10 @@ The graph contract is `docs/rdf-owl.md`.
   is clean.
 - An entry in `CHANGELOG.md` under the unreleased version.
 - Docs updated where the change altered behaviour (`README.md`, `docs/*.md`).
-- Open questions not resolved are added to `TODOS.md`, citing the proposal and
-  its question number where there is one.
+- Open questions not resolved go where a person will act on them: a decision
+  in `docs/decisions.md` with a recommendation, a question for somebody outside
+  in `docs/handoffs.md`, and one line in `TODOS.md` only if neither list covers
+  it. `TODOS.md` holds human work only; do agent-doable work or leave it out.
 - Tests for every new rule, check and script.
 - One commit per change, its message naming the change.
 
@@ -107,7 +109,7 @@ proposition text.
 
 ### Proposition identity and IDs
 
-Rule `warp-prop-identity/4` (constant `RULE_VERSION`).
+Rule `warp-prop-identity/5` (constant `RULE_VERSION`).
 The key is `"|".join([group, subject, predicate, object,
 "negated"|"affirmed", scope])`, followed by `path=<canonical JSON>` for each
 of the group's `warp_identity_extras` (missing extras are `null`). Causal and
@@ -263,7 +265,7 @@ See `docs/appraisal.md`. Appraisal is not a predicate group: `EcoStudy`,
 
 ### Plain-language rendering
 
-`scripts/render_statements.py` (rule `warp-rosetta/2`) says each statement
+`scripts/render_statements.py` (rule `warp-rosetta/3`) says each statement
 as one English sentence, from `config/rosetta.yaml`: entries by class,
 inherited along `is_a`, so it names no group in code. `--check` (in
 `make check` and `build_profile.py`) fails when a reachable slot has no
@@ -316,7 +318,7 @@ these translations:
   sketch, as an inline attribute per group in the code (R6).
 - `ecosystem_context: florida-usa` and similar: regions are not
   `EcosystemFunctionalGroupEnum` values → `place` (D18, R19).
-- Units such as `UO:hectare`, `ha`, `protected_area` → verified CURIEs or
-  `TODO:` placeholders, and counts as `Count` (R20).
+- Units such as `UO:hectare`, `ha`, `protected_area` → verified CURIEs,
+  and counts as `Count` (R20).
 - The guide calls the per-group extras rule v3; in the code it is
-  `warp-prop-identity/4`.
+  `warp-prop-identity/5`.

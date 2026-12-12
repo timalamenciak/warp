@@ -1,0 +1,8 @@
+# Illustrative reporting policy, not a national reporting standard.
+id: warp-target2-illustrative
+version: '1'
+include_planned: false
+automated_verdicts: exclude
+restricted_records: exclude
+area_basis: reported_treated_bounds
+contested: separate

@@ -190,6 +190,8 @@ def main(argv=None):
                              "(default: the output file, if it exists)")
     parser.add_argument("--schema", type=Path, default=ws.DEFAULT_SCHEMA)
     args = parser.parse_args(argv)
+    from statement_io import protect_source
+    protect_source(args.input, args.output)
 
     data = yaml.safe_load(args.input.read_text(encoding="utf-8")) or {}
     prev_path = args.previous or (args.output if args.output.exists() else None)

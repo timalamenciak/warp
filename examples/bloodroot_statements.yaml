@@ -32,22 +32,22 @@ nodes:
   - id: node:planting_of_sanguinaria_canadensis
     name: Planting of Sanguinaria canadensis
     entity_type: management_intervention
-    entity_term: Sanguinaria canadensis   # TODO: Wikidata QID
+    entity_term: NCBITaxon:3472     # Sanguinaria canadensis
   - id: node:rate_of_population_growth_of_alliaria_petiolata
     name: Population growth rate of Alliaria petiolata
     entity_type: taxon
-    entity_term: Alliaria petiolata       # TODO: Wikidata QID
+    entity_term: NCBITaxon:126270   # Alliaria petiolata
     measured_attribute: PATO:0000161      # rate
     # No state_or_change_qualifier: the node is the variable, and the
     # predicate (prevents) carries the sign.
   - id: node:population_of_odocoileus_virginianus
     name: Odocoileus virginianus population
     entity_type: taxon
-    entity_term: Odocoileus virginianus   # TODO: Wikidata QID
+    entity_term: NCBITaxon:9874     # Odocoileus virginianus
   - id: node:population_of_alliaria_petiolata
     name: Alliaria petiolata population
     entity_type: taxon
-    entity_term: Alliaria petiolata       # TODO: Wikidata QID
+    entity_term: NCBITaxon:126270   # Alliaria petiolata
 
 # Logical definitions: which node template each node fills, and with what.
 # scripts/expand_nodes.py turns these into OWL classes and DOSDP fill tables.
@@ -62,7 +62,7 @@ node_definitions:
   - node: node:planting_of_sanguinaria_canadensis
     template: intervention_involving_taxon
     fillers:
-      - {var: action, value: "TODO:planting", label: planting}   # TODO: ELMO planting action term
+      - {var: action, value: "ELMO:3620601", label: planting}
       - {var: taxon, value: "NCBITaxon:3472", label: Sanguinaria canadensis}
   - node: node:population_of_odocoileus_virginianus
     template: population_of_taxon

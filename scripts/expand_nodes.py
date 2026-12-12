@@ -65,9 +65,9 @@ def check_definition(defn, template):
             problems.append(f"{node}: var '{name}' filled {len(fs)} times")
         prefix = fs[0]["value"].split(":", 1)[0]
         allowed = declared[name]["allowed_prefixes"]
-        # TODO: is the placeholder prefix (decision D20). It fills any variable
-        # while the real term is unverified, and never passes as a real term.
-        if prefix not in allowed and prefix != PLACEHOLDER_PREFIX:
+        # An unresolved TODO: term never fills a variable, whatever the template
+        # allows: omit the definition until the term is verified.
+        if prefix not in allowed or prefix == PLACEHOLDER_PREFIX:
             problems.append(f"{node}: var '{name}' = {fs[0]['value']} must use one of {allowed}")
     return problems
 

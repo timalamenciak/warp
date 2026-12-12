@@ -15,8 +15,8 @@
 # source's wording. Scales marked `not_a_scale` are recorded so the checks
 # can refuse them as a `scale`: a value from them goes in `value` alone.
 #
-# TODO: check each scale's values and wording against the source document
-# before release (TODOS.md, "Scales").
+# The DFO and ECCC scales still need checking against a published recovery
+# strategy before release (TODOS.md, section 5).
 
 scales:
 
@@ -48,25 +48,18 @@ scales:
       - {id: urgent, label: Urgent}
 
   - id: eive-1.0-reaction
-    label: EIVE 1.0 reaction (soil pH) indicator value, binned
+    label: EIVE 1.0 reaction (soil pH) indicator value
     body: Dengler et al. 2023, Ecological Indicator Values for Europe (EIVE) 1.0
-    ordinal: position on the reaction gradient, most acid first
+    continuous: true
     comment: >-
-      EIVE values are continuous on 0-10. These five bins of width 2 are
-      WARP's, not EIVE's, so that a value can be compared with others; the
-      verbatim value stays in ScaledValue.value. TODO: confirm the binning
-      (or drop the concepts and keep only the scheme) before release.
-    values:
-      - {id: "0-2", label: "0 to 2"}
-      - {id: "2-4", label: "2 to 4"}
-      - {id: "4-6", label: "4 to 6"}
-      - {id: "6-8", label: "6 to 8"}
-      - {id: "8-10", label: "8 to 10"}
+      EIVE source values span 0-10. Preserve them verbatim without WARP bins;
+      any later binning requires an explicit versioned analysis policy.
+    values: []
 
   - id: usda-texture-class
     label: USDA soil texture class
     body: USDA Natural Resources Conservation Service
-    ordinal: approximate fineness, coarsest first (texture classes are not strictly ordinal)
+    comment: Nominal USDA texture classes; no total ordinal ranking is asserted.
     values:
       - {id: sand, label: sand}
       - {id: loamy-sand, label: loamy sand}
@@ -96,7 +89,7 @@ scales:
     body: US National Wetland Plant List (US Army Corps of Engineers)
     ordinal: affinity for wetlands, lowest first
     values:
-      - {id: UPL, label: Obligate upland (UPL)}
+      - {id: UPL, label: Upland (UPL)}
       - {id: FACU, label: Facultative upland (FACU)}
       - {id: FAC, label: Facultative (FAC)}
       - {id: FACW, label: Facultative wetland (FACW)}

@@ -23,15 +23,15 @@ Each question took the plan's recommended answer.
 | A1 | One scheme or several? | CEECAT v0.3 only. A second scheme adds a record, enum values and rules, not slots. |
 | A2 | What does one appraisal cover? | One study, with finding-level ratings for criteria 5 to 7 only where they differ (`FindingOverride`). |
 | A3 | Add a study record? | Yes: `EcoStudy`, holding the design facts and grouping the documents of one study. |
-| A4 | Is Level 1 acceptable under CEE guidance? | Recorded as acceptable with calibration reported; to confirm with CEE before a published review uses it (TODOS §1.2). |
+| A4 | Is Level 1 acceptable under CEE guidance? | Recorded as acceptable with calibration reported; to confirm with CEE before a published review uses it (handoffs.md, packet 3). |
 | A5 | May an appraiser override a proposal? | Yes, either way, with a `deviation_reason`; the proposal and the rating are both kept, and every departure is reported. |
 | A6 | Is an appraisal a SEPIO statement? | No: an information record, like `CriteriaSet`. It derives no proposition and is not a predicate group. |
 | A7 | Evidence-line strength on annotated statements? | Unchanged; a line may cite appraisals in `appraisal_refs`. |
 | A8 | Can a model be an independent appraiser? | Not by default: an independent appraisal made by a pipeline is a warning, and a consensus must be a manual assertion. |
-| A9 | Who settles the Indigenous knowledge wording? | Knowledge holders. docs/appraisal.md carries a TODO in its place (TODOS §1.2). |
+| A9 | Who settles the Indigenous knowledge wording? | Knowledge holders. docs/appraisal.md carries a TODO in its place (handoffs.md, packet 5). |
 | A10 | Graduate project? | Phases 2 and 3; nothing in 0.8.0 depends on it. |
-| A11 | Unclear on 2.6 and 5.4 counts as yes? | Encoded as the workbook says; asking the authors is open (TODOS §1.2). |
-| A12 | Which v0.3 file is authoritative? | The 24 October 2021 workbook, cited by date in the scheme record, until CEE confirms. |
+| A11 | Unclear on 2.6 and 5.4 counts as yes? | Encoded as the workbook says; asking the authors is open (handoffs.md, packet 3). |
+| A12 | Which v0.3 file is authoritative? | The 24 October 2021 workbook, cited by date in the scheme record, until CEE confirms. CEE's July 2024 package contains the same file (checked 2026-12-12). |
 | A13 | Are the design-fact proposals sound? | They are WARP's rule (`warp-design-prefill/1`); the calibration report tests them. |
 | A14 | What puts a study in the Level 1 queue? | Its findings sit in a SynthesisAssessment's evidence lines. Inclusion by a Loom review project is Loom's to add. |
 
@@ -73,7 +73,7 @@ Each question took the plan's recommended answer.
 9. **Not built in 0.8.0**: `report_study_candidates.py` (candidate study
    pairs from signals), `applicability` on evidence lines,
    `certainty_domains` on SynthesisAssessment and `includes_studies` for
-   reviews (phase 3). They are in TODOS §1.2.
+   reviews (phase 3). They are out of scope until proposed (TODOS.md).
 
 ## Rules and their versions
 

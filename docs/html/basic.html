@@ -234,7 +234,7 @@
 
   <section id="question">
     <h2>Suggesting an open question</h2>
-    <p>You can suggest a question nobody has answered yet: something a practitioner wants to know, or a gap you've noticed. It's stored as an <strong>open question</strong>, keeps its place, and is automatically marked as answered once statements about it arrive. It goes back to being open if those statements are later removed.</p>
+    <p>You can suggest a question nobody has answered yet: something a practitioner wants to know, or a gap you've noticed. It's stored as an <strong>open question</strong>, keeps its place, and is marked as asserted once matching statements arrive; this does not mean the question has been scientifically settled. It goes back to being open if those statements are later removed.</p>
 <pre><span class="k">Title:</span> Question: &lt;the question in a few words&gt;
 
 <span class="k">The question:</span>                 <span class="c">e.g. "Does planting bloodroot typically suppress garlic mustard?"</span>
@@ -251,9 +251,9 @@
     <p>WARP treats practitioners and Indigenous knowledge holders as <strong>people making statements in their own right</strong>, not only as sources for other people's statements. If you've seen something in your own practice, you are the author of that statement, and it's recorded that way.</p>
     <div class="callout care">
       <strong class="t">Indigenous and community knowledge: please don't post it in a public issue unless it's yours to share openly.</strong>
-      GitHub issues are public and permanent. WARP records who holds a piece of knowledge, the community with authority over it, the consent it was shared under, and how it may be shared (open, with attribution, within the community only, or not beyond its original context). A statement from a knowledge holder or community member can't enter EcoWeaver without that information. If any of it applies, open an issue that only says you'd like to contribute community knowledge, and a maintainer will arrange a private route.
+      GitHub issues are public and permanent. WARP records who holds a piece of knowledge, the community with authority over it, the consent it was shared under, and how it may be shared (open, with attribution, within the community only, or not beyond its original context). A statement from a knowledge holder or community member can't enter EcoWeaver without that information. If any of it applies, wait until an agreed consent process, responsible person and private intake channel have been established. No private intake service is currently defined.
     </div>
-    <p>You can stay pseudonymous. Tell us how you'd like to be credited: a name, an ORCID, or a pseudonym.</p>
+    <p>The schema supports a name, an ORCID or a pseudonymous local identifier. Credit and any identity disclosure must be agreed with the contributor and, where applicable, the community authority.</p>
   </section>
 
   <section id="example">
@@ -280,11 +280,12 @@
 <span class="k">Compared with what?</span>          the same spot the year before
 <span class="k">Can this be shared openly?</span>    with attribution
 </pre>
-    <p>A maintainer turns this into a WARP statement. Because it's about one plot, it gets its own one-case proposition. When EcoWeaver later assesses the general idea "planting bloodroot <em>typically</em> suppresses garlic mustard", this observation is counted as weak, supporting evidence alongside any experiments.</p>
+    <p>In the proposed workflow, a maintainer would turn this into a WARP statement. Because it's about one plot, it gets its own one-case proposition. When EcoWeaver later assesses the general idea "planting bloodroot <em>typically</em> suppresses garlic mustard", this observation retains its own provenance. Its weight alongside experiments requires an explicit synthesis policy.</p>
   </section>
 
   <section id="next">
-    <h2>What happens next</h2>
+    <h2>Proposed intake workflow</h2>
+    <p>This is a proposed process, not a staffed intake service. Public suggestions can be filed using the <a href="https://github.com/timalamenciak/warp/issues/new?template=evidence-suggestion.yml">evidence suggestion form</a>.</p>
     <ol>
       <li><strong>A maintainer records it.</strong> They'll match your two things to EcoWeaver's existing nodes (or create new ones), and may ask about scope, wording or sharing.</li>
       <li><strong>It's checked.</strong> Automatic checks make sure every reference resolves, the right people are credited, and community knowledge carries its consent and sharing information.</li>

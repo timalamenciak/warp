@@ -46,9 +46,9 @@ site_definitions:
     # Generalized geometry: a placeholder square, never exported.
     geometry: '{"type": "Polygon", "coordinates": [[[-106.0, 51.0], [-105.99, 51.0], [-105.99, 51.01], [-106.0, 51.01], [-106.0, 51.0]]]}'
     geometry_precision: generalized
-    area: {value: 64, unit: "TODO:unit_hectare"}
+    area: {value: 64, unit: "UO:0010010"}
     area_source: reported
-    ecosystem_type: ["TODO:grassland"]
+    ecosystem_type: ["ENVO:01001206"]
     jurisdiction: CA-SK
     tenure: private
     care: {access_level: restricted}
@@ -56,9 +56,9 @@ site_definitions:
     template: site
     label: Site 0517
     geometry_precision: withheld
-    area: {value: 30, unit: "TODO:unit_hectare"}
+    area: {value: 30, unit: "UO:0010010"}
     area_source: reported
-    ecosystem_type: ["TODO:grassland"]
+    ecosystem_type: ["ENVO:01001206"]
     jurisdiction: CA-SK
     tenure: public
     care: {access_level: open}
@@ -80,7 +80,7 @@ implementation_statements:
       period: {start: "2024-05"}
       status: in_progress
       reported_on: "2026-03-31"
-      area_treated: {value: 42, unit: "TODO:unit_hectare"}
+      area_treated: {value: 42, unit: "UO:0010010"}
       implemented_by: [org:land-trust-a]
       external_ids: [{scheme: agreement, value: "0412"}]
     contributions: [{id: warp:contrib/land-trust-0412-author, type: EcoContribution, role: author, contributor: org:land-trust-a}]
@@ -98,7 +98,7 @@ implementation_statements:
       period: {start: "2024-06", end: "2027-10"}
       status: in_progress
       reported_on: "2026-01-15"
-      area_treated: {value: 40, unit: "TODO:unit_hectare"}
+      area_treated: {value: 40, unit: "UO:0010010"}
       funded_by: [org:funder-b]
       external_ids: [{scheme: agreement, value: "0412"}]
     contributions: [{id: warp:contrib/funder-0412-author, type: EcoContribution, role: author, contributor: org:funder-b}]
@@ -118,7 +118,7 @@ implementation_statements:
       period: {start: "2025-04"}
       status: maintained
       reported_on: "2026-02-01"
-      area_treated: {value: 25, unit: "TODO:unit_hectare"}
+      area_treated: {value: 25, unit: "UO:0010010"}
       implemented_by: [org:land-trust-a]
     contributions: [{id: warp:contrib/land-trust-0517-author, type: EcoContribution, role: author, contributor: org:land-trust-a}]
     recordMetadata: {contributions: [{id: warp:contrib/land-trust-0517-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}

@@ -347,3 +347,26 @@ def test_schema_owl_has_no_named_covering_axioms_or_class_typed_predicates():
     assert (CAMO.prevents, RDF.type, OWL.ObjectProperty) in g
     assert (CAMO.prevents, RDF.type, OWL.Class) not in g
     assert (CAMO.prevents, RDF.type, OWL.NamedIndividual) not in g
+
+
+def test_cleaner_preserves_metadata_without_property_punning(sv):
+    g = ttl('''warp:evidence_type a owl:ObjectProperty .
+      warp:E a owl:Class; warp:evidence_type "example" .
+      warp:E <http://www.w3.org/2004/02/skos/core#note> "note" .''')
+    clean_owl.Cleaner(g, sv).metadata_properties()
+    annotation = URIRef(str(WARP.evidence_type) + "/schema_annotation")
+    assert (WARP.E, annotation, Literal("example")) in g
+    assert (annotation, RDF.type, OWL.AnnotationProperty) in g
+    assert (WARP.evidence_type, RDF.type, OWL.ObjectProperty) in g
+    assert (WARP.evidence_type, RDF.type, OWL.AnnotationProperty) not in g
+
+
+def test_cleaner_simplifies_intersection_without_losing_member(sv):
+    g = Graph()
+    node, head = BNode(), BNode()
+    Collection(g, head, [WARP.A])
+    g.add((node, OWL.intersectionOf, head))
+    g.add((WARP.B, RDFS.subClassOf, node))
+    clean_owl.Cleaner(g, sv).boolean_expressions()
+    assert (WARP.B, RDFS.subClassOf, WARP.A) in g
+    assert not list(g.triples((None, OWL.intersectionOf, None)))

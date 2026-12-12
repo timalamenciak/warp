@@ -40,7 +40,7 @@ def test_placeholder_under_real_prefix(checker_factory):
     data = base()
     data["node_definitions"][1]["fillers"][0]["value"] = "ELMO:TODO_planting"
     errs = errors(checker_factory, data)
-    assert len(errs) == 1 and "real prefix 'ELMO'" in errs[0] and "TODO:planting" in errs[0]
+    assert len(errs) == 1 and "real prefix 'ELMO'" in errs[0] and "verified ontology term" in errs[0]
 
 
 def test_undeclared_prefix(checker_factory):
@@ -76,7 +76,7 @@ def test_unit_must_be_a_curie(checker_factory, schemaview):
     c.curie("q.unit", "ha", allowed)
     c.curie("q.unit", "UO:hectare", allowed)
     c.curie("q.unit", "node:x", allowed)
-    c.curie("q.unit", "TODO:unit_hectare", allowed)
+    c.curie("q.unit", "UO:0010010", allowed)
     c.curie("q.unit", "scale:eive-1.0-reaction", allowed)
     assert unit_slot.range == "uriorcurie"
     assert len(c.errors) == 3
@@ -87,9 +87,9 @@ def test_unit_must_be_a_curie(checker_factory, schemaview):
 
 def test_quantity_range(checker_factory):
     c = checker_factory()
-    c.quantity_range("r", {"min": 8.0, "max": 5.5, "unit": "TODO:unit_pH"})
-    c.quantity_range("r", {"unit": "TODO:unit_pH"})
-    c.quantity_range("r", {"min": 5.5, "unit": "TODO:unit_pH"})   # one-sided is fine
+    c.quantity_range("r", {"min": 8.0, "max": 5.5, "unit": "UO:0000196"})
+    c.quantity_range("r", {"unit": "UO:0000196"})
+    c.quantity_range("r", {"min": 5.5, "unit": "UO:0000196"})   # one-sided is fine
     assert len(c.errors) == 2
 
 
@@ -121,3 +121,17 @@ def test_periods(checker_factory, period, ok):
     c = checker_factory()
     c.period("p", period)
     assert (c.errors == []) is ok
+
+
+def test_continuous_scale_preserves_source_value_without_bins(checker_factory):
+    c = checker_factory()
+    c.scaled_value("eive", {"scale": "scale:eive-1.0-reaction", "value": "6.8"})
+    assert c.errors == []
+    c.scaled_value("eive", {"scale": "scale:eive-1.0-reaction", "value": "6.8", "concept": "scale:eive-1.0-reaction/6-8"})
+    assert c.errors
+
+
+def test_study_sample_unit_and_self_reuse(checker_factory):
+    c = checker_factory()
+    c.study("study", {"id": "study:a", "sample_size_value": 12, "data_reuse_of": ["study:a"]})
+    assert len(c.errors) == 2

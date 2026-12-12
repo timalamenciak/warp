@@ -340,9 +340,9 @@ node_definitions:
   - node: node:ph_of_soil_0_15cm
     template: quality_of_environmental_material
     fillers:
-      - {var: quality, value: "TODO:ph", label: pH}
+      - {var: quality, value: "PATO:0001842", label: pH}
       - {var: material, value: "ENVO:00001998", label: soil}
-    depth: {min: 0, max: 15, unit: "TODO:unit_centimetre"}
+    depth: {min: 0, max: 15, unit: "UO:0000015"}
 ```
 
 A node with a refinement is written as a **subclass** of the template's
@@ -389,8 +389,8 @@ site_definitions:
     template: site
     label: Agreement site 0412
     geometry_precision: generalized
-    area: {value: 64, unit: "TODO:unit_hectare"}
-    ecosystem_type: ["TODO:grassland"]
+    area: {value: 64, unit: "UO:0010010"}
+    ecosystem_type: ["ENVO:01001206"]
     jurisdiction: CA-SK
     tenure: private
     care: {access_level: restricted}
@@ -401,4 +401,4 @@ annotators: `derive_projects.py` mints them from implementation statements,
 and `project_owl.py` writes them to `project/projects.ttl` (see
 [predicate-groups.md](predicate-groups.md), the implementation group). Whether
 particulars belong in the node layer at all is an open question for Lars
-(`TODOS.md`).
+([handoffs.md](handoffs.md), packet 4).

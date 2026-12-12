@@ -152,6 +152,7 @@ validate: derive gen rdf owl
 # rendered (render_statements.py --check, config/rosetta.yaml). Pass files
 # that cite each other together.
 check: derive
+	python scripts/report_terminology.py --check
 	$(PY) scripts/check_statements.py $(ALL_DERIVED) $(ASSESSMENTS)
 	$(PY) scripts/check_values.py $(STATEMENTS) $(ALL_DERIVED) $(ASSESSMENTS)
 	$(PY) scripts/render_statements.py $(ALL_DERIVED) $(ASSESSMENTS) --check
@@ -186,17 +187,7 @@ owl: derive
 # relations. Without robot on PATH this warns and succeeds (Q9); releases are
 # checked with it.
 owl-check:
-	@if command -v $(ROBOT) >/dev/null 2>&1; then \
-	  mkdir -p project/reports && \
-	  $(ROBOT) merge --catalog $(CATALOG) $(foreach f,$(LOGICAL),--input $(f)) \
-	    validate-profile --profile EL --output project/reports/profile-el.txt && \
-	  $(ROBOT) merge --catalog $(CATALOG) --input project/warp.owl.ttl --input $(RELATIONS) \
-	    validate-profile --profile DL --output project/reports/profile-dl.txt && \
-	  echo "owl-check: EL (logical layer) and DL (schema, relations) both pass"; \
-	else \
-	  echo "WARNING: '$(ROBOT)' is not on PATH: OWL 2 profile checks skipped."; \
-	  echo "         Releases are checked with ROBOT (make owl-check ROBOT=/path/to/robot)."; \
-	fi
+	$(PY) scripts/check_profiles.py --robot "$(ROBOT)"
 
 # --- Reports ------------------------------------------------------------------------
 
@@ -209,7 +200,7 @@ reports: derive
 	$(PY) scripts/report_tolerance.py $(ALL_DERIVED) --out project/reports/tolerance.md
 	$(PY) scripts/report_cost_completeness.py $(ALL_DERIVED) \
 	  --out project/reports/cost_completeness.md --csv project/reports/cost_completeness.csv
-	$(PY) scripts/report_target2.py $(ALL_DERIVED) --jurisdiction CA-SK --year 2026 \
+	$(PY) scripts/report_target2.py $(ALL_DERIVED) --policy config/target2-policy.example.yaml --jurisdiction CA-SK --year 2026 \
 	  --degraded crit:degraded-area/fed-draft-1 --degraded crit:degraded-area/ref-ecosystem-1 \
 	  --effective crit:effective-restoration/fed-draft-1 --out project/reports/target2.md
 	$(PY) scripts/report_appraisals.py $(ALL_DERIVED) $(ASSESSMENTS) --schemes $(SCHEMES) \

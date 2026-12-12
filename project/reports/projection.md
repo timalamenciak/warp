@@ -30,10 +30,10 @@ Nothing passed. On the worked examples this is the correct answer: their proposi
 
 - `warp:prop/2526825eea7e`: scope is contingent, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
 - `warp:prop/2541d8c17181`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
+- `warp:prop/30b7a37a8805`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
+- `warp:prop/8096b55d8ac7`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
 - `warp:prop/80f68139f485`: scope is assertional, not universal; 2 of 2 statement(s) not modality observed; no supporting SynthesisAssessment
 - `warp:prop/8c9fe6c7764a`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
-- `warp:prop/9797650932b3`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
-- `warp:prop/b8a8f3da7637`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
 - `warp:prop/e4c87fd740d3`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
 - `warp:prop/0a2c8c5cbc76`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment
 - `warp:prop/5e77695b6702`: scope is assertional, not universal; 1 of 1 statement(s) not modality observed; no supporting SynthesisAssessment

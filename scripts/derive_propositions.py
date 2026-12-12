@@ -35,7 +35,7 @@ strategy whose node is in another file). A value that is not a CURIE (an
 enum value such as degraded_area, a cost category) reads with spaces for
 underscores. Text is not part of identity: changing it moves no ID.
 
-Identity rule warp-prop-identity/4
+Identity rule warp-prop-identity/5
 ----------------------------------
 Two statements share a proposition when these match exactly:
 
@@ -75,6 +75,7 @@ Usage:
 """
 
 import argparse
+from text_labels import in_sentence, measured_nodes, NodeNames
 import copy
 import hashlib
 import json
@@ -84,7 +85,7 @@ from pathlib import Path
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-RULE_VERSION = "warp-prop-identity/4"
+RULE_VERSION = "warp-prop-identity/5"
 UNGROUPABLE_SCOPES = {None, "", "unclear"}
 THIS_SCRIPT = "derive_propositions.py"
 
@@ -233,7 +234,7 @@ def proposition_id(key):
 def names_from(*statement_sets):
     """{node id: name} from the `nodes` of each set; the first set to name an
     id wins."""
-    names = {}
+    names = NodeNames(measured=measured_nodes(*statement_sets))
     for s in statement_sets:
         for n in (s or {}).get("nodes") or []:
             if isinstance(n, dict) and n.get("id") and n.get("name"):
@@ -259,7 +260,9 @@ class _Blank(dict):
 
 def render(templates, node_names, subject, predicate, obj, negated, scope, extras=None):
     template = templates.get(predicate, "{subject} " + predicate.replace("_", " ") + " {object}")
-    fields = _Blank(subject=word(subject, node_names), object=word(obj, node_names))
+    if predicate == "prevents" and obj in getattr(node_names, "measured", ()):
+        template = "{subject} reduces {object}"
+    fields = _Blank(subject=in_sentence(word(subject, node_names)), object=in_sentence(word(obj, node_names)))
     for path, value in (extras or {}).items():
         if isinstance(value, str):
             fields[path.split(".")[-1]] = value.replace("_", " ")
@@ -267,7 +270,7 @@ def render(templates, node_names, subject, predicate, obj, negated, scope, extra
     if negated:
         text = "it is not the case that " + text
     prefix = SCOPE_PREFIX.get(scope, "")
-    text = prefix + text[0].lower() + text[1:] if prefix else text[0].upper() + text[1:]
+    text = prefix + in_sentence(text) if prefix else text[0].upper() + text[1:]
     return text + "."
 
 
@@ -285,6 +288,7 @@ def set_evidence_targets(statement, proposition_id):
 def derive_group(statement_set, g, node_names):
     """Derive one group's propositions in place. Returns (propositions,
     ungrouped statement ids, statement ids grouped with missing key fields)."""
+    node_names = NodeNames(node_names, measured=set(getattr(node_names, "measured", ())) | measured_nodes(statement_set))
     rule = g.get("rule", RULE_VERSION)
     # Keep propositions people raised as questions (stable ids, never deleted).
     # Purely derived propositions are rebuilt from scratch, so the identity
@@ -295,6 +299,9 @@ def derive_group(statement_set, g, node_names):
         if p.get("status") == "open_question":
             p["raised_as_question"] = True
         if not p.get("raised_as_question"):
+            if not p.get("identity_rule_version") and not p.get("derived_from_statements"):
+                print(f"warning: handwritten proposition {p.get('id', '?')} is not an open question; "
+                      "derivation rebuilds asserted propositions from statements and will discard it", file=sys.stderr)
             continue
         key, _ = identity_key(g, p, p.get("negated", False), p["scope"])
         p["identity_key"] = key
@@ -360,7 +367,9 @@ def derive_all(statement_set, schema_path=DEFAULT_SCHEMA, names=None):
     """Derive every group's propositions in place; return a report per group.
     `names` ({node id: name}) names nodes defined in other sets; the set's
     own nodes win."""
-    node_names = {**(names or {}), **names_from(statement_set)}
+    own_names = names_from(statement_set)
+    node_names = NodeNames({**(names or {}), **own_names},
+                          measured=set(getattr(names, "measured", ())) | own_names.measured)
     report = []
     for g in load_groups(schema_path):
         props, skipped, incomplete = derive_group(statement_set, g, node_names)
@@ -379,6 +388,8 @@ def main(argv=None):
                         help="other statement sets whose nodes name subjects and objects "
                              "defined outside this one (pass every derived file)")
     args = parser.parse_args(argv)
+    from statement_io import protect_source
+    protect_source(args.input, args.output)
 
     statement_set = yaml.safe_load(args.input.read_text(encoding="utf-8"))
     others = [yaml.safe_load(p.read_text(encoding="utf-8")) or {} for p in args.names if p.exists()]

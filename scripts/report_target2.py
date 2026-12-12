@@ -5,6 +5,7 @@
         --jurisdiction CA-SK --year 2026 \
         --degraded crit:degraded-area/fed-draft-1 [--degraded ...] \
         --effective crit:effective-restoration/fed-draft-1 [--effective ...] \
+        --policy config/target2-policy.example.yaml \
         [--include-planned] [--show-restricted] --out project/reports/target2.md
 
 Pass derived statement sets (sites, projects, criteria). For each pair of a
@@ -31,12 +32,16 @@ contested bucket is reported beside it. All of this is behind flags, and
 several definition sets in one run give a comparison table, so the effect
 of choosing a definition is visible.
 
-Records under restricted care (access restricted or community_restricted)
-count toward totals, but are listed individually only with
---show-restricted. Findings, not errors.
+The policy file says whether planned work and automated verdicts count, and
+what happens to records under restricted care (access restricted or
+community_restricted): left out before anything is summed (`exclude`),
+counted in totals only (`aggregate_authorized`) or also listed
+(`list_authorized`). The last two need an authorization_reference. A flag
+that contradicts the policy is an error. Findings, not errors.
 """
 
 import argparse
+import copy
 import sys
 from collections import defaultdict
 from itertools import product
@@ -50,6 +55,38 @@ import warp_time  # noqa: E402
 ACTIVE = {"in_progress", "completed", "maintained"}
 RESTRICTED = {"restricted", "community_restricted"}
 BUCKETS = ("supported", "contested", "unsupported")
+
+
+def policy_inputs(sets, policy):
+    """Apply explicit access and verdict policy before any aggregation."""
+    if not policy.get("id") or not policy.get("version"):
+        raise ValueError("Target 2 policy requires id and version")
+    if not isinstance(policy.get("include_planned"), bool):
+        raise ValueError("policy must explicitly set include_planned")
+    if policy.get("automated_verdicts") not in {"include", "exclude"}:
+        raise ValueError("policy must select automated_verdicts: include or exclude")
+    access = policy.get("restricted_records")
+    if access not in {"exclude", "aggregate_authorized", "list_authorized"}:
+        raise ValueError("policy must select restricted_records")
+    if access != "exclude" and not policy.get("authorization_reference"):
+        raise ValueError("restricted-record policy needs an authorization_reference")
+    if policy.get("area_basis") != "reported_treated_bounds" or policy.get("contested") != "separate":
+        raise ValueError("this report supports area_basis: reported_treated_bounds and contested: separate")
+    result = copy.deepcopy(sets)
+    restricted_sites = {s["node"] for d in sets for s in d.get("site_definitions") or []
+                        if (s.get("care") or {}).get("access_level") in RESTRICTED}
+    from export_outputs import restricted_closure
+    restricted = restricted_closure(sets) | restricted_sites
+    for data in result:
+        if access == "exclude":
+            for key, records in data.items():
+                if isinstance(records, list):
+                    data[key] = [r for r in records if not isinstance(r, dict) or
+                                 not ({r.get("id"), r.get("node"), r.get("subject"), r.get("object")} & restricted)]
+        if policy["automated_verdicts"] == "exclude":
+            data["criteria_statements"] = [s for s in data.get("criteria_statements") or []
+                                          if (s.get("predicate_qualifiers") or {}).get("assessment_method") != "rule_applied"]
+    return result
 
 
 def index(sets):
@@ -139,6 +176,11 @@ def compute(sets, jurisdiction, year, degraded, effective, include_planned=False
             if not vals:
                 continue
             cap = (in_j[s].get("area") or {}).get("value")
+            cap_unit = (in_j[s].get("area") or {}).get("unit")
+            if len(units) > 1 or (cap is not None and cap_unit not in units):
+                raise ValueError("Target 2 area units must agree; no implicit conversion")
+            if cap is not None and max(vals) > cap:
+                raise ValueError(f"reported treated area exceeds site area for {s}; resolve the conflicting source values")
             lower += max(vals)
             upper += min(sum(vals), cap) if cap is not None else sum(vals)
         row["area"] = {"lower": lower, "upper": upper, "units": sorted(u for u in units if u)}
@@ -199,13 +241,25 @@ def main(argv=None):
     parser.add_argument("--effective", action="append", required=True, help="effective-restoration criteria set ID (repeatable)")
     parser.add_argument("--include-planned", action="store_true")
     parser.add_argument("--show-restricted", action="store_true")
+    parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     sets = [yaml.safe_load(f.read_text(encoding="utf-8")) or {} for f in args.files]
+    policy = yaml.safe_load(args.policy.read_text(encoding="utf-8")) or {}
+    try:
+        sets = policy_inputs(sets, policy)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.include_planned and not policy["include_planned"]:
+        parser.error("--include-planned conflicts with the supplied policy")
+    if args.show_restricted and policy["restricted_records"] != "list_authorized":
+        parser.error("--show-restricted requires list_authorized policy")
+    args.include_planned = policy["include_planned"]
+    args.show_restricted = policy["restricted_records"] == "list_authorized"
     results, sites = compute(sets, args.jurisdiction, args.year, args.degraded, args.effective, args.include_planned)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(render(results, sites, args.jurisdiction, args.year, args.show_restricted,
-                               args.include_planned) + "\n", encoding="utf-8")
+                               args.include_planned) + f"\nPolicy: `{policy['id']}` version `{policy['version']}`.\n", encoding="utf-8")
     print(f"wrote {args.out}: {len(results)} definition pair(s)")
     for r in results:
         print(f"  {r['degraded']} x {r['effective']}: {len(r['sites']['supported'])} supported degraded site(s), "

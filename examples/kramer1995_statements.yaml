@@ -7,8 +7,9 @@
 # evidence lines, study results and the source. The proposition is derived by
 # scripts/derive_propositions.py (see kramer1995_statements.derived.yaml).
 #
-# Numbers are from the paper. Two term gaps are marked TODO: no ELMO term for
-# tidal restoration yet, and the 4th-instar stage (IDOMAL:0001251) is outside
+# Numbers are from the paper. An exact tidal-restoration term has not been
+# verified, so that node has no OWL template definition (decision 2026-12-12).
+# The 4th-instar stage (IDOMAL:0001251) is outside
 # the template's allowed life-stage prefixes, so the node uses UBERON larval
 # stage.
 
@@ -31,19 +32,14 @@ nodes:
   - id: node:tidal_restoration_of_marsh
     name: Tidal restoration of marsh
     entity_type: management_intervention
-    entity_term: tidal restoration           # TODO: Wikidata QID
+    entity_term: tidal restoration           # text: no verified term (docs/handoffs.md, packet 8)
   - id: node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage
     name: Larval density of Aedes (Ochlerotatus) dorsalis
     entity_type: taxon
-    entity_term: Aedes dorsalis              # TODO: Wikidata QID
+    entity_term: NCBITaxon:663928            # Ochlerotatus dorsalis (Aedes dorsalis)
     measured_attribute: PATO:0001353         # volumetric density (larvae per 400 ml dip)
 
 node_definitions:
-  - node: node:tidal_restoration_of_marsh
-    template: intervention
-    fillers:
-      - {var: action, value: "TODO:tidal_restoration", label: tidal restoration}   # TODO: ELMO tidal restoration action term
-      - {var: target, value: "ENVO:00000035", label: marsh}
   # Taxon and stage IDs checked via OLS on 2026-10-27. NCBI files Aedes
   # dorsalis under its synonym Ochlerotatus dorsalis.
   - node: node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage
@@ -51,7 +47,7 @@ node_definitions:
     fillers:
       - {var: attribute, value: "PATO:0001353", label: volumetric density}
       - {var: taxon, value: "NCBITaxon:663928", label: Ochlerotatus dorsalis}
-      - {var: life_stage, value: "UBERON:0000069", label: larval stage}   # TODO: IDOMAL:0001251 fourth instar larval stage
+      - {var: life_stage, value: "UBERON:0000069", label: larval stage}   # broader than the 4th instar counted
 
 # The general question a synthesis asks: does tidal restoration typically
 # reduce Aedes dorsalis larvae? No statement here asserts it, so it stays an

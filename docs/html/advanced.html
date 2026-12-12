@@ -104,8 +104,8 @@
     <p>These three are the ones the bloodroot example uses. There are twenty-two such templates in <code>templates/node_templates.yaml</code>, covering populations, assemblages, traits, environmental materials and their qualities, ecosystem processes, interventions with a method, level or timing, disturbances and stressors, and environment types.</p>
     <p>Each template also has a logical definition. In words, the garlic mustard node is:</p>
     <p class="callout note">a <strong>rate</strong> that is a <em>characteristic of</em> some (<strong>population growth</strong> that <em>has participant</em> some (<strong>population of organisms</strong> that <em>has member</em> some <strong>Alliaria petiolata</strong>))</p>
-    <p>Because these are OWL definitions, a reasoner can tell that two nodes built from the same template and terms are the same thing, and that a node about a species sits under a node about its genus.</p>
-    <p>A node can be recorded without a template filling; it just won't have a logical definition yet. CAMO nodes record taxa as Wikidata QIDs in <code>entity_term</code>, while template fillings use NCBITaxon IDs. Both are kept, and are to be crosswalked with SSSOM.</p>
+    <p>Because these are OWL definitions, a reasoner can tell that two nodes built from the same template and terms are the same thing. With NCBITaxon loaded alongside, it can also tell that a node about a species sits under a node about its genus.</p>
+    <p>A node can be recorded without a template filling; it just won't have a logical definition yet. For a taxon, <code>entity_term</code> and the template filling both use the NCBITaxon ID; where no ontology term is verified, <code>entity_term</code> keeps the source's words.</p>
     <h3>Refinements</h3>
     <p>Some templates allow a <strong>refinement</strong> that narrows a node without an ontology class for it: soil pH at 0 to 15 cm depth, or in one season. A refined node is a <em>subclass</em> of its template's expression, never an equivalent class, so "pH of soil, 0 to 15 cm" and "pH of soil" stay distinct.</p>
     <h3>Management strategies</h3>
@@ -260,7 +260,7 @@
 
   <section id="identity">
     <h2>Propositions and identity</h2>
-    <p>Nobody writes propositions by hand (except open questions). A script groups statements under identity rule <strong><code>warp-prop-identity/4</code></strong>:</p>
+    <p>Nobody writes propositions by hand (except open questions). A script groups statements under identity rule <strong><code>warp-prop-identity/5</code></strong>:</p>
     <div class="callout note">
       Two statements share a proposition when <strong>group, subject node, predicate, object node, negated and scope</strong> all match exactly, plus the few fields a group declares as part of its identity.
     </div>
@@ -283,7 +283,7 @@
         <tr><td>Planting bloodroot <em>prevents</em> GM growth rate, typical (paper 1, "reduces")</td><td>Same, typical (paper 2, "may reduce")</td><td><strong>Yes.</strong> Hedging differs, but it's not identity.</td></tr>
         <tr><td>…typical</td><td>…one plot (assertional)</td><td><strong>No.</strong> Scope differs.</td></tr>
         <tr><td>…prevents…</td><td>…does <em>not</em> prevent… (negated)</td><td><strong>No.</strong> They are opposite propositions; a synthesis weighs both.</td></tr>
-        <tr><td>…in temperate deciduous forest</td><td>…in oldfields</td><td><strong>Yes.</strong> Context isn't part of a causal proposition's identity (<a href="#open">see open decisions</a>).</td></tr>
+        <tr><td>…in temperate deciduous forest</td><td>…in oldfields</td><td><strong>Yes.</strong> Context isn't part of a causal proposition's identity.</td></tr>
         <tr><td>Causal: deer <em>prevents</em> X</td><td>Interaction: deer <em>eats</em> X</td><td><strong>No.</strong> Different group and predicate.</td></tr>
         <tr><td>Recommendation: <em>do</em> prescribed burning for Y</td><td>Recommendation: <em>avoid</em> prescribed burning for Y</td><td><strong>No.</strong> Guidance is part of identity; both may cite the same causal proposition.</td></tr>
         <tr><td>Tolerance: pH 6.0 to 8.5, Great Plains</td><td>Tolerance: pH 6.5 to 8.0, Great Plains</td><td><strong>Yes.</strong> Ranges aren't identity; the proposition carries both.</td></tr>
@@ -301,7 +301,7 @@
   derived_from_statements: [warp:statement/notebook-c1]
   status: asserted
   identity_key: causal|node:planting_of_...|prevents|node:rate_of_...|affirmed|assertional
-  identity_rule_version: warp-prop-identity/4</pre>
+  identity_rule_version: warp-prop-identity/5</pre>
     <h3>Open questions</h3>
     <p>A proposition written by people with <code>status: open_question</code> represents a question nobody has answered: an empty cell in an evidence gap map, or a practitioner's question in TREK. It keeps its chosen id. When a statement matches, it becomes <code>asserted</code>, its text is replaced by the rendered fact, and the original question is kept in <code>description</code>. If those statements go away, it reverts to <code>open_question</code>. It's never deleted by re-derivation.</p>
     <h3>Versioned rules</h3>
@@ -440,7 +440,7 @@
   </section>
 
   <section id="suggest">
-    <h2>Writing a precise suggestion</h2>
+    <h2>Writing a precise suggestion</h2><p>This is an issue-writing sketch, not a complete validating StatementSet. Stored contributions and evidence lines also need identifiers.</p>
     <p>The <a href="basic.html#template">contributor template</a> is always fine. If you'd rather be exact, paste a statement in WARP's own format into the issue. Leave out <code>proposition</code> and <code>targetProposition</code> (they're derived), and don't invent node ids: describe new nodes in words, or propose a template filling.</p>
 <pre>causal_statements:
   - id: warp:statement/&lt;short-id&gt;
@@ -487,7 +487,7 @@
       <div class="arrow">→</div>
       <div class="box"><b>bloodroot_assessment.yaml</b>A synthesis assessment of the general proposition, with an experimental and a practitioner evidence line.</div>
     </div>
-    <p>Placeholders are marked <code>TODO</code>: the citation, verbatim quotes, numbers, Wikidata QIDs and the ELMO planting term.</p>
+    <p>Placeholders are marked <code>TODO</code>: the citation, verbatim quotes, and numbers.</p>
     <p>The other sets, each with its derived file:</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Set</th><th>Shows</th></tr></thead>
@@ -517,9 +517,9 @@
         <tr><td><code>comparator</code>, <code>ecosystem_context</code>, <code>temporal_extent</code></td><td>same names</td></tr>
         <tr><td><code>original_sentence</code>, <code>source_spans</code>, <code>source_document</code></td><td><code>original_text</code>, <code>source_spans</code>, <code>reportedIn</code></td></tr>
         <tr><td><code>evidential_basis.evidence_types</code> / <code>evidence_objects</code></td><td>evidence lines' <code>evidence_type</code> / <code>evidence_object</code> (one line per type)</td></tr>
-        <tr><td><code>certainty_grade</code></td><td><code>SynthesisAssessment.strength</code> (article-level placement is an open decision)</td></tr>
+        <tr><td><code>certainty_grade</code></td><td><code>EcoStatement.source_reported_certainty</code> (source-reported only)</td></tr>
         <tr><td><code>annotator</code>, <code>annotation_timestamp</code></td><td><code>recordMetadata</code>: annotator contribution and <code>dateRecordCreated</code></td></tr>
-        <tr><td><code>annotation_confidence</code>, <code>annotation_notes</code></td><td>not yet mapped</td></tr>
+        <tr><td><code>annotation_confidence</code>, <code>annotation_notes</code></td><td><code>EcoRecordMetadata</code></td></tr>
         <tr><td><code>fcm_weight</code>, <code>fcm_weight_source</code></td><td>not in WARP: rendering metadata, derived downstream</td></tr>
         <tr><td><code>EvidenceBaseAssessmentEdge</code></td><td><code>SynthesisAssessment</code>; included edges → evidence item refs</td></tr>
       </tbody>
@@ -530,14 +530,11 @@
     <h2>Open decisions you can weigh in on</h2>
     <p>WARP is a draft. These are live questions; issues with views or real examples are welcome.</p>
     <ul>
-      <li><strong>Identity.</strong> Should any context (ecosystem type, comparator) be part of a proposition's identity? It would make propositions narrower and evidence gap maps sparser.</li>
       <li><strong>Scope for annotators.</strong> Is the four-way scope choice teachable, or should annotation tools ask "about one place and time, or in general?" and map the answer?</li>
-      <li><strong>Where certainty lives.</strong> Settled in 0.8.0: a paper's own certainty grade is kept as the source reported it and never converted; certainty is a synthesis assessment's, risk of bias a study appraisal's.</li>
-      <li><strong>Manual vs automatic.</strong> Recording whether a statement was curated by a person or extracted by a pipeline (ECO manual/automatic assertion), and what a human-reviewed extraction counts as.</li>
       <li><strong>Study appraisal.</strong> CEECAT v0.3 is adopted (<a href="#appraisal">above</a>). Open: whether CEE accepts criterion-level (Level 1) ratings, how CEECAT fits restoration designs, and a transparency checklist for practitioner reports.</li>
       <li><strong>Agent identity.</strong> When practitioners and knowledge holders get an ORCID versus a pseudonymous id, and who decides.</li>
       <li><strong>Template ontology.</strong> Whether a rate is a PATO quality of a process or (per BFO 2020) a process profile.</li>
-      <li><strong>Evidence counting.</strong> Whether syntheses count studies, statements or study arms, and how evidence types are weighted.</li>
+      <li><strong>Evidence counting.</strong> What a synthesis counts and how it weighs evidence types. Each output already has to name a versioned policy; which policy to use for real is open.</li>
     </ul>
   </section>
 </main>

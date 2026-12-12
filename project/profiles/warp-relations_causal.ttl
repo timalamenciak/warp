@@ -32,11 +32,6 @@ warp:focus a owl:AnnotationProperty ;
     obo:IAO_0000115 "The node (a variable, as a class) a study result's data are about. An annotation, so the node class is not punned as an individual." ;
     rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
 
-warp:in_jurisdiction a owl:ObjectProperty ;
-    rdfs:label "in jurisdiction" ;
-    obo:IAO_0000115 "The site lies in the object jurisdiction, identified by an IRI (ISO 3166-2 code)." ;
-    rdfs:isDefinedBy <https://w3id.org/ecoweaver/warp/ontology/relations> .
-
 warp:jurisdiction_name a owl:AnnotationProperty ;
     rdfs:label "jurisdiction name" ;
     obo:IAO_0000115 "The name of the jurisdiction a site lies in, where it has no code to make an IRI of." ;

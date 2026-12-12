@@ -13,15 +13,12 @@ Work down this list and stop at the first that fits.
 | Tier | What | Looks like | When |
 |---|---|---|---|
 | 1 | **An ontology term** | `ENVO:01000177`, `UO:0000008`, `wd:Q1234` | Always the first choice. The term exists, you have checked its label and definition, and it means what you mean. |
-| 2 | **A local term with an upstream plan** | `place:northern-great-plains`, `term:hand_seeding` with `upstream: {status: to_request}` | No ontology has it, but one should: the term is general, the ontology's scope covers it, and its definition does not depend on a WARP decision. Request it, and deprecate the local term once the ontology has it. |
+| 2 | **A local term with an upstream plan** | `place:northern-great-plains`, `term:hand_seeding` with `upstream: {status: to_request}` | No ontology has it, but one should: the term is general, the ontology's scope covers it, and its definition does not depend on a WARP decision. Request it, then retain the local IRI and add a verified mapping. |
 | 3 | **A local term alone** | `concept:degraded_area` with `upstream: {status: not_appropriate, reason: ...}` | Upstreaming is not appropriate, and the register says why: the term only exists because of a WARP design decision, it is a source's own wording, or its governance belongs to a community and not to an ontology (see 4.3). |
 | 4 | **Plain text** | `{value: wet}`, `jurisdiction: "<territory name>"` | Last resort, and a corner case: only in slots that say they accept text (section 6). If you find yourself writing text because no term fits, the answer is almost always tier 2 or 3. |
 
-**`TODO:` is not a tier.** `TODO:grassland` means "the lookup has not been
-done yet", not "there is no term". Every placeholder is resolved to tier 1, 2
-or 3 before a release, and listed in `TODOS.md` (8.1) until then. Use one
-when you cannot check a term now (offline, no access to the ontology), never
-as a way of recording that a term is missing: that is a tier-2 entry.
+**Unverified identifiers are not a tier.** Do not add them to examples or
+positive fixtures. Use the explicit text fallback or omit an optional definition.
 
 ## 2. Finding a tier-1 term
 
@@ -35,7 +32,7 @@ as a way of recording that a term is missing: that is a tier-2 entry.
 4. Offline, the ECOCORE imports in `C:\ODK\harvest\ecocore\imports\*.owl`
    have BFO, RO, IAO, ENVO, PATO, PCO, PO, UBERON, CHEBI and GO terms. They
    are **subsets** (only the terms ECOCORE uses), so a term missing from them
-   may still exist: use a `TODO:` placeholder and check online later.
+   may still exist: check online before assigning an ontology identifier.
 
 Never put a guessed or invented ID under a real ontology's prefix.
 `check_values.py` refuses non-numeric OBO IDs and anything marked TODO under
@@ -107,7 +104,7 @@ concepts, `term:` for OWL classes (all declared in `warp.yaml`). `TODO:` and
 | `not_checked` | 2 until decided | Nobody has yet searched the upstream or decided whether it belongs there. | `target` optional |
 | `to_request` | 2 | Searched; absent; should be requested. | `target` |
 | `requested` | 2 | The request is filed. | `target`, `issue` |
-| `accepted` | retired | The upstream has the term. The local term is deprecated. | `target`, `replaced_by` |
+| `accepted` | mapped | The upstream has the term. The local IRI remains valid. | `target`, `replaced_by` |
 | `not_appropriate` | 3 | Stays local, permanently. | `reason` |
 
 `not_checked` exists so that terms minted before this workflow can be listed
@@ -127,29 +124,23 @@ Say which of these applies in `reason`:
   place may be the honest choice (docs/values.md, section 3).
 - **The upstream declined.** Link the issue.
 
-### 4.4 Retiring a term once it is upstreamed
+### 4.4 Mapping a term once it is upstreamed
 
-1. Set `status: accepted` and `replaced_by` to the new CURIE (and
-   `issue` if there is one). Never delete the entry: published IRIs stay
-   resolvable. `gen_vocab.py` writes it as `owl:deprecated true` with
-   `IAO:0100001` (term replaced by), and for a concept `skos:exactMatch`.
-2. Replace every use in the input files (`examples/*_statements.yaml`,
-   `templates/`, `config/`, the schema) in one change, so one thing keeps one
-   IRI. `check_values.py` refuses a deprecated term in a statement set and
-   names its replacement; templates and config are not checked for this
-   yet, so search the repository for the old CURIE as well.
-3. `make all`. A term in an identity key (`place` in tolerance and cost, or
-   a node filler) changes the derived proposition and node IDs that use it:
-   name them in `CHANGELOG.md`, as for any derived ID change.
+Set `status: accepted` and `replaced_by` to the verified upstream CURIE.
+Keep the local identifier in statements. `gen_vocab.py` retains the local
+term as valid, adds `IAO:0100001` and an exact SKOS mapping (or equivalent
+class for a class record). This changes no statement or proposition ID.
+At the ecoskos layer, follow that repository's own lifecycle while preserving
+resolvable local IRIs. Do not treat SKOS concepts as OWL class fillers.
 
-## 5. Placeholders (`TODO:`)
+## 5. Unresolved terminology
 
-- Always under the `TODO:` prefix (`TODO:planting`), never under a real one
-  (`ELMO:TODO_planting`): in Turtle the second is indistinguishable from a
-  real term (D20, R21).
-- Listed in `TODOS.md` 8.1 with what each stands for.
-- Replaced everywhere at once when resolved, to a tier-1 term or to a
-  register entry.
+Unresolved ontology placeholders are errors in examples and positive fixtures.
+Preserve source wording in an explicitly text-capable field, or omit an
+incomplete optional OWL definition. Record the missing exact mapping as a
+review task. Never claim that a failed ontology search proves global absence.
+No new ecoskos term may be minted under this task without the user's required
+certainty that no ontology contains it.
 
 ## 6. Plain text
 
@@ -170,14 +161,21 @@ An enum value is a term too. Where a profile enum names things in the domain
 (not workflow states such as `CriteriaStatusEnum`), each value should carry a
 `meaning:` that follows the same order: an ontology term, else a register
 concept (as `CriteriaConceptEnum` does with `concept:`). Most domain enums do
-not do this yet (`TODOS.md`, "Terminology").
+not do this yet; `project/reports/terminology.md` lists the values without one.
 
 ## 8. What checks what
 
 | Check | Where |
 |---|---|
 | Undeclared prefix, placeholder under a real prefix, non-numeric OBO ID, prefix outside the slot's allowed list | `check_values.py` |
-| A local IRI (`place:`, `concept:`, `term:`) in a statement set that is not in the register, or is deprecated | `check_values.py` |
+| A local IRI (`place:`, `concept:`, `term:`) in a statement set that is not in the register, | `check_values.py` |
 | A register entry missing a required field for its status, a duplicate IRI, a prefix that is not WARP's | `gen_vocab.py` (`make vocab`) |
 | A template filler outside the variable's allowed prefixes | `expand_nodes.py` |
 | One IRI used as two kinds (a concept used as a class) | `check_owl.py` |
+
+The schema annotation `warp_text_fallback_slots` lists explicit class/slot paths
+for source text: node entity wording, jurisdiction, unscaled values, study country,
+province and sample-size units. The terminology report reads this list; all
+URI-typed fields continue to reject ordinary text. Labels and narrative fields
+are not ontology fallbacks. Domain enum mappings are audited in the report; an
+absent exact mapping is preferable to an invented equivalence.

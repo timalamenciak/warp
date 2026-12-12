@@ -7,8 +7,8 @@
 #
 # ILLUSTRATIVE ONLY. Every figure is a placeholder shaped like the proposal's
 # examples (docs/proposals/warp-proposals-0.4.html, section 7), not a value
-# from the named kinds of source. Taxa and most terms are TODO: placeholders
-# until their IDs are verified; units are the TODO: units of docs/values.md.
+# from the named kinds of source, even where the taxon is a real one. Terms
+# and units are verified (config/verified-terms.yaml, docs/values.md).
 
 id: warp:statementset/tolerance-example
 profile_version: 0.8.0
@@ -34,10 +34,10 @@ documents:
 
 nodes:
   # Organisms (subjects).
-  - {id: node:bouteloua_gracilis, name: Bouteloua gracilis, entity_type: taxon, entity_term: "TODO: Bouteloua gracilis"}
-  - {id: node:taxon_x, name: "Taxon X (TODO: a European taxon)", entity_type: taxon, entity_term: "TODO: taxon"}
-  - {id: node:spartina_pectinata, name: Spartina pectinata, entity_type: taxon, entity_term: "TODO: Spartina pectinata"}
-  - {id: node:fish_taxon_y, name: "Fish taxon Y (TODO: a fish taxon)", entity_type: taxon, entity_term: "TODO: taxon"}
+  - {id: node:bouteloua_gracilis, name: Bouteloua gracilis, entity_type: taxon, entity_term: NCBITaxon:48732}
+  - {id: node:taxon_x, name: "Sanguinaria canadensis (illustrative rating)", entity_type: taxon, entity_term: NCBITaxon:3472}
+  - {id: node:spartina_pectinata, name: Spartina pectinata, entity_type: taxon, entity_term: NCBITaxon:65991}
+  - {id: node:fish_taxon_y, name: "Pantosteus platyrhynchus (illustrative response)", entity_type: taxon, entity_term: NCBITaxon:244773}
   # Environmental variables (objects): quality_of_environmental_material.
   - {id: node:ph_of_soil, name: pH of soil, entity_type: environmental_variable, entity_term: soil pH}
   - {id: node:ph_of_soil_0_15cm, name: "pH of soil, 0 to 15 cm", entity_type: environmental_variable, entity_term: soil pH}
@@ -45,36 +45,36 @@ nodes:
   - {id: node:texture_class_of_soil, name: Texture class of soil, entity_type: environmental_variable, entity_term: soil texture}
   - {id: node:temperature_of_water, name: Temperature of water, entity_type: environmental_variable, entity_term: water temperature}
   # A habitat (object of has_habitat).
-  - {id: node:wet_meadow, name: Wet meadow, entity_type: environmental_variable, entity_term: "TODO: wet meadow"}
+  - {id: node:wet_meadow, name: Wet meadow, entity_type: environmental_variable, entity_term: "wet meadow"}
   # A mechanism node, for explained_by.
-  - {id: node:root_anoxia_of_bouteloua_gracilis, name: Root anoxia in Bouteloua gracilis, entity_type: taxon, entity_term: "TODO: root anoxia"}
+  - {id: node:root_anoxia_of_bouteloua_gracilis, name: Root anoxia in Bouteloua gracilis, entity_type: taxon, entity_term: "root anoxia"}
 
 node_definitions:
   - node: node:bouteloua_gracilis
     template: taxon
-    fillers: [{var: taxon, value: "TODO:taxon_bouteloua_gracilis", label: Bouteloua gracilis}]
+    fillers: [{var: taxon, value: "NCBITaxon:48732", label: Bouteloua gracilis}]
   - node: node:taxon_x
     template: taxon
-    fillers: [{var: taxon, value: "TODO:taxon_x", label: taxon X}]
+    fillers: [{var: taxon, value: "NCBITaxon:3472", label: Sanguinaria canadensis}]
   - node: node:spartina_pectinata
     template: taxon
-    fillers: [{var: taxon, value: "TODO:taxon_spartina_pectinata", label: Spartina pectinata}]
+    fillers: [{var: taxon, value: "NCBITaxon:65991", label: Spartina pectinata}]
   - node: node:fish_taxon_y
     template: taxon
-    fillers: [{var: taxon, value: "TODO:taxon_y", label: fish taxon Y}]
+    fillers: [{var: taxon, value: "NCBITaxon:244773", label: Pantosteus platyrhynchus}]
   - node: node:ph_of_soil
     template: quality_of_environmental_material
     fillers:
-      - {var: quality, value: "TODO:ph", label: pH}
+      - {var: quality, value: "PATO:0001842", label: pH}
       - {var: material, value: "ENVO:00001998", label: soil}
   # The same variable at a stated depth: a subclass of pH of soil, not the
   # same class (the depth is a refinement with no ontology class).
   - node: node:ph_of_soil_0_15cm
     template: quality_of_environmental_material
     fillers:
-      - {var: quality, value: "TODO:ph", label: pH}
+      - {var: quality, value: "PATO:0001842", label: pH}
       - {var: material, value: "ENVO:00001998", label: soil}
-    depth: {min: 0, max: 15, unit: "TODO:unit_centimetre"}
+    depth: {min: 0, max: 15, unit: "UO:0000015"}
   - node: node:wetness_of_soil
     template: quality_of_environmental_material
     fillers:
@@ -83,7 +83,7 @@ node_definitions:
   - node: node:texture_class_of_soil
     template: quality_of_environmental_material
     fillers:
-      - {var: quality, value: "TODO:soil_texture", label: texture}
+      - {var: quality, value: "ENVO:06105271", label: texture}
       - {var: material, value: "ENVO:00001998", label: soil}
   - node: node:temperature_of_water
     template: quality_of_environmental_material
@@ -92,7 +92,7 @@ node_definitions:
       - {var: material, value: "ENVO:00002006", label: liquid water}
   - node: node:wet_meadow
     template: environment_type
-    fillers: [{var: environment, value: "TODO:wet_meadow", label: wet meadow}]
+    fillers: [{var: environment, value: "ENVO:01000449", label: wet meadow}]
 
 # A habitat suitability model's combination rule is not a statement: it
 # belongs to the model, recorded here as study result metadata.
@@ -136,7 +136,7 @@ tolerance_statements:
     place: ["place:northern-great-plains"]
     statementText: "Placeholder: Bouteloua gracilis tolerates soil pH 6.0 to 8.5."
     predicate_qualifiers:
-      range: {min: 6.0, max: 8.5, unit: "TODO:unit_pH"}
+      range: {min: 6.0, max: 8.5, unit: "UO:0000196"}
       response: growth
     contributions: [{id: warp:contrib/usda-bogr-ph-author, type: EcoContribution, role: author, contributor: org:usda-nrcs}]
     recordMetadata:
@@ -156,7 +156,7 @@ tolerance_statements:
     place: ["place:northern-great-plains"]
     statementText: "Placeholder: Bouteloua gracilis grows on soils of pH 6.5 to 8.0."
     predicate_qualifiers:
-      range: {min: 6.5, max: 8.0, unit: "TODO:unit_pH"}
+      range: {min: 6.5, max: 8.0, unit: "UO:0000196"}
       response: growth
     contributions: [{id: warp:contrib/flora-bogr-ph-author, type: EcoContribution, role: author, contributor: org:flora-authors}]
     recordMetadata: {contributions: [{id: warp:contrib/flora-bogr-ph-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
@@ -175,7 +175,7 @@ tolerance_statements:
     place: ["place:northern-great-plains"]
     statementText: "Placeholder: Bouteloua gracilis seedlings establish between pH 4.8 and 5.8."
     predicate_qualifiers:
-      range: {min: 4.8, max: 5.8, unit: "TODO:unit_pH"}
+      range: {min: 4.8, max: 5.8, unit: "UO:0000196"}
       response: establishment
     contributions: [{id: warp:contrib/trial-bogr-ph-author, type: EcoContribution, role: author, contributor: org:trial-authors}]
     recordMetadata: {contributions: [{id: warp:contrib/trial-bogr-ph-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}]}
@@ -194,7 +194,7 @@ tolerance_statements:
     place: ["place:europe"]
     statementText: "Placeholder: taxon X has an EIVE reaction position of 6.8."
     predicate_qualifiers:
-      class_value: {value: "6.8", scale: "scale:eive-1.0-reaction", concept: "scale:eive-1.0-reaction/6-8"}
+      class_value: {value: "6.8", scale: "scale:eive-1.0-reaction"}
       range: {min: 5.9, max: 7.7, unit: "scale:eive-1.0-reaction"}
       response: occurrence
     contributions: [{id: warp:contrib/eive-taxon-r-author, type: EcoContribution, role: author, contributor: org:eive-consortium}]
@@ -287,7 +287,7 @@ tolerance_statements:
     scope: prototypical
     statementText: "Placeholder: suitability for fish taxon Y rises from 5 to 12 degrees and falls to zero at 26."
     predicate_qualifiers:
-      range: {min: 5, max: 26, unit: "TODO:unit_degree_celsius"}
+      range: {min: 5, max: 26, unit: "UO:0000027"}
       response: survival
       response_curve:
         - {x: 5, suitability: 0.0}

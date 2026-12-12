@@ -57,7 +57,7 @@ def sites_graph(tmp_path_factory, derived):
 def test_sites_are_individuals_typed_by_ecosystem(sites_graph):
     s = SITE["0412"]
     assert (s, RDF.type, OWL.NamedIndividual) in sites_graph
-    assert (s, RDF.type, URIRef("https://w3id.org/ecoweaver/warp/TODO/grassland")) in sites_graph
+    assert (s, RDF.type, URIRef("http://purl.obolibrary.org/obo/ENVO_01001206")) in sites_graph
     assert (s, RDF.type, OWL.Class) not in sites_graph
     assert sites_graph.value(s, RDFS.label) == Literal("Agreement site 0412")
     assert sites_graph.value(s, WARP.in_jurisdiction) == URIRef("https://www.iso.org/obp/ui/#iso:code:3166:CA-SK")
@@ -129,7 +129,7 @@ def impl(sid, site="site:0412", period=None, ext=None, claimant="org:land-trust-
     if ext:
         q["external_ids"] = [{"scheme": s, "value": v} for s, v in ext]
     if area:
-        q["area_treated"] = {"value": area, "unit": "TODO:unit_hectare"}
+        q["area_treated"] = {"value": area, "unit": "UO:0010010"}
     return {"id": sid, "type": "ImplementationStatement", "subject": STRATEGY, "predicate": "carried_out_at",
             "object": site, "scope": "assertional", "predicate_qualifiers": q,
             "contributions": [{"id": f"warp:contrib/{sid}", "type": "EcoContribution", "role": "author",
@@ -300,7 +300,7 @@ def test_three_buckets_and_the_effect_of_a_definition(derived):
     assert by[FED]["sites"] == {"supported": [], "contested": ["site:0412"], "unsupported": ["site:0517"]}
     assert by[REF]["sites"]["supported"] == ["site:0412", "site:0517"]
     assert by[REF]["projects"]["supported"] == [("proj:agreement-0412", "site:0412")]
-    assert by[REF]["area"] == {"lower": 42.0, "upper": 42.0, "units": ["TODO:unit_hectare"]}
+    assert by[REF]["area"] == {"lower": 42.0, "upper": 42.0, "units": ["UO:0010010"]}
     assert by[FED]["area"]["upper"] == 0
 
 
@@ -328,8 +328,8 @@ def test_upper_bound_is_capped_at_the_site_area(derived):
     data = copy.deepcopy(derived)
     p = next(x for x in data["implementation_propositions"] if x["about_project"] == "proj:agreement-0412")
     p["area_by_claimant"][0]["area"]["value"] = 500
-    results, _ = t2.compute([data], "CA-SK", 2026, [REF], [EFF])
-    assert results[0]["area"]["upper"] == 64.0 and results[0]["area"]["lower"] == 500.0
+    with pytest.raises(ValueError, match="exceeds site area"):
+        t2.compute([data], "CA-SK", 2026, [REF], [EFF])
 
 
 def test_restricted_sites_count_but_are_not_listed(derived):

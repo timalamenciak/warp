@@ -89,53 +89,54 @@ nodes:
   - id: node:stocking_of_predacious_sportfish_milk_river
     name: Stocking of predacious sportfish in the Milk River drainage
     entity_type: management_intervention
-    entity_term: "TODO: stocking of sportfish"
+    entity_term: "stocking of sportfish"
   - id: node:abundance_of_mountain_sucker_milk_river
     name: Abundance of the Mountain Sucker population, Milk River
     entity_type: taxon
-    entity_term: "TODO: Catostomus platyrhynchus"
+    entity_term: NCBITaxon:244773   # Pantosteus (Catostomus) platyrhynchus
+    measured_attribute: PATO:0000070      # amount (abundance)
   - id: node:decrease_in_abundance_of_mountain_sucker_milk_river
     name: Decrease in abundance of the Mountain Sucker population, Milk River
     entity_type: taxon
-    entity_term: "TODO: Catostomus platyrhynchus"
+    entity_term: NCBITaxon:244773   # Pantosteus (Catostomus) platyrhynchus
     state_or_change_qualifier: decreased
   - id: node:water_extraction_milk_river
     name: Water extraction or degradation in the Milk River drainage
     entity_type: environmental_process
-    entity_term: "TODO: water extraction"
+    entity_term: "water extraction"
   - id: node:habitat_quantity_of_mountain_sucker_milk_river
     name: Habitat quantity and quality for Mountain Sucker, Milk River
     entity_type: environmental_variable
-    entity_term: "TODO: habitat quantity"
+    entity_term: "habitat quantity"
   - id: node:water_conservation_measures_milk_river
     name: Water management and conservation measures in the Milk River drainage
     entity_type: management_intervention
-    entity_term: "TODO: water conservation"
+    entity_term: "water conservation"
   - id: node:maintained_habitat_quantity_of_mountain_sucker_milk_river
     name: Maintained habitat quantity and quality for Mountain Sucker, Milk River
     entity_type: environmental_variable
-    entity_term: "TODO: habitat quantity"
+    entity_term: "habitat quantity"
     state_or_change_qualifier: unchanged
   - id: node:road_salt_application
     name: Road salt application near Spring Salamander habitat
     entity_type: management_intervention
-    entity_term: "TODO: road salting"
+    entity_term: "road salting"
   - id: node:abundance_of_spring_salamander
     name: Abundance of Spring Salamander, Adirondack / Appalachian population
     entity_type: taxon
-    entity_term: "TODO: Gyrinophilus porphyriticus"
+    entity_term: NCBITaxon:134760   # Gyrinophilus porphyriticus
   - id: node:prescribed_burning_of_grassland
     name: Prescribed burning of grassland
     entity_type: management_intervention
-    entity_term: "TODO: prescribed burning"
+    entity_term: "prescribed burning"
   - id: node:shrub_cover_in_grassland
     name: Shrub cover in grassland
     entity_type: environmental_variable
-    entity_term: "TODO: shrub cover"
+    entity_term: "shrub cover"
   - id: node:decrease_in_shrub_cover_in_grassland
     name: Decrease in shrub cover in grassland
     entity_type: environmental_variable
-    entity_term: "TODO: shrub cover"
+    entity_term: "shrub cover"
     state_or_change_qualifier: decreased
 
 # The road salt impact "cannot be properly assessed" in the source: an open
@@ -170,7 +171,7 @@ causal_statements:
       contributions:
         - {id: warp:contrib/ms-11-causal-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
     reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["TODO:place_milk_river_drainage"]
+    place: ["place:milk-river-drainage"]
     hasEvidenceLines:
       - id: warp:el/ms-11-causal-1
         type: EcoEvidenceLine
@@ -196,7 +197,7 @@ causal_statements:
       contributions:
         - {id: warp:contrib/ms-09-causal-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
     reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["TODO:place_milk_river_drainage"]
+    place: ["place:milk-river-drainage"]
     hasEvidenceLines:
       - id: warp:el/ms-09-causal-1
         type: EcoEvidenceLine
@@ -258,7 +259,7 @@ recommendation_statements:
       contributions:
         - {id: warp:contrib/ms-11-rec-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
     reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["TODO:place_milk_river_drainage"]
+    place: ["place:milk-river-drainage"]
     hasEvidenceLines:
       - id: warp:el/ms-11-rec-1
         type: EcoEvidenceLine
@@ -290,7 +291,7 @@ recommendation_statements:
       contributions:
         - {id: warp:contrib/ms-09-rec-annotation, type: EcoContribution, role: annotator, contributor: "orcid:0000-0000-0000-0000"}
     reportedIn: [doc:dfo-mountain-sucker-recovery-strategy]
-    place: ["TODO:place_milk_river_drainage"]
+    place: ["place:milk-river-drainage"]
 
   # The prescribed burning pair: "do" from a grassland plan, "avoid" from an
   # air quality agency, same action, same outcome, citing the same causal

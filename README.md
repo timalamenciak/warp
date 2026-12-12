@@ -20,7 +20,13 @@ guide and a reference for every slot and enum are in
 labels the proposal round, not a release). Decision codes such as Q13 or D17
 in the docs refer to the questions and decisions in those documents.
 
+**Start here:** [docs/html/index.html](docs/html/index.html) (draft; open it in
+a browser) has a page each for contributors, CAMO annotators, advanced users and
+maintainers. What is still open is in [TODOS.md](TODOS.md).
+
 **How-to guides**
+- [Building, merging, provenance and outputs](docs/execution-guide.md): the
+  commands, and the policy each output needs.
 - [Adding a node template](docs/node-templates.md): define a fillable node
   shape in LinkML and get DOSDP patterns and OWL classes from it.
 - [Adding a predicate group](docs/predicate-groups.md): add a new kind of
@@ -173,7 +179,10 @@ season membership. The Kramer example already preserves that exact window in
 | `StudyAppraisal`, `CriterionJudgement`, `FindingOverride`, `QuestionAnswer` | SEPIO `InformationEntity`, (new) | A risk-of-bias appraisal of a study under a scheme: a rating and a reason per criterion, Level 2 answers, finding ratings for criteria 5 to 7, the overall rating; independent, consensus or adjudicated. Information records, not statements; never OWL axioms. `EcoEvidenceLine.appraisal_refs` cites them; `informationQuality` is filled only at export. |
 | `AppraisalScheme`, `SchemeCriterion`, `SchemeQuestion` | (new) | A versioned appraisal tool (CEECAT v0.3, `vocab/appraisal/`): criteria, signalling questions, the evidence types it applies to, its rule names. |
 
-## 5. Where CAMO's edge fields go
+## 5. WARP fields for readers familiar with CAMO
+
+WARP succeeds CAMO. This table explains the vocabulary; no CAMO dataset
+migration is planned. The pinned definitions remain an implementation dependency.
 
 Most of CAMO is the **predicate layer** of a statement. Two kinds of field are not:
 hedging and scope belong to whoever is speaking, and evidence type belongs to
@@ -186,17 +195,17 @@ the evidence.
 | `direction`, `strength` | `predicate_qualifiers.causal_direction`, `predicate_qualifiers.effect_strength` (renamed) |
 | `causal_language` | `CausalStatement.causal_language` (statement-level hedging) |
 | `scope` (CAMO 0.10.0) | `scope`, the same five values; WARP retains `SemanticUnitScopeEnum` |
-| Legacy `token_or_type` | `scope` (token → assertional, type → prototypical by default; check by hand) |
+| Legacy `token_or_type` | Historical vocabulary only. Assign `scope` from the source meaning; no automatic conversion. |
 | `context_dependence` | `CausalStatement.context` |
 | `comparator`, `ecosystem_context`, `temporal_extent` | `CausalStatement`, same names |
 | `dose`, `dose_level` | `CausalStatement`, same names and CAMO ranges; statement conditions, outside proposition identity |
 | `original_sentence`, `source_spans`, `source_document` | `original_text`, `source_spans`, `reportedIn` |
 | `evidential_basis.evidence_types` / `evidence_objects` | `EcoEvidenceLine.evidence_type` / `evidence_object` (one evidence line per type) |
-| `certainty_grade` | The source's own grade: kept as source-reported, never converted. `SynthesisAssessment.strength` assesses a proposition; `EcoEvidenceLine.strengthOfEvidenceProvided` assesses a line of evidence and has a different enum; a study's risk of bias is a `StudyAppraisal` ([docs/appraisal.md](docs/appraisal.md)). |
+| `certainty_grade` | `EcoStatement.source_reported_certainty`, the source's own grade: kept as source-reported, never converted. `SynthesisAssessment.strength` assesses a proposition; `EcoEvidenceLine.strengthOfEvidenceProvided` assesses a line of evidence and has a different enum; a study's risk of bias is a `StudyAppraisal` ([docs/appraisal.md](docs/appraisal.md)). |
 | `annotator`, `annotation_timestamp` | `recordMetadata`: a contribution with role annotator, and `dateRecordCreated` |
-| `annotation_confidence`, `annotation_notes` | not yet mapped (Loom workflow metadata) |
+| `annotation_confidence`, `annotation_notes` | `EcoRecordMetadata`, with `review_flags` for unresolved annotation decisions |
 | `fcm_weight`, `fcm_weight_source` | not in the statements layer: rendering metadata, derived downstream |
-| `EvidenceBaseAssessmentEdge` | `SynthesisAssessment`; `included_edge_ids` → evidence lines' `evidence_item_refs`. Aggregate criteria fields not yet mapped. |
+| `EvidenceBaseAssessmentEdge` | `SynthesisAssessment`; `included_edge_ids` → evidence lines' `evidence_item_refs`. Counts and effect summaries are computed outputs; further appraisal models require a separate scope decision. |
 
 ## 6. Derived records
 
@@ -206,7 +215,7 @@ versioned, each recording its version on what it makes:
 | Rule | Script | Derives | Same when | Not in the key |
 |---|---|---|---|---|
 | `warp-strategy-identity/1` | `derive_strategies.py` | Canonical strategy nodes (`node:strategy-<hash>`) | The sorted (step, action) pairs of required parts match, after flattening one level of nesting | Lags, repeats, roles, labels, optional parts |
-| `warp-prop-identity/4` | `derive_propositions.py` | Propositions, for every group not derived by another script | Group, subject, predicate, object, negated and scope match, plus the group's extras: guidance (recommendation); place (tolerance); place, phase, reporting level (cost) | Hedging, priority, ranges, amounts, scale, year |
+| `warp-prop-identity/5` | `derive_propositions.py` | Propositions, for every group not derived by another script | Group, subject, predicate, object, negated and scope match, plus the group's extras: guidance (recommendation); place (tolerance); place, phase, reporting level (cost) | Hedging, priority, ranges, amounts, scale, year |
 | `warp-criteria-identity/1` | `derive_propositions.py` (its rule name, through the same engine) | Criteria propositions | Subject, concept, criteria set and assessed period match | Assessment method, assessor, verdict |
 | `warp-impl-identity/1` | `derive_projects.py` | Projects: a grouping record about a `proj:` individual | A shared external ID; or the same strategy, the same site and overlapping periods | Status, area treated, implementers |
 | `warp-study-design/1`, `warp-study-identity/1` | `derive_studies.py` | A study's design from its facts; canonical studies | Local studies joined by `same_study` links; the group formed first keeps its ID | Every other link relation |
@@ -394,7 +403,7 @@ entry to `config/profiles.yaml` naming its groups, lists and example sets.
 - No `class_uri` or mappings to the SEPIO OWL ontology, and the default
   prefix is a placeholder (`https://example.org/sepio-model/`), so generated
   OWL is not yet grounded. Contributing mappings is the single most valuable
-  PR. Until then, `EcoStatement` and `EcoProposition` carry TODOs for
+  PR. Until then, `EcoStatement` and `EcoProposition` have no
   `exact_mappings`.
 - `direction` is a free string; an enum (supports / disputes / neutral) would help everyone.
 - `hasEvidenceItems` inlines whole objects; referencing by ID is needed for
@@ -402,7 +411,7 @@ entry to `config/profiles.yaml` naming its groups, lists and example sets.
 - `evidence_object` (correlation / mechanism / both) is a genuine addition to
   offer upstream.
 
-**In CAMO (refactors this profile is waiting for):**
+**In CAMO** (known limits; WARP succeeds CAMO and no longer waits for these):
 - `CausalEdge` defines its fields as inline `attributes`. Promoting them to
   top-level `slots` would let this profile reuse them instead of re-listing
   them, and clears many of the "ambiguous attribute" warnings from `gen-owl`.
@@ -415,14 +424,12 @@ entry to `config/profiles.yaml` naming its groups, lists and example sets.
 - ECO lacks ecological study designs (natural experiment, BACI, case study,
   practitioner experience, Indigenous knowledge): a joint ECO term request.
   `StudyDesignEnum`'s values are candidates.
-- Critical appraisal: CEECAT v0.3 is a prototype; open questions for its
-  authors and CEE, SEVCO mappings, and the phase 3 records (applicability,
-  certainty domains, CEESAT) are in `TODOS.md` section 1.2.
-- CAMO node `entity_term`s in the examples are free text (`TODO` Wikidata
-  QIDs). Every unverified term is a `TODO:` placeholder, listed in
-  `TODOS.md` section 8.1.
-- LinkML's OWL generator needs post-processing (`clean_owl.py`); the
-  candidate upstream issues are in `TODOS.md` section 8.4.
+- Critical appraisal: CEECAT v0.3 is a prototype, with open questions for its
+  authors and CEE.
+- LinkML's OWL generator needs post-processing (`clean_owl.py`); most of the
+  fixes are now in progress upstream.
+
+The prepared material for each is in [docs/handoffs.md](docs/handoffs.md).
 - SEPIO's slots have WARP IRIs until SEPIO grounds its own (Q13).
 
 ## 10. Next: the annotation workflow
@@ -446,9 +453,6 @@ Questions this design raises for Loom:
   supporting records in Loom with no Loom code. An appraisal task (queue,
   blinding, reconciliation, conflict-of-interest check) is Loom's phase 2
   ([docs/appraisal.md](docs/appraisal.md)).
-- **Migration.** CAMO 0.10.0 edges → `CausalStatement` via `camo_edge_id`,
-  preserving scope and dose. Older `token_or_type` values still need mapping
-  and review. Claim certainty is not automatically an evidence assessment.
 
 ## Layout
 
@@ -474,7 +478,7 @@ config/rosetta.yaml           how each slot reads in a statement's English sente
 patterns/                     GENERATED DOSDP patterns, prefixes, fill tables
 scripts/
   derive_strategies.py        canonical strategy nodes (warp-strategy-identity/1)
-  derive_propositions.py      propositions, all groups (warp-prop-identity/4, group rule names)
+  derive_propositions.py      propositions, all groups (warp-prop-identity/5, group rule names)
   derive_projects.py          projects from implementation statements (warp-impl-identity/1)
   derive_studies.py           study designs and canonical studies (warp-study-design/1, warp-study-identity/1)
   derive_appraisals.py        proposed and suggested appraisal ratings (warp-ceecat-0.3/1, ...)
@@ -496,6 +500,13 @@ scripts/
   export_rdf.py               statement sets → project/statements.ttl (reification layer)
   project_owl.py              the gate → project/axioms.ttl; project individuals → projects.ttl
   report_*.py                 guidance, tolerance, cost completeness, Target 2, appraisals
+  report_terminology.py       unresolved terms, local terms, text fallbacks, unmapped enum values
+  report_study_candidates.py  possible same-study pairs, for a person to judge
+  export_outputs.py           evidence gap map, FCM, Bayesian, TREK, tolerance prototypes (policy required)
+  merge_statements.py         merge authored statement sets before derivation
+  find_term.py                search local ontology files and OLS
+  build.py                    the whole build without make
+  check_profiles.py           ROBOT EL and DL checks
   render_statements.py        statements → English sentences (config/rosetta.yaml); coverage check
   subset_schema.py            profiles: the schema restricted to some groups
   build_profile.py            build and check one profile on its examples
@@ -513,8 +524,8 @@ build/                        GENERATED profile builds (not committed)
 Requires Python 3.10+ with `pip install -r requirements.txt`. The optional
 `make owl-dosdp` route needs [dosdp-tools](https://github.com/INCATools/dosdp-tools)
 (and Java). `make owl-check` needs [ROBOT](https://robot.obolibrary.org/); without
-it the profile checks are skipped with a warning, and releases are checked
-with it.
+it the profile checks are reported as not run. Releases need them:
+`python scripts/build.py all --require-robot`, which also works without `make`.
 
 ## Changes
 

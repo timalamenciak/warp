@@ -113,6 +113,8 @@ def main(argv=None):
     parser.add_argument("--names", type=Path, nargs="*", default=[],
                         help="other statement sets whose studies are seen (pass every derived file)")
     args = parser.parse_args(argv)
+    from statement_io import protect_source
+    protect_source(args.input, args.output)
     data = yaml.safe_load(args.input.read_text(encoding="utf-8")) or {}
     others = [yaml.safe_load(p.read_text(encoding="utf-8")) or {} for p in args.names
               if p.exists() and p.resolve() != args.output.resolve()]

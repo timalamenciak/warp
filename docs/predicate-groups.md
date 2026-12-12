@@ -144,7 +144,7 @@ Three more annotations are optional:
 | Annotation | Value | Use |
 |---|---|---|
 | `warp_identity_extras` | space-separated slot paths, in order | Fields added to this group's proposition identity key (see "Identity" below). Dotted paths reach into inlined objects: `predicate_qualifiers.guidance`. |
-| `warp_identity_rule` | a rule name | Recorded on the group's propositions instead of the shared `warp-prop-identity/4`, when the group's identity is its own rule (the criteria group uses `warp-criteria-identity/1`). |
+| `warp_identity_rule` | a rule name | Recorded on the group's propositions instead of the shared `warp-prop-identity/5`, when the group's identity is its own rule (the criteria group uses `warp-criteria-identity/1`). |
 | `warp_derived_by` | a script file name | The script that derives this group's propositions, when it is not `derive_propositions.py` (the implementation group's projects come from `derive_projects.py`). `derive_propositions.py` then leaves the group alone; the checks still cover it. |
 
 For example, a group whose guidance must split propositions:
@@ -214,8 +214,8 @@ make all         # derives propositions for every group, validates, generates
 `derive_propositions.py` reports each group it found:
 
 ```
-causal: 2 proposition(s) under warp-prop-identity/4
-interaction: 1 proposition(s) under warp-prop-identity/4
+causal: 2 proposition(s) under warp-prop-identity/5
+interaction: 1 proposition(s) under warp-prop-identity/5
 ```
 
 If your group is missing, the registry annotations are incomplete or the
@@ -230,7 +230,7 @@ Then:
 
 ## Identity: what makes two statements the same proposition
 
-All groups share identity rule `warp-prop-identity/4`: two statements share a
+All groups share identity rule `warp-prop-identity/5`: two statements share a
 proposition when **group, subject, predicate, object, negated and scope**
 match, **plus the group's identity extras**, in the order the group declares
 them. Predicate qualifiers not named as extras do not count, so disagreements

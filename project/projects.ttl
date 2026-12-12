@@ -17,7 +17,7 @@ warp:period_start a owl:AnnotationProperty .
 
 proj:71e3dff9f480 a owl:NamedIndividual,
         node:strategy-f38f3a2661ee ;
-    rdfs:label "In a particular case, earthworks then seeding then mowing was carried out at Site 0517." ;
+    rdfs:label "In a particular case, earthworks then seeding then mowing was carried out at site 0517." ;
     ns1:RO_0001025 site:0517 ;
     warp:period_start "2025-04-01T00:00:00Z"^^xsd:dateTime .
 

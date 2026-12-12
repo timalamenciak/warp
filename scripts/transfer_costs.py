@@ -14,11 +14,11 @@ are never modified.
 
 The rule (config/cost_transfer/<rule>.yaml) declares the target place, price
 year and currency, a price index table per currency, exchange rates, a
-regional labour rate per person-day, and per cost category whether it is
+regional labour rate per unit of effort, and per cost category whether it is
 re-priced, indexed or left unchanged:
 
   - reprice (labour): when the source gives effort in the labour rate's unit
-    (person-days), the amount is effort x the regional rate, rather than a
+    (labour hours in rule 2), the amount is effort x the regional rate, rather than a
     scaled dollar total; without such effort, it falls back to index.
   - index: amount x index[target year] / index[price year], in the source
     currency, then converted at the exchange rate.
@@ -107,9 +107,9 @@ def transfer(source, rule):
     effort = [e for e in q.get("effort") or [] if labour and e.get("unit") == labour.get("unit")]
 
     if treatment == "reprice" and effort:
-        days = sum(e["value"] for e in effort)
-        value = days * labour["rate"]
-        steps.append(f"labour re-priced from effort: {days:g} person-days x {labour['rate']:g} "
+        units = sum(e["value"] for e in effort)
+        value = units * labour["rate"]
+        steps.append(f"labour re-priced from effort: {units:g} {labour['unit']} x {labour['rate']:g} "
                      f"{rule['target_currency']} ({rule['target_place']}, {rule['target_price_year']})")
         derived_from = None
     else:
@@ -122,7 +122,7 @@ def transfer(source, rule):
             raise TransferRefused("amount has no price_year")
         value, currency, year = float(amount["value"]), amount["currency"], amount["price_year"]
         if treatment == "reprice":
-            steps.append("no effort in person-days to re-price: indexed instead")
+            steps.append("no effort in the labour rate's unit to re-price: indexed instead")
         if treatment in ("index", "reprice"):
             value = index_amount(value, currency, year, rule, steps)
             indexed = True

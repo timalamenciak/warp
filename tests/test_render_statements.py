@@ -113,8 +113,8 @@ def test_a_value_in_an_unused_slot_is_not_rendered(r):
 # --- templates ----------------------------------------------------------------------
 
 def test_optional_segments_defaults_and_filters(r):
-    q = {"value": 42, "unit": "TODO:unit_hectare"}
-    assert r.render_object(q, "Quantity", "").text == "42 TODO:unit_hectare"
+    q = {"value": 42, "unit": "UO:0010010"}
+    assert r.render_object(q, "Quantity", "").text == "42 UO:0010010"
     assert r.render_object({"value": 42}, "Quantity", "").text == "42"
     amount = {"currency": "USD"}
     assert r.render_object(amount, "MonetaryAmount", "").text == "USD (amount not transcribed)"
@@ -144,7 +144,7 @@ def test_verb_forms(r):
 
 def test_a_particular_case_is_in_the_past(r):
     s = render(r, "warp:statement/kramer1995-c1")["sentence"]
-    assert "in a particular case Tidal restoration of marsh prevented Larval density" in s
+    assert "in a particular case tidal restoration of marsh reduced larval density" in s
     assert "compared with a pre-treatment baseline" in s
 
 
@@ -156,12 +156,12 @@ def test_a_typical_case_is_in_the_present(r):
 
 def test_an_anticipated_case_is_not_put_in_the_past(r):
     s = render(r, "stmt:ms-11-causal", scope="assertional")["sentence"]
-    assert "prevents Abundance" in s
+    assert "reduces abundance" in s
 
 
 def test_negated_statements(r):
     assert "does not eat" in render(r, "warp:statement/notebook-i1")["sentence"]
-    assert "did not prevent" in render(r, "stmt:inpa-wattle-seedlings-persist")["sentence"]
+    assert "did not reduce" in render(r, "stmt:inpa-wattle-seedlings-persist")["sentence"]
 
 
 def test_criteria_direction(r):
@@ -173,8 +173,15 @@ def test_criteria_direction(r):
 
 def test_recommendation_uses_guidance_and_justification(r):
     s = render(r, "stmt:burn-avoid-agency")["sentence"]
-    assert "one should avoid Prescribed burning of grassland" in s
+    assert "one should avoid prescribed burning of grassland" in s
     assert "justified by the claim that typically, prescribed burning" in s
+
+
+def test_only_node_labels_lose_their_capital(r, monkeypatch):
+    assert r.label("node:prescribed_burning_of_grassland", rs.Out()).startswith("prescribed")
+    doc = ("EcoDocument", {"id": "doc:water-plan", "title": "Water plan for a region"})
+    monkeypatch.setitem(r.index, "doc:water-plan", doc)
+    assert r.label("doc:water-plan", rs.Out()) == "Water plan for a region"
 
 
 def test_negation_falls_back_without_a_verb(r):
@@ -186,10 +193,10 @@ def test_negation_falls_back_without_a_verb(r):
 
 def test_references_read_by_label(r):
     res = render(r, "stmt:practitioner-drill-vs-plugs")
-    assert "costs relative to Planting native grassland plugs" in res["sentence"]
+    assert "costs relative to planting native grassland plugs" in res["sentence"]
     res = render(r, "stmt:inpa-wattle-cost")
     assert "in Mediterranean coastal Israel" in res["sentence"]
-    assert res["unlabelled"] == ["TODO:unit_hectare"]
+    assert res["unlabelled"] == ["UO:0010010"]
 
 
 def test_quoted_and_elsewhere_values_are_kept_out_of_the_sentence(r):

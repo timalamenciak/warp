@@ -1,0 +1,26 @@
+scheme:
+  id: illustrative-classes
+  label: Classes defined only for the illustrative strategy
+  prefix: term
+  kind: class
+terms:
+  - id: example_native_seed_mix_a
+    label: illustrative native seed mix A
+    definition: >-
+      The class of seed mixtures designated mix A in WARP's synthetic strategy
+      example. It is a scenario-specific input, not a named commercial mixture
+      or a claim about the composition of any real seed mixture.
+    broader: BFO:0000040
+    upstream:
+      status: not_appropriate
+      reason: An explicitly synthetic scenario-specific class, not a missing general ontology term.
+  - id: example_weedy_vegetation
+    label: illustrative vegetation designated as weeds
+    definition: >-
+      The class of vegetation designated unwanted in WARP's synthetic strategy
+      example. The designation is local to that scenario, not an intrinsic
+      property of a species or a universal category of weeds.
+    broader: BFO:0000040
+    upstream:
+      status: not_appropriate
+      reason: An explicitly synthetic scenario-specific designation, not a missing general ontology term.

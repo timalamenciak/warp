@@ -16,7 +16,7 @@ Sources for the Vogt material:
   Knowledge*, arXiv:2508.08959
 - Vogt et al. 2026, *Rosetta Statements*
 
-Existing open work in [TODOS.md](TODOS.md) is referenced as `TODOS §n`
+Open work listed in TODOS.md as of commit `5cd7510` is referenced as `TODOS §n`
 rather than repeated.
 
 ## What "semantically complete" means here

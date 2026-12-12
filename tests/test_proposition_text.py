@@ -18,7 +18,16 @@ def test_word():
     names = {"node:x": "Planting"}
     assert dp.word("node:x", names) == "Planting"
     assert dp.word("degraded_area", names) == "degraded area"
-    assert dp.word("TODO:unit_hectare", names) == "TODO:unit_hectare"
+    assert dp.word("UO:0010010", names) == "UO:0010010"
+
+
+def test_measured_object_wording_preserves_taxon_capital_and_identity():
+    data = load_yaml(EXAMPLES / "kramer1995_statements.yaml")
+    dp.derive_all(data)
+    assert any("reduces larval density" in p["propositionText"] for p in data["causal_propositions"])
+    assert dp.render({"prefers": "{subject} prefers {object}"},
+                     {"node:s": "Spartina pectinata", "node:o": "Wet meadow"},
+                     "node:s", "prefers", "node:o", False, "prototypical") == "Typically, Spartina pectinata prefers wet meadow."
 
 
 def test_enum_objects_read_as_words():
@@ -72,3 +81,11 @@ def test_cli_names(tmp_path):
     dp.main([str(src), str(out), "--names", str(EXAMPLES / "strategy_statements.derived.yaml")])
     assert "node:strategy-" not in "".join(
         p["propositionText"] for p in load_yaml(out)["cost_propositions"])
+
+
+def test_an_environmental_variable_is_reduced_not_prevented():
+    from text_labels import measured_nodes
+    nodes = [{"id": "node:cover", "entity_type": "environmental_variable"},
+             {"id": "node:anoxia", "entity_type": "environmental_process"},
+             {"id": "node:abundance", "entity_type": "taxon", "measured_attribute": "PATO:0000070"}]
+    assert measured_nodes({"nodes": nodes}) == {"node:cover", "node:abundance"}

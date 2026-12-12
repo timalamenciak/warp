@@ -494,7 +494,7 @@
             "type": "string"
         },
         "AssertionMethodEnum": {
-            "description": "Whether a person or a pipeline made a record (TODOS \u00a71.1). A model's suggestion a person has confirmed is a manual assertion, with the model listed as a contributor.",
+            "description": "Whether a person or a pipeline made a record. A model's suggestion a person has confirmed is a manual assertion, with the model listed as a contributor.",
             "enum": [
                 "manual",
                 "automatic"
@@ -1496,6 +1496,10 @@
                         "null"
                     ]
                 },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
+                },
                 "camo_edge_id": {
                     "description": "Identifier of the CAMO CausalEdge this statement was migrated or projected from.",
                     "type": [
@@ -1711,7 +1715,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -1783,6 +1787,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
@@ -2673,7 +2681,7 @@
                     "type": "string"
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -2929,6 +2937,10 @@
                         "array",
                         "null"
                     ]
+                },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
                 },
                 "care": {
                     "anyOf": [
@@ -3204,6 +3216,10 @@
                         "null"
                     ]
                 },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
+                },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
                     "items": {
@@ -3353,7 +3369,7 @@
             "description": "A number of things, where a unit would be wrong: 46 protected areas, 12 culverts. `entity` is a CURIE for the kind of thing counted.",
             "properties": {
                 "entity": {
-                    "description": "The kind of thing counted, as a CURIE (a node, an ENVO term, or a TODO: placeholder).",
+                    "description": "The kind of thing counted, as a CURIE (a node, an ENVO term, or a local node).",
                     "type": "string"
                 },
                 "value": {
@@ -3702,6 +3718,10 @@
                         "null"
                     ]
                 },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
+                },
                 "care": {
                     "anyOf": [
                         {
@@ -3874,7 +3894,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -3939,6 +3959,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
@@ -5884,6 +5908,10 @@
                         "null"
                     ]
                 },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Who asserted this evidence argument: manual after human confirmation, otherwise automatic; absent means unknown."
+                },
                 "contributions": {
                     "description": "Specific actions taken by an Agent toward the creation, modification, validation, or deprecation of an Information Entity.",
                     "items": {
@@ -6263,6 +6291,22 @@
             "additionalProperties": false,
             "description": "Provenance of a WARP record (not of the knowledge it holds): who annotated it and when.",
             "properties": {
+                "annotation_confidence": {
+                    "description": "Annotator confidence in the annotation, never evidence strength.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "annotation_notes": {
+                    "description": "Annotator notes, preserved from source workflow metadata.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
                 "contributions": {
                     "description": "describes specific contributions made by an human or software agent to the creation, modification, or administrative management of a data record or object.",
                     "items": {
@@ -6303,6 +6347,16 @@
                         "string",
                         "null"
                     ]
+                },
+                "review_flags": {
+                    "description": "Unresolved annotation decisions; quantitative exporters exclude flagged records.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
                 }
             },
             "title": "EcoRecordMetadata",
@@ -6321,6 +6375,10 @@
                         "array",
                         "null"
                     ]
+                },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
                 },
                 "care": {
                     "anyOf": [
@@ -6497,7 +6555,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -6565,6 +6623,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
@@ -6709,6 +6771,26 @@
                         "null"
                     ]
                 },
+                "data_reuse_of": {
+                    "description": "Source-stated data reuse; a signal for review, never an automatic same-study decision.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "dataset_dois": {
+                    "description": "Reported dataset DOIs, retained as identifiers for candidate study matching.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "dateAuthored": {
                     "description": "Indicates when the information content expressed in the Information Entity was generated.",
                     "type": [
@@ -6800,6 +6882,13 @@
                         "null"
                     ]
                 },
+                "is_sampling_effort_reported": {
+                    "description": "Whether the source reported effort; does not automatically change certainty.",
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
                 "label": {
                     "description": "A short name for the study, e.g. \"Murphy 2005 bloodroot plots\".",
                     "type": [
@@ -6818,7 +6907,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -6849,6 +6938,32 @@
                     },
                     "type": "array"
                 },
+                "sample_size_unit": {
+                    "description": "Verbatim source sample-size unit; retained text pending terminology review.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "sample_size_value": {
+                    "description": "Reported sample size or sampling effort; interpret together with sample_size_unit.",
+                    "minimum": 0,
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "sampling_effort_protocol": {
+                    "description": "Source explanation of how sampling effort was measured.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "source_study_design": {
+                    "$ref": "#/$defs/WarpEvidenceTypeEnum",
+                    "description": "Source-reported design, kept separately from the design derived from recorded facts."
+                },
                 "sources": {
                     "description": "A document or other informtion resource in which the information entity, or evidence supporting it, is reported.",
                     "items": {
@@ -6869,9 +6984,45 @@
                         "null"
                     ]
                 },
+                "study_coordinates": {
+                    "description": "Reported CAMO study coordinates, including their uncertainty and location basis.",
+                    "items": {
+                        "$ref": "#/$defs/StudyCoordinates"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "study_country": {
+                    "description": "Country as reported; retained source wording, not a canonical place identity.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
                 "study_design": {
                     "$ref": "#/$defs/StudyDesignEnum",
                     "description": "Derived from the design facts (warp-study-design/1). Never written by annotators."
+                },
+                "study_duration_months": {
+                    "description": "Reported data-collection duration in months.",
+                    "minimum": 0,
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "study_period": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Period"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Data-collection period, distinct from publication date and effect duration."
                 },
                 "study_results": {
                     "description": "The study results (arms, plot groups) the study produced, by id.",
@@ -6880,6 +7031,20 @@
                     },
                     "type": [
                         "array",
+                        "null"
+                    ]
+                },
+                "study_state_or_province": {
+                    "description": "Region as reported; retained source wording.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "study_temporal_note": {
+                    "description": "Source wording about the data-collection period.",
+                    "type": [
+                        "string",
                         "null"
                     ]
                 },
@@ -8625,6 +8790,10 @@
                         "null"
                     ]
                 },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
+                },
                 "care": {
                     "anyOf": [
                         {
@@ -8797,7 +8966,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -8863,6 +9032,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
@@ -9358,6 +9531,10 @@
                         "null"
                     ]
                 },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
+                },
                 "care": {
                     "anyOf": [
                         {
@@ -9537,7 +9714,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -9609,6 +9786,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
@@ -10031,7 +10212,7 @@
         },
         "MonetaryAmount": {
             "additionalProperties": false,
-            "description": "Standard 5: money in its original currency and price year. Exported as a named individual (not a blank node), because a transferred cost cites the amount it was computed from. An amount with a value needs currency and price year (check_cost.py); one with no value yet records that the source gives a figure not yet transcribed (TODO), and is flagged by the completeness report and refused by transfer.",
+            "description": "Standard 5: money in its original currency and price year. Exported as a named individual (not a blank node), because a transferred cost cites the amount it was computed from. An amount with a value needs currency and price year (check_cost.py); one with no value yet records that the source gives a figure not yet transcribed, and is flagged by the completeness report and refused by transfer.",
             "properties": {
                 "adjustment": {
                     "$ref": "#/$defs/CostAdjustmentEnum",
@@ -10551,7 +10732,7 @@
             "description": "A number with a unit. Where a proposal sketch says QuantityValue, it means this (R1). A count of things (46 protected areas) is a Count, not a Quantity: \"protected area\" is not a unit.",
             "properties": {
                 "unit": {
-                    "description": "The unit, as a CURIE: UO (numeric IDs: UO:0000008, never UO:hectare), QUDT (unit:), a scale scheme (scale:) when the number is a position on a source's scale, or a TODO: placeholder.",
+                    "description": "The unit, as a CURIE: UO (numeric IDs: UO:0000008, never UO:hectare), QUDT (unit:), or a scale scheme (scale:) when the number is a position on a source's scale.",
                     "type": "string"
                 },
                 "value": {
@@ -10961,6 +11142,10 @@
                         "null"
                     ]
                 },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
+                },
                 "care": {
                     "anyOf": [
                         {
@@ -11143,7 +11328,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -11208,6 +11393,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
@@ -13139,7 +13328,7 @@
             "type": "object"
         },
         "StudyDesignEnum": {
-            "description": "A comparative study design, after Christie et al. (2019). Derived from the design facts has_comparator, has_before_period and randomised by scripts/derive_studies.py (warp-study-design/1); annotators never choose it. Each value's evidence_type annotation is the WarpEvidenceTypeEnum value it usually falls under, and the values are candidates for the ECO term request (TODOS \u00a72).",
+            "description": "A comparative study design, after Christie et al. (2019). Derived from the design facts has_comparator, has_before_period and randomised by scripts/derive_studies.py (warp-study-design/1); annotators never choose it. Each value's evidence_type annotation is the WarpEvidenceTypeEnum value it usually falls under, and the values are candidates for the ECO term request (docs/handoffs.md, packet 1).",
             "enum": [
                 "after_only",
                 "before_after",
@@ -13542,6 +13731,10 @@
                         "null"
                     ]
                 },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
+                },
                 "care": {
                     "anyOf": [
                         {
@@ -13720,7 +13913,7 @@
                     ]
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -13785,6 +13978,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",
@@ -14157,7 +14354,7 @@
                     "type": "string"
                 },
                 "place": {
-                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept with a TODO to replace it. Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
+                    "description": "The REGION the statement is about, as an IRI from a registered place scheme: an ISO 3166-2 code for a province or state (ISO3166-2:CA-SK); a Wikidata item for a municipality, park, lake or territory (wd:Q...); a GeoNames or Getty TGN entry where Wikidata has none; an ENVO ecoregion individual; or, failing all of these, a locally minted place: concept (vocab/local/places.yaml). Never a bare name, never a coordinate pair standing in for an area. Not the kind of ecosystem, which is ecosystem_context. Part of the identity key for tolerance and cost statements (decision D18). How to find an IRI: docs/values.md.",
                     "items": {
                         "type": "string"
                     },
@@ -14303,6 +14500,10 @@
                         "array",
                         "null"
                     ]
+                },
+                "assertion_method": {
+                    "$ref": "#/$defs/AssertionMethodEnum",
+                    "description": "Manual when a person confirms the assertion; automatic before review. Credit the pipeline as a contributor. Unknown is left absent."
                 },
                 "care": {
                     "anyOf": [
@@ -14558,6 +14759,10 @@
                         "number",
                         "null"
                     ]
+                },
+                "source_reported_certainty": {
+                    "$ref": "#/$defs/CertaintyGradeEnum",
+                    "description": "The source's own certainty grade, preserved without conversion to evidence strength, study quality or synthesis certainty."
                 },
                 "source_spans": {
                     "description": "Text spans grounding the statement in its source document.",

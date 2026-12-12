@@ -68,8 +68,8 @@ def test_new_shared_slots_validate(validator):
 def test_quantity_range_needs_an_end(validator):
     data = copy.deepcopy(load_yaml(EXAMPLES / "bloodroot_statements.yaml"))
     # QuantityRange is not yet used by a group; validate it as its own target.
-    assert not validator.validate({"min": 5.5, "unit": "TODO:unit_pH"}, "QuantityRange").results
-    assert validator.validate({"unit": "TODO:unit_pH"}, "QuantityRange").results
+    assert not validator.validate({"min": 5.5, "unit": "UO:0000196"}, "QuantityRange").results
+    assert validator.validate({"unit": "UO:0000196"}, "QuantityRange").results
     assert data   # the example itself is untouched
 
 

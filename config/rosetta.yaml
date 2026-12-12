@@ -35,7 +35,7 @@
 # else the value with underscores as spaces. References read by their
 # class's `label`, or the term register / scale label, else as the CURIE.
 
-version: warp-rosetta/2
+version: warp-rosetta/3
 
 # Classes rendered for review besides the statement classes, which are found
 # from the group registry.
@@ -58,6 +58,7 @@ verbs:
   causes: {base: cause, past: caused}
   contributes: {base: contribute, past: contributed}
   prevents: {base: prevent, past: prevented}
+  reduces: {base: reduce, past: reduced}
   enables: {base: enable, past: enabled}
   disrupts: {base: disrupt, past: disrupted}
   regulates: {base: regulate, past: regulated}
@@ -135,10 +136,34 @@ classes:
       - "derived from record {derivedFromRecord}"
     sep: "; "
 
+  EcoRecordMetadata:
+    template:
+      - "annotated by {contributions[role=annotator]:agent}"
+      - "reviewed by {contributions[role=reviewer]:agent}"
+      - "record created {dateRecordCreated}"
+      - "annotation confidence {annotation_confidence}"
+      - "annotation notes: {annotation_notes}"
+      - "requires review: {review_flags}"
+      - "record {recordIdentifier}[ version {recordVersion}]"
+      - "derived from record {derivedFromRecord}"
+    sep: "; "
+
+  StudyCoordinates:
+    template:
+      - "latitude {latitude}"
+      - "longitude {longitude}"
+      - "elevation {elevation_m} metres"
+      - "uncertainty {coordinate_uncertainty_m} metres"
+      - "basis {coordinate_location_basis}"
+      - "north {bbox_north}, south {bbox_south}, east {bbox_east}, west {bbox_west}"
+      - "datum {geodetic_datum}"
+
   # --- statements ---------------------------------------------------------------
 
   EcoStatement:
     sentence:
+      - "asserted by {assertion_method} method"
+      - "with source-reported certainty {source_reported_certainty}"
       - "according to {contributions[role=author]:agent}[ ({dateAuthored})]"
       - "as reported in {reportedIn}"
       - "[{modality} ]{scope} {@claim}"
@@ -457,7 +482,7 @@ classes:
 
   EcoEvidenceLine:
     template: >-
-      {evidence_type} evidence[ ({subtype})][ about {evidence_object}][ that
+      {evidence_type} evidence[ asserted by {assertion_method} method][ ({subtype})][ about {evidence_object}][ that
       {directionOfEvidenceProvided} the statement][ ({strengthOfEvidenceProvided})][,
       score {scoreOfEvidenceProvided}][, from {evidence_item_refs}][, assessed by
       {contributions[role=evidence_assessor]:agent}][, with contributions by
@@ -551,6 +576,17 @@ classes:
 
   EcoStudy:
     template:
+      - "datasets {dataset_dois}"
+      - "reported reuse of {data_reuse_of}"
+      - "collection period {study_period}"
+      - "country {study_country}"
+      - "region {study_state_or_province}"
+      - "collected over {study_duration_months} months"
+      - "{study_temporal_note}"
+      - "source-reported design {source_study_design}"
+      - "sample size {sample_size_value}[ {sample_size_unit}]"
+      - "effort protocol {sampling_effort_protocol}"
+      - "effort reported: {is_sampling_effort_reported}"
       - "reported in {reportedIn}"
       - "{study_design} design"
       - "{has_comparator}"
@@ -566,6 +602,7 @@ classes:
     frame: "{label|A study}[ ({description})][: {*}]"
     label: ["{label}", "a study reported in {reportedIn}"]
     elsewhere:
+      study_coordinates: source coordinate metadata; sensitive locations belong in governed outputs
       canonical_study: set by derivation (warp-study-identity/1)
       merged_studies: set by derivation (warp-study-identity/1)
       derived_by: rule versions

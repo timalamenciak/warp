@@ -7,7 +7,7 @@
 #
 # ILLUSTRATIVE ONLY. Strategies, sources and figures are placeholders from
 # the proposal (docs/proposals/warp-proposals-0.4.html, section 6). Action
-# terms are TODO: placeholders until ELMO terms are verified (decision D20).
+# terms are verified ELMO and AGRO terms (config/verified-terms.yaml).
 
 id: warp:statementset/strategy-example
 profile_version: 0.8.0
@@ -39,40 +39,40 @@ documents:
 
 nodes:
   # Component actions. Ordinary action nodes, each with its own template
-  # filling (TODO: placeholders for the ELMO action terms).
-  - {id: node:earthworks_recontouring, name: Earthworks recontouring, entity_type: management_intervention, entity_term: "TODO: earthworks"}
-  - {id: node:hand_seeding_native_mix_a, name: Hand seeding of native mix A, entity_type: management_intervention, entity_term: "TODO: hand seeding"}
-  - {id: node:mowing_weed_control, name: Mowing for weed control, entity_type: management_intervention, entity_term: "TODO: mowing"}
-  - {id: node:fill_removal, name: Fill removal, entity_type: management_intervention, entity_term: "TODO: fill removal"}
-  - {id: node:planting_plugs_sedge_meadow, name: Planting sedge meadow plugs, entity_type: management_intervention, entity_term: "TODO: plug planting"}
-  - {id: node:spot_herbicide_phalaris, name: Spot herbicide on reed canary grass, entity_type: management_intervention, entity_term: "TODO: spot spraying"}
-  - {id: node:removal_of_invasive_shrubs, name: Removal of invasive shrubs, entity_type: management_intervention, entity_term: "TODO: shrub removal"}
+  # filling where a verified action term exists.
+  - {id: node:earthworks_recontouring, name: Earthworks recontouring, entity_type: management_intervention, entity_term: "earthworks"}
+  - {id: node:hand_seeding_native_mix_a, name: Hand seeding of native mix A, entity_type: management_intervention, entity_term: "hand seeding"}
+  - {id: node:mowing_weed_control, name: Mowing for weed control, entity_type: management_intervention, entity_term: "mowing"}
+  - {id: node:fill_removal, name: Fill removal, entity_type: management_intervention, entity_term: "fill removal"}
+  - {id: node:planting_plugs_sedge_meadow, name: Planting sedge meadow plugs, entity_type: management_intervention, entity_term: "plug planting"}
+  - {id: node:spot_herbicide_phalaris, name: Spot herbicide on reed canary grass, entity_type: management_intervention, entity_term: "spot spraying"}
+  - {id: node:removal_of_invasive_shrubs, name: Removal of invasive shrubs, entity_type: management_intervention, entity_term: "shrub removal"}
   # Strategies, under the local IDs their sources' annotators gave them.
-  - {id: node:earthworks-seed-mow, name: Earthworks then seeding then mowing, entity_type: management_intervention, entity_term: "TODO: strategy"}
-  - {id: node:recontour-seed-mow-b, name: Recontour and seed then mow (source B), entity_type: management_intervention, entity_term: "TODO: strategy"}
-  - {id: node:fill-removal-plugs-spot-spray, name: Fill removal and plug planting with spot spraying if needed, entity_type: management_intervention, entity_term: "TODO: strategy"}
-  - {id: node:standard-site-preparation, name: Standard site preparation, entity_type: management_intervention, entity_term: "TODO: strategy"}
-  - {id: node:site-preparation-then-seeding, name: Standard site preparation then seeding, entity_type: management_intervention, entity_term: "TODO: strategy"}
+  - {id: node:earthworks-seed-mow, name: Earthworks then seeding then mowing, entity_type: management_intervention, entity_term: "strategy"}
+  - {id: node:recontour-seed-mow-b, name: Recontour and seed then mow (source B), entity_type: management_intervention, entity_term: "strategy"}
+  - {id: node:fill-removal-plugs-spot-spray, name: Fill removal and plug planting with spot spraying if needed, entity_type: management_intervention, entity_term: "strategy"}
+  - {id: node:standard-site-preparation, name: Standard site preparation, entity_type: management_intervention, entity_term: "strategy"}
+  - {id: node:site-preparation-then-seeding, name: Standard site preparation then seeding, entity_type: management_intervention, entity_term: "strategy"}
   # An outcome variable the causal statements are about.
-  - {id: node:native_plant_cover, name: Native plant cover, entity_type: environmental_variable, entity_term: "TODO: native plant cover"}
+  - {id: node:native_plant_cover, name: Native plant cover, entity_type: environmental_variable, entity_term: "native plant cover"}
 
 node_definitions:
   - node: node:earthworks_recontouring
     template: intervention
     fillers:
-      - {var: action, value: "TODO:earthworks", label: earthworks}
+      - {var: action, value: "ELMO:3620043", label: earthworks}
       - {var: target, value: "ENVO:00001998", label: soil}
   - node: node:hand_seeding_native_mix_a
     template: intervention_with_method
     fillers:
-      - {var: action, value: "TODO:hand_seeding", label: hand seeding}
+      - {var: action, value: "ELMO:3620614", label: hand seeding}
       - {var: target, value: "ENVO:00001998", label: soil}
-      - {var: method, value: "TODO:native_seed_mix_a", label: native seed mix A}
+      - {var: method, value: "term:example_native_seed_mix_a", label: native seed mix A}
   - node: node:mowing_weed_control
     template: intervention
     fillers:
-      - {var: action, value: "TODO:mowing", label: mowing}
-      - {var: target, value: "TODO:weedy_vegetation", label: weedy vegetation}
+      - {var: action, value: "AGRO:00000220", label: mowing}
+      - {var: target, value: "term:example_weedy_vegetation", label: weedy vegetation}
 
 strategy_definitions:
 

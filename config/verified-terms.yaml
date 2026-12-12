@@ -1,0 +1,27 @@
+# Verified 2026-12-11/12. Keys are historical placeholders, not current terms.
+# OLS definitions and synonyms were inspected; ELMO terms were checked in the
+# local elmo/src/ontology/components/interventions.owl, not its backup file.
+sources:
+  OLS: https://www.ebi.ac.uk/ols4/api/search
+  ELMO: https://github.com/timalamenciak/elmo
+replacements:
+  TODO:unit_hectare: UO:0010010
+  TODO:unit_pH: UO:0000196
+  TODO:unit_centimetre: UO:0000015
+  TODO:unit_degree_celsius: UO:0000027
+  TODO:planting: ELMO:3620601
+  TODO:earthworks: ELMO:3620043
+  TODO:hand_seeding: ELMO:3620614
+  TODO:mowing: AGRO:00000220
+  TODO:ph: PATO:0001842
+  TODO:soil_texture: ENVO:06105271
+  TODO:wet_meadow: ENVO:01000449
+  TODO:grassland: ENVO:01001206
+  TODO:taxon_bouteloua_gracilis: NCBITaxon:48732
+  TODO:taxon_spartina_pectinata: NCBITaxon:65991
+  TODO:protected_area: ENVO:01001567
+notes:
+  NCBITaxon:65991: Current label Sporobolus michauxianus; Spartina pectinata is a synonym.
+  ENVO:06105271: Soil texture is a quality inhering in soil; it is not PATO surface texture.
+  PATO:0001842: Acidity is the quality; UO:0000196 is its pH notation.
+  ELMO:3620614: Hand broadcast seeding process, matching the illustrative hand-seeding step.

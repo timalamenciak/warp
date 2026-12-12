@@ -173,8 +173,7 @@ of a study whose evidence has any other type.
 | theoretical, not_stated | No | Evidence-line strength |
 
 Indigenous knowledge: TODO. The wording of this section is for knowledge
-holders to settle, in the same process as the ECO term request (TODOS §1.2,
-§2). Until then: WARP applies no risk-of-bias scheme to Indigenous knowledge,
+holders to settle ([handoffs.md](handoffs.md), packet 5). Until then: WARP applies no risk-of-bias scheme to Indigenous knowledge,
 and the check above enforces that.
 
 ## 6. Checks, reports and outputs

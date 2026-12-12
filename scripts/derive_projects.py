@@ -272,6 +272,8 @@ def main(argv=None):
                         help="other statement sets whose nodes name the strategies and sites "
                              "a project is named after (pass every derived file)")
     args = parser.parse_args(argv)
+    from statement_io import protect_source
+    protect_source(args.input, args.output)
     data = yaml.safe_load(args.input.read_text(encoding="utf-8")) or {}
     others = [yaml.safe_load(p.read_text(encoding="utf-8")) or {} for p in args.names if p.exists()]
     prev_path = args.previous or (args.output if args.output.exists() else None)

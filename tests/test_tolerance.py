@@ -108,7 +108,7 @@ def test_suitability_is_bounded_by_the_schema(validator):
 def test_registered_scale_needs_its_concept(schemaview):
     from check_values import ValueChecker
     data = load_yaml(EXAMPLES / "tolerance_statements.yaml")
-    s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:eive-taxon-r")
+    s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:nwpl-spartina-great-plains")
     s["predicate_qualifiers"]["class_value"].pop("concept")
     c = ValueChecker(schemaview)
     c.check_set("t", data)
@@ -214,7 +214,7 @@ def test_report_flags_non_overlap_and_unscaled_values(derived):
 def test_report_flags_unit_mismatch_and_never_converts(derived):
     data = copy.deepcopy(derived)
     s = next(x for x in data["tolerance_statements"] if x["id"] == "stmt:flora-bogr-ph")
-    s["predicate_qualifiers"]["range"]["unit"] = "TODO:unit_other"
+    s["predicate_qualifiers"]["range"]["unit"] = "UO:0000027"
     results, _ = report_tolerance.analyse([data])
     flags = [f for r in results for f in r["flags"]]
     assert any("unit mismatch" in f for f in flags)

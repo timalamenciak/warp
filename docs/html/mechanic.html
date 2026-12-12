@@ -57,7 +57,7 @@
       <tbody>
         <tr><td><code>src/warp/schema/warp.yaml</code></td><td>The WARP LinkML profile (v0.8.0)</td><td><strong>Yes</strong></td></tr>
         <tr><td><code>src/warp/schema/warp_templates.yaml</code></td><td>LinkML schema that node templates must conform to (v0.8.0)</td><td><strong>Yes</strong></td></tr>
-        <tr><td><code>src/warp/schema/upstream/</code></td><td>Vendored SEPIO (<code>sepio_classes.yaml</code>) and CAMO (<code>causalmosaic.yaml</code>, 0.8.0), pinned in <code>UPSTREAM.md</code></td><td><strong>Never</strong>; re-vendor</td></tr>
+        <tr><td><code>src/warp/schema/upstream/</code></td><td>Vendored SEPIO (<code>sepio_classes.yaml</code>) and CAMO (<code>causalmosaic.yaml</code>, 0.10.0), pinned in <code>UPSTREAM.md</code></td><td><strong>Never</strong>; re-vendor</td></tr>
         <tr><td><code>src/warp/owl/warp-relations.ttl</code></td><td>Every predicate WARP mints, declared once as an object property, and the reification layer's annotation properties</td><td><strong>Yes</strong>, by hand</td></tr>
         <tr><td><code>src/warp/owl/catalog-v001.xml</code></td><td>Resolves <code>owl:imports</code> to local files for ROBOT</td><td>Yes</td></tr>
         <tr><td><code>templates/node_templates.yaml</code></td><td>Node templates, prefixes and term labels</td><td><strong>Yes</strong></td></tr>
@@ -176,19 +176,20 @@ pip install pytest                 <span class="c"># for make test</span></pre>
     <p>Makefile variables: <code>PY</code> (default <code>python</code>), <code>DOSDP_TOOLS</code>, <code>ROBOT</code>, <code>STATEMENTS</code> and <code>ASSESSMENTS</code> (the file lists every target works over), <code>TRANSFER_SELECTION</code>.</p>
     <p>Expected derivation report for the bloodroot set:</p>
 <pre>strategies: 0 canonical node(s) under warp-strategy-identity/1, 0 reference(s) rewritten
-causal: 2 proposition(s) under warp-prop-identity/4
+causal: 2 proposition(s) under warp-prop-identity/5
   warp:prop/aea4ac8269ae  [asserted]  In a particular case, planting of Sanguinaria canadensis prevents ...
   warp:prop/question-bloodroot-garlic-mustard  [asserted]  Typically, planting of ...
-cost: 0 proposition(s) under warp-prop-identity/4
+cost: 0 proposition(s) under warp-prop-identity/5
 criteria: 0 proposition(s) under warp-criteria-identity/1
-interaction: 1 proposition(s) under warp-prop-identity/4
+interaction: 1 proposition(s) under warp-prop-identity/5
   warp:prop/6ac6fc0d7703  [asserted]  Typically, it is not the case that Odocoileus virginianus population eats ...
-recommendation: 0 proposition(s) under warp-prop-identity/4
-tolerance: 0 proposition(s) under warp-prop-identity/4
+recommendation: 0 proposition(s) under warp-prop-identity/5
+tolerance: 0 proposition(s) under warp-prop-identity/5
 implementation: 0 project(s) under warp-impl-identity/1</pre>
   </section>
 
   <section id="full">
+<p><strong>Implemented workflow:</strong> <code>python scripts/merge_statements.py a.yaml b.yaml --id warp:set/merged --out build/merged.yaml</code>, then the five derivation passes. See <a href="../execution-guide.md">tested commands and policy contracts</a>. Merge source inputs, not separately derived proposition lists.</p>
     <h2>Compiling a full database</h2>
     <p>The Makefile builds the worked examples. A real database is the same pipeline over many StatementSet files: set <code>STATEMENTS</code> and <code>ASSESSMENTS</code>. Three constraints shape how you organize it:</p>
     <div class="callout warn">
@@ -351,7 +352,7 @@ default_range: string</pre>
     <p><code>make derive</code> runs five scripts per set, each <code>IN OUT</code>, then one across sets. The two appraisal passes come last and depend on no proposition:</p>
     <ol>
       <li><code>derive_strategies.py</code> (<code>warp-strategy-identity/1</code>): flattens one level of nesting, keys each strategy on the sorted (step, action) pairs of its required parts, mints <code>node:strategy-&lt;hash&gt;</code>, records it as the definition's <code>canonical_node</code>, and rewrites references to local strategy ids. A canonical id that moves is kept in <code>replaces</code>.</li>
-      <li><code>derive_propositions.py</code> (<code>warp-prop-identity/4</code>): propositions for every registered group not derived by another script. Below.</li>
+      <li><code>derive_propositions.py</code> (<code>warp-prop-identity/5</code>): propositions for every registered group not derived by another script. Below.</li>
       <li><code>derive_projects.py</code> (<code>warp-impl-identity/1</code>): clusters implementation statements by shared external id, or same subject, same site and overlapping periods (union-find), and writes one project record per cluster.</li>
       <li><code>derive_studies.py</code> (<code>warp-study-design/1</code>, <code>warp-study-identity/1</code>): each study's design from three facts; canonical studies from <code>same_study</code> links (the group formed first keeps its id; <code>canonical_study</code>, <code>merged_studies</code>).</li>
       <li><code>derive_appraisals.py --schemes</code> (<code>warp-design-prefill/1</code>, <code>warp-ceecat-0.3/1</code>, <code>warp-appraisal-overall/1</code>): <code>proposed_rating</code>, <code>proposed_by</code> and <code>proposal_basis</code> beside each rating, from Level 2 answers or else the design facts; <code>suggested_overall</code> for the study and each finding. Never changes a rating. Rules in <code>appraisal_lib.py</code>.</li>
@@ -385,7 +386,7 @@ text = prefix + lowercase_first_char(text)  + "."</pre>
     <p>Node <code>name</code>s are inserted verbatim, so a capitalized node name mid-sentence stays capitalized ("…prevents Population growth rate of…"). Names come from the set's own <code>nodes</code>, then from the sets given with <code>--names</code>; a value that is not a CURIE (an enum value such as <code>degraded_area</code>) reads with spaces for underscores.</p>
     <h3>Output and guarantees</h3>
     <ul>
-      <li>Writes <code># GENERATED by scripts/derive_strategies.py, derive_propositions.py and derive_projects.py (warp-prop-identity/4). Do not edit derived records by hand.</code> then <code>yaml.safe_dump</code>. <strong>Comments in the input are not preserved.</strong></li>
+      <li>Writes <code># GENERATED by scripts/derive_strategies.py, derive_propositions.py and derive_projects.py (warp-prop-identity/5). Do not edit derived records by hand.</code> then <code>yaml.safe_dump</code>. <strong>Comments in the input are not preserved.</strong></li>
       <li>Report to stdout: per group, each proposition id, status, text and source statements. Skipped statements to stderr. Exit status is 0 even when statements are skipped.</li>
       <li><strong>Idempotent</strong>: running on its own output gives the same result. <code>tests/test_derived_ids.py</code> fails if any committed derived file differs from a fresh derivation.</li>
     </ul>
@@ -601,45 +602,17 @@ make validate check lint gen</pre>
   </section>
 
   <section id="gotchas">
-    <h2>Gotchas</h2>
-    <ul>
-      <li><strong>Derivation drops comments</strong> from the input YAML. Keep annotator commentary in fields (<code>description</code>, <code>original_text</code>), not YAML comments, if it must survive.</li>
-      <li><strong>Derivation drops hand-written asserted propositions</strong> silently.</li>
-      <li><strong>Derivation is per file</strong>; see <a href="#full">compiling a full database</a>.</li>
-      <li><strong>Node identity is string identity</strong> during derivation. Two node ids with equivalent OWL definitions still split propositions.</li>
-      <li><strong><code>make clean</code> deletes all of <code>project/</code></strong>, including committed outputs, and all of <code>patterns/*.yaml</code>.</li>
-      <li><strong><code>check_statements.py</code> reads the derived files</strong> (a superset of the inputs) and the assessments; <code>linkml-validate</code>, <code>check_refs.py</code> and <code>check_values.py</code> read the inputs too.</li>
-      <li><strong>Duplicate-id comparison is per file only.</strong> The same id used for different objects in two files isn't detected.</li>
-      <li><strong>The <code>scripts/</code> directory must be importable</strong>: several scripts import <code>templates_lib</code>, <code>warp_schema</code> or <code>derive_propositions</code>. Running them by path (<code>python scripts/x.py</code>) handles this.</li>
-      <li><strong>Mid-sentence capitals</strong> in rendered proposition text come straight from node <code>name</code>s.</li>
-      <li><strong>Derived ids annotators cite are pasted by hand.</strong> A causal proposition in <code>justified_by</code> or a project in a criteria statement is found by running derivation once; if its key changes, the citation needs re-pointing.</li>
-    </ul>
-  </section>
+<h2>Operational constraints</h2><ul>
+<li>Use <code>python scripts/build.py all --require-robot</code> for the full portable build. GNU make remains supported.</li>
+<li>Merge authored inputs with <code>merge_statements.py</code> before derivation. Conflicting IDs fail across files; identical copies are accepted.</li>
+<li>Derivation writes separate generated files. In-place rewriting requires a GENERATED header. Source comments are preserved; generated files do not retain comments.</li>
+<li>Handwritten asserted propositions are rebuilt with a warning; authored open questions survive.</li>
+<li>Node identity is IRI identity. OWL equivalence does not merge records. Vocabulary upstreaming preserves local IRIs and adds mappings.</li>
+<li>Common-noun capitalization is normalized conservatively. Genus names are preserved; prevents reads as reduces for explicitly measured nodes.</li>
+<li>Never change generated files by hand. Review derived ID changes before updating authored references.</li>
+</ul></section>
 
-  <section id="backlog">
-    <h2>Maintenance backlog</h2>
-    <p>From <code>TODOS.md</code> and README §9, the items that touch the schema or build:</p>
-    <h3>SEPIO pull requests</h3>
-    <ul>
-      <li>Mappings / <code>class_uri</code>s to the SEPIO OWL ontology and a real default prefix (highest value; <code>EcoStatement</code> and <code>EcoProposition</code> carry TODOs for <code>exact_mappings</code>).</li>
-      <li><code>direction</code> as an enum; reference-by-id for evidence items; offer <code>evidence_object</code>. Contact Matthew Brush before opening PRs.</li>
-    </ul>
-    <h3>CAMO refactors</h3>
-    <ul>
-      <li>Promote <code>CausalEdge</code> attributes to top-level slots (reuse in the profile; clears <code>gen-owl</code> warnings).</li>
-      <li>Rename edge <code>direction</code>/<code>strength</code>; replace <code>token_or_type</code> with <code>scope</code>; rename <code>CausalNode</code> (used for non-causal groups) and <code>ClaimStrengthEnum</code>.</li>
-      <li>ELMO planting/seeding action term to replace <code>TODO:planting</code>.</li>
-    </ul>
-    <h3>Profile</h3>
-    <ul>
-      <li><code>assertion_method</code> (<code>AssertionMethodEnum</code>, on appraisals since 0.8.0) on evidence lines and probably statements.</li>
-      <li>Appraisal open items (<code>TODOS.md</code> §1.2): questions for CEECAT's authors and CEE, SEVCO mappings, criterion definitions, the Indigenous knowledge wording, phase 3 (applicability, certainty domains, CEESAT), candidate study pairs.</li>
-      <li>A slot for CAMO's source-reported <code>certainty_grade</code> on import (never converted).</li>
-      <li>Map <code>ContributionRoleEnum</code> to CRO; confirm scope definitions against Vogt; SSSOM crosswalk Wikidata ↔ NCBITaxon.</li>
-      <li>ECO term requests for ecological study designs (draft list in <code>TODOS.md</code> §2; the Indigenous knowledge entry must be framed with knowledge holders first).</li>
-      <li>Prototype exporters (evidence gap map, fuzzy cognitive map, Bayesian network, TREK); versioned evidence-type weighting config.</li>
-    </ul>
-  </section>
+  <section id="backlog"><h2>Release and handoff work</h2><p>Use <a href="../release-checklist.md">the release checklist</a>, <a href="../../TODOS.md">remaining TODOs</a>, <a href="../decisions.md">open decisions</a> and <a href="../handoffs.md">handoff packets</a>. WARP succeeds CAMO; CAMO refactors and dataset migration are retired. Current provenance fields, candidate reports and policy-driven output prototypes are described in <a href="../execution-guide.md">the execution guide</a>.</p></section>
 </main>
 </div>
 <footer>WARP 0.8.0 · <a href="camo.html">CAMO annotators</a> · Mechanic guide · <a href="basic.html">Contributor</a> · <a href="advanced.html">Advanced</a></footer>

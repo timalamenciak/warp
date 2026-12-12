@@ -448,7 +448,7 @@ makes the derivation's one-level flattening agree with the OWL.
 - no IRI is used as more than one kind of entity
 - no `xsd:date`, `xsd:gYear` or `xsd:duration` literal
 - every CURIE expands under a declared prefix, and nothing invented sits under
-  a real ontology's prefix (placeholders use `TODO:`)
+  a real ontology's prefix
 - no sentinel value was exported
 - every predicate in a relation triple is declared in `warp-relations.ttl` or
   comes from an upstream ontology
@@ -471,16 +471,16 @@ robot merge warp.owl.ttl warp-relations.ttl             | validate-profile --pro
 | `scales.ttl` | Built (`gen_vocab.py`) |
 | `appraisal_schemes.ttl` | Built (`gen_vocab.py --appraisal`), SKOS |
 | `check_owl.py` | In `make validate`; clean |
-| `make owl-check` | Skipped with a warning where `robot` is not on PATH. Direct ROBOT audit on 2026-11-24: logical layer passes EL; schema/relations fail DL, as does the pre-CAMO-upgrade schema. See TODOS §8.3 for undeclared annotations, property conflicts and a singleton intersection. |
+| `make owl-check` | `check_profiles.py`: the logical layer passes EL, the schema and relations pass DL. Without ROBOT it says the checks were not run; `--require` makes that a failure, and releases need it. |
 | `sites.ttl` | Built (`expand_nodes.py --sites`) |
 | `projects.ttl` | Built (`project_owl.py --projects`, from `derive_projects.py`) |
-| `local_terms.ttl`, `local_classes.ttl` | Built (`gen_vocab.py --local`); no class schemes yet, so no `local_classes.ttl` |
+| `local_terms.ttl`, `local_classes.ttl` | Built (`gen_vocab.py --local`); classes are in `local_classes.ttl` |
 | WARP IRIs for SEPIO's slots | **Done (Q13):** `slot_uri` in the profile; a SEPIO mapping file waits on SEPIO grounding its terms. SEPIO's own classes and slots still appear under `https://example.org/sepio-model/` in `warp.owl.ttl`, which carries the vendored schema as it is; `check_owl.py` refuses them in every data file. |
 
 ### 9.1 What `clean_owl.py` does
 
-There are eight jobs, each a function that reports
-every change, and each a candidate upstream issue (`TODOS.md`, "Upstream"):
+There are ten jobs, each a function that reports
+every change, most of them now with a fix upstream ([handoffs.md](handoffs.md), LinkML):
 
 | Job | Why |
 |---|---|
@@ -491,6 +491,8 @@ every change, and each a candidate upstream issue (`TODOS.md`, "Upstream"):
 | `declarations` | `gen-owl` uses `slot_uri` IRIs from `slot_usage` without declaring them; OWL 2 DL needs declarations |
 | `kind_conflicts` | same-named upstream attributes with different ranges (CAMO `id`, SEPIO `subtype`) come out as both object and datatype property |
 | `covering_axioms` | `owl:oneOf` on a named class (R15) |
+| `boolean_expressions` | removing a restriction can leave an intersection or union of one class or none, which is not OWL 2 DL |
+| `metadata_properties` | annotation properties are declared, and a schema annotation that shares an IRI with a data property moves to `<property>/schema_annotation` |
 | `relative_iris` | element metadata such as `status: Draft` comes out as a relative IRI |
 
 ## Checklist for a group's RDF and OWL
@@ -501,7 +503,7 @@ every change, and each a candidate upstream issue (`TODOS.md`, "Upstream"):
 - [ ] Object kind per predicate stated, and checked in a script where it varies
 - [ ] Projection answered, with its reason, in the register above
 - [ ] Any value another record will cite has an IRI, not a blank node
-- [ ] Scales registered in `vocab/scales.yaml`; units verified or `TODO:`
+- [ ] Scales registered in `vocab/scales.yaml`; units verified
 - [ ] Every term chosen by `docs/terminology.md`: an ontology term, else a register entry with its upstream status
 - [ ] Sentinel values listed in `clean_owl.py` and not exported
 - [ ] `check_owl.py` clean; `make owl-check` passes both profiles

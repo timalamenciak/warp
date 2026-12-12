@@ -135,7 +135,7 @@ def test_relative_cost_relates_two_nodes(graph):
 
 
 def test_transferred_amount_cites_its_source_amount(graph):
-    derived_amount = URIRef(STMT + "transfer/warp-cost-transfer-1/inpa-wattle-cost/predicate_qualifiers/amount")
+    derived_amount = URIRef(STMT + "transfer/warp-cost-transfer-2/inpa-wattle-cost/predicate_qualifiers/amount")
     source_amount = graph.value(derived_amount, WARP.derived_from_amount)
     assert source_amount == URIRef(STMT + "inpa-wattle-cost/predicate_qualifiers/amount")
     assert (source_amount, RDF.type, WARP.MonetaryAmount) in graph
@@ -168,14 +168,14 @@ def test_currency_conversion(derived, rule):
     assert amount["value"] == 13200.0 and amount["conversion_rate"] == 0.5
     assert out["transfer_steps"] == ["indexed ILS 2008 to 2026 (x1.5000)", "converted ILS to CAD at 0.5"]
     assert out["place"] == ["ISO3166-2:CA-SK"] and out["modality"] == "inferred"
-    assert out["transferred_from"] == "stmt:inpa-wattle-cost" and out["transfer_rule"] == "warp-cost-transfer/1"
+    assert out["transferred_from"] == "stmt:inpa-wattle-cost" and out["transfer_rule"] == "warp-cost-transfer/2"
     assert out["contributions"][0]["contributor"] == "warp:agent/ecoweaver-synthesis"
 
 
 def test_labour_is_repriced_from_effort(derived, rule):
     out = tc.transfer(stmt(derived, "stmt:land-trust-strategy-follow-up-labour"), rule)
     assert out["predicate_qualifiers"]["amount"]["value"] == 4800.0
-    assert out["transfer_steps"][0].startswith("labour re-priced from effort: 12 person-days")
+    assert out["transfer_steps"][0].startswith("labour re-priced from effort: 96 UO:0000032")
     assert "derived_from_amount" not in out["predicate_qualifiers"]["amount"]
 
 
@@ -201,10 +201,10 @@ def test_sources_are_never_modified_and_refusals_are_reported(derived, rule):
 
 
 def test_new_rule_version_means_new_ids(derived, rule):
-    v2 = dict(rule, id="warp-cost-transfer/2")
+    v2 = dict(rule, id="warp-cost-transfer/3")
     a = tc.transfer(stmt(derived, "stmt:inpa-wattle-cost"), rule)
     b = tc.transfer(stmt(derived, "stmt:inpa-wattle-cost"), v2)
-    assert a["id"] != b["id"] and b["transfer_rule"] == "warp-cost-transfer/2"
+    assert a["id"] != b["id"] and b["transfer_rule"] == "warp-cost-transfer/3"
 
 
 def test_transferred_file_is_current(derived, rule):

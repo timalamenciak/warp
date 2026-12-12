@@ -7,7 +7,7 @@
 # owl:Class: a criteria set is a stated test, not an OWL definition.
 #
 # The definitions are working glosses, not anyone's official definition
-# (that is what criteria sets are for). TODO: review.
+# (that is what criteria sets are for). Open: docs/decisions.md, D13.
 
 scheme:
   id: criteria-concepts
