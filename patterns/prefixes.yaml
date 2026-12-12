@@ -18,5 +18,6 @@ TO: http://purl.obolibrary.org/obo/TO_
 TODO: https://w3id.org/ecoweaver/warp/TODO/
 UBERON: http://purl.obolibrary.org/obo/UBERON_
 UO: http://purl.obolibrary.org/obo/UO_
+ecoskos: https://w3id.org/ecoskos/ECOSKOS_
 node: https://w3id.org/causal-mosaic/node/
 term: https://w3id.org/ecoweaver/warp/term/

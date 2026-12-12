@@ -30,6 +30,9 @@ All notable changes to WARP.
   `camo:prevents` in favor of WARP-owned `WarpCausalPredicateEnum`, integrated
   `docs/html/schema-map.html`, and captured deferred Lars Vogt semantic-unit
   enhancements in `TODOS.md`.
+- **ecoskos vocabulary prefix**: re-added `ecoskos:` (`https://w3id.org/ecoskos/ECOSKOS_`)
+  to `src/warp/schema/warp.yaml`, `templates/node_templates.yaml` (all non-taxon,
+  non-membership template variables), and generated patterns/profiles.
 
 ## 0.8.0
 
