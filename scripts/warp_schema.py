@@ -21,7 +21,7 @@ from typing import Any
 from linkml_runtime.utils.schemaview import SchemaView
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SCHEMA = ROOT / "src" / "warp" / "schema" / "warp.yaml"
+DEFAULT_SCHEMA = ROOT / "warp.yaml"
 CURIE_RANGES = {"uriorcurie", "uri", "curie"}
 OBO_BASE = "http://purl.obolibrary.org/obo/"
 

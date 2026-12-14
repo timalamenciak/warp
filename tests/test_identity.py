@@ -110,9 +110,11 @@ def test_registry_reads_extras_from_annotations(tmp_path, schemaview):
     anns = src["classes"]["InteractionStatement"]["annotations"]
     anns["warp_identity_extras"] = "predicate_qualifiers.effect_on_subject place"
     anns["warp_identity_rule"] = "warp-demo-identity/1"
-    for f in SCHEMA.parent.glob("upstream/*.yaml"):
-        (tmp_path / "upstream").mkdir(exist_ok=True)
-        (tmp_path / "upstream" / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+    upstream_src = SCHEMA.parent / "src" / "warp" / "schema" / "upstream"
+    upstream_dst = tmp_path / "src" / "warp" / "schema" / "upstream"
+    upstream_dst.mkdir(parents=True, exist_ok=True)
+    for f in upstream_src.glob("*.yaml"):
+        (upstream_dst / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
     p = tmp_path / "warp.yaml"
     p.write_text(yaml.safe_dump(src, sort_keys=False), encoding="utf-8")
     g = {x["group"]: x for x in dp.load_groups(p)}["interaction"]

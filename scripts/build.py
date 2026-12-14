@@ -55,7 +55,7 @@ def main(argv=None):
 
     statements, assessments, schemes = inputs()
     derived = [x.replace(".yaml", ".derived.yaml") for x in statements]
-    schema = "src/warp/schema/warp.yaml"
+    schema = "warp.yaml"
     templates = "templates/node_templates.yaml"
     relations = "src/warp/owl/warp-relations.ttl"
     flags = ["--no-use-native-uris", "--xsd-anyuri-as-iri", "--default-permissible-value-type", "owl:NamedIndividual"]

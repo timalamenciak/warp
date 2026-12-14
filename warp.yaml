@@ -1,6 +1,6 @@
 # EcoWeaver WARP core profile (causal + interaction + shared core + appraisal).
 # Optional extension groups live under src/warp/schema/extensions/.
-# Vendored upstreams in upstream/ are never edited.
+# Vendored upstreams in src/warp/schema/upstream/ are never edited.
 
 id: https://w3id.org/ecoweaver/warp
 name: warp
@@ -13,10 +13,10 @@ description: 'EcoWeaver WARP (Weaving Assertions, Reasons and Provenance) core p
 
   Additional predicate groups (recommendation, tolerance, cost, implementation, criteria) and management
   strategies are modularly packaged as optional LinkML extensions under src/warp/schema/extensions/ (composed
-  in extensions/warp_full.yaml).
+  in src/warp/schema/extensions/warp_full.yaml).
 
 
-  Imports SEPIO and CAMO unchanged from upstream/.'
+  Imports SEPIO and CAMO unchanged from src/warp/schema/upstream/.'
 license: CC0
 version: 0.8.1
 status: Draft
@@ -75,8 +75,8 @@ annotations:
     EcoStudy.sample_size_unit
 imports:
 - linkml:types
-- upstream/sepio_classes
-- upstream/causalmosaic
+- src/warp/schema/upstream/sepio_classes
+- src/warp/schema/upstream/causalmosaic
 slots:
   scope:
     description: Semantic unit type of what is stated or proposed. Part of a proposition's identity; copied

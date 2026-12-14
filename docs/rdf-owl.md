@@ -29,7 +29,7 @@ StatementSet *.yaml ──────────┬▶ project/statements.ttl 
      + *.derived.yaml         ├▶ project/sites.ttl          individuals   OWL 2 EL
                               ├▶ project/projects.ttl       individuals   OWL 2 EL
                               └▶ project/axioms.ttl         class axioms  OWL 2 EL
-src/warp/schema/warp.yaml ────▶ project/warp.owl.ttl        schema        OWL 2 DL
+warp.yaml ────────────────────▶ project/warp.owl.ttl        schema        OWL 2 DL
 src/warp/owl/warp-relations.ttl                             predicates    OWL 2 DL
                                                             (hand-written)
 ```

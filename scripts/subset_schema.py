@@ -36,7 +36,7 @@ from rdflib import Graph, URIRef
 from rdflib.namespace import OWL, RDF, RDFS
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SCHEMA = ROOT / "src" / "warp" / "schema" / "warp.yaml"
+DEFAULT_SCHEMA = ROOT / "warp.yaml"
 DEFAULT_RELATIONS = ROOT / "src" / "warp" / "owl" / "warp-relations.ttl"
 DCT_DESCRIPTION = URIRef("http://purl.org/dc/terms/description")
 

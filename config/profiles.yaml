@@ -1,6 +1,6 @@
 # WARP profiles: the core schema restricted to a subset of its predicate groups.
 #
-# Core WARP (src/warp/schema/warp.yaml) contains the shared core, critical
+# Core WARP (warp.yaml) contains the shared core, critical
 # appraisal, causal, and interaction predicate groups. Parked extensions
 # (recommendation, tolerance, cost, implementation, criteria, strategies) live
 # under src/warp/schema/extensions/ and are composed in warp_full.yaml.

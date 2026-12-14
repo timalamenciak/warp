@@ -1,4 +1,4 @@
-SCHEMA    := src/warp/schema/warp.yaml
+SCHEMA    := warp.yaml
 EXT_SCHEMA := src/warp/schema/extensions/warp_full.yaml
 TSCHEMA   := src/warp/schema/warp_templates.yaml
 TEMPLATES := templates/node_templates.yaml

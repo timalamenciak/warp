@@ -38,7 +38,7 @@ The graph contract is `docs/rdf-owl.md`.
 ## Conventions
 
 - **Never edit `src/warp/schema/upstream/`.** Make every change in the profile
-  (`src/warp/schema/warp.yaml`) by `is_a` and `slot_usage`.
+  (`warp.yaml`) by `is_a` and `slot_usage`.
 - **Never hand-edit generated files**: `patterns/`, `project/`,
   `examples/*.derived.yaml`, and any other output a script writes. Regenerate
   them with `make`.

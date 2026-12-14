@@ -94,7 +94,7 @@ following order, referencing:
 
 - [ ] Verify `assertional`, `contingent`, `prototypical`, and `universal`
       against Vogt's statement unit types; replace working glosses in
-      `src/warp/schema/warp.yaml` with cited definitions and `meaning` IRIs.
+      `warp.yaml` with cited definitions and `meaning` IRIs.
 - [ ] Decide whether any additional Vogt statement unit types (e.g.,
       terminological, identification, or observation/measurement units) belong
       in WARP.

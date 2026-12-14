@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Post-process gen-owl's output into an OWL 2 DL schema ontology.
 
-    gen-owl ... src/warp/schema/warp.yaml > project/warp.owl.raw.ttl
+    gen-owl ... warp.yaml > project/warp.owl.raw.ttl
     python scripts/clean_owl.py project/warp.owl.raw.ttl project/warp.owl.ttl \
         [--schema PATH] [--relations src/warp/owl/warp-relations.ttl]
 

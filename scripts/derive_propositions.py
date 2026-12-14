@@ -89,10 +89,7 @@ RULE_VERSION = "warp-prop-identity/5"
 UNGROUPABLE_SCOPES = {None, "", "unclear"}
 THIS_SCRIPT = "derive_propositions.py"
 
-DEFAULT_SCHEMA = (
-    Path(__file__).resolve().parent.parent
-    / "src" / "warp" / "schema" / "warp.yaml"
-)
+DEFAULT_SCHEMA = Path(__file__).resolve().parent.parent / "warp.yaml"
 
 SCOPE_PREFIX = {
     "assertional": "In a particular case, ",

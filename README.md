@@ -8,7 +8,7 @@ Core Information Model and reuses the
 [Causal Mosaic (CAMO)](https://github.com/timalamenciak/causalmosaic) for
 causal statements.
 
-Status: draft 0.8.1. **Core WARP** (`src/warp/schema/warp.yaml`, 34 classes, 22 enums)
+Status: draft 0.8.1. **Core WARP** (`warp.yaml`, 34 classes, 22 enums)
 focuses on **causal** and **interaction** statements, node templates,
 critical appraisal of studies (CEECAT v0.3, [docs/appraisal.md](docs/appraisal.md)),
 and an RDF and OWL output with a projection gate. Five additional predicate
@@ -90,7 +90,7 @@ same way the seven groups do. The scripts discover groups
 from annotations in the schema, so adding one needs no code changes.
 
 ```
-StatementSet (Core WARP: src/warp/schema/warp.yaml)
+StatementSet (Core WARP: warp.yaml)
 ├── agents                    EcoAgent               (← SEPIO Agent) people, communities, software
 ├── nodes                     CausalNode             (CAMO) what statements are about
 ├── node_definitions          NodeDefinition         node → template + fillers (→ OWL, DOSDP)
@@ -379,7 +379,7 @@ not projected.
 
 ### Profiles and parked extensions
 
-Core WARP (`src/warp/schema/warp.yaml`, 34 classes, 22 enums) contains the
+Core WARP (`warp.yaml`, 34 classes, 22 enums) contains the
 shared core, critical appraisal, and the `causal` and `interaction` predicate
 groups. A project that only records causal statements can use the generated
 `causal` profile in `project/profiles/` (`config/profiles.yaml`,
@@ -478,8 +478,8 @@ Questions this design raises for Loom:
 ## Layout
 
 ```
+warp.yaml                     core WARP profile: causal + interaction + appraisal (edit this)
 src/warp/schema/
-  warp.yaml                   core WARP profile: causal + interaction + appraisal (edit this)
   warp_templates.yaml         schema for node templates
   extensions/                 parked modular extensions (warp_values, warp_strategies,
                               warp_recommendation, warp_tolerance, warp_cost,

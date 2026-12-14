@@ -12,7 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
-SCHEMA = ROOT / "src" / "warp" / "schema" / "warp.yaml"
+SCHEMA = ROOT / "warp.yaml"
 EXAMPLES = ROOT / "examples"
 
 if str(SCRIPTS) not in sys.path:

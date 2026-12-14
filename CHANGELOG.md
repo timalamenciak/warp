@@ -2,6 +2,10 @@
 
 All notable changes to WARP.
 
+## Unreleased
+
+- Moved the core WARP schema from `src/warp/schema/warp.yaml` to the repository root (`warp.yaml`), updating schema imports, extension imports, build scripts, tests, and documentation.
+
 ## 0.8.1 (2026-12-12)
 
 ### Modular Core / Extensions split
