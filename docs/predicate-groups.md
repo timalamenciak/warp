@@ -17,11 +17,12 @@ Groups share everything else: the SEPIO frame, scope, hedging conventions,
 CARE metadata, evidence lines, synthesis assessments and proposition
 derivation.
 
-The repository's groups are listed at the end of this guide, each with the
-test an annotator uses to tell it from its neighbours. **causal** uses WARP's
-`WarpCausalPredicateEnum` and CAMO's causal feature qualifiers. **interaction**
-(biotic interactions) is a small worked example of adding a group; every step
-below points at it in `warp.yaml`.
+The two core predicate groups (**causal** and **interaction**) are foregrounded
+below; optional proposed extension groups parked under
+`src/warp/schema/extensions/` are tucked into an advanced section at the end.
+**causal** uses WARP's `WarpCausalPredicateEnum` and CAMO's causal feature
+qualifiers. **interaction** (biotic interactions) is a small worked example of
+adding a group; every step below points at it in `warp.yaml`.
 
 Not everything is a group. Records that derive no propositions, such as
 criteria sets and study appraisals ([appraisal.md](appraisal.md)), are
@@ -240,15 +241,15 @@ them. Predicate qualifiers not named as extras do not count, so disagreements
 about, say, reversibility show up as variation across statements of one
 proposition rather than as separate propositions.
 
-| Group | Identity extras |
-|---|---|
-| causal | none |
-| interaction | none |
-| recommendation | `predicate_qualifiers.guidance` |
-| tolerance | `place` |
-| cost | `place`, `predicate_qualifiers.phase`, `predicate_qualifiers.reporting_level` |
-| implementation | its own rule, `warp-impl-identity/1` (`derive_projects.py`) |
-| criteria | `predicate_qualifiers.criteria_set`, `predicate_qualifiers.assessed_period` (rule name `warp-criteria-identity/1`) |
+| Group | Tier | Identity extras |
+|---|---|---|
+| **causal** | Core (`warp.yaml`) | none |
+| **interaction** | Core (`warp.yaml`) | none |
+| recommendation | Parked extension | `predicate_qualifiers.guidance` |
+| tolerance | Parked extension | `place` |
+| cost | Parked extension | `place`, `predicate_qualifiers.phase`, `predicate_qualifiers.reporting_level` |
+| implementation | Parked extension | its own rule, `warp-impl-identity/1` (`derive_projects.py`) |
+| criteria | Parked extension | `predicate_qualifiers.criteria_set`, `predicate_qualifiers.assessed_period` (rule name `warp-criteria-identity/1`) |
 
 (A new group adds its own row; the register in [rdf-owl.md](rdf-owl.md) lists
 every group.)
@@ -300,11 +301,38 @@ set together with its derived file and with anything that cites it.
 
 ---
 
-## The groups
+## Core predicate groups (`warp.yaml`)
 
-### causal and interaction
+### causal
 
-What changes what; which organisms act on which. See the README.
+How one ecological variable, management action, or stressor changes or relates
+to another. `CausalStatement`, predicates in WARP's `WarpCausalPredicateEnum`
+(`causes`, `increases`, `decreases`, `contributes_to`, `enables`, `inhibits`,
+`disrupts`, `regulates`, `mediates`, `moderates`, `associated_with`,
+`correlated_with`, `precedes`), qualified by CAMO's philosophical accounts and
+causal features in `CausalPredicateQualifiers`. No extra identity fields beyond
+the six shared fields. Examples: `examples/bloodroot_statements.yaml`,
+`examples/kramer1995_statements.yaml`.
+
+### interaction
+
+How organisms of one population act directly on organisms of another.
+`InteractionStatement`, predicates from RO (`biotically_interacts_with`,
+`eats`, `pollinates`, `parasite_of`), qualified by `effect_on_subject` and
+`effect_on_object` in `InteractionQualifiers`. Subject and object are
+population nodes (`population_of_taxon`). No extra identity fields beyond the
+six shared fields. Example: `examples/bloodroot_statements.yaml`.
+
+---
+
+## Proposed / parked extension groups (advanced)
+
+The five groups below are temporarily parked as optional LinkML extensions
+under `src/warp/schema/extensions/` (examples under `extensions/examples/`,
+built with `make extensions`).
+
+<details>
+<summary>Show details for parked extension groups (recommendation, tolerance, cost, implementation, criteria)</summary>
 
 ### recommendation
 
@@ -350,7 +378,7 @@ abstract `warp:suggested_to`, so the relation layer cannot turn "avoid" into
 `scripts/report_guidance.py` (`make reports`) lists unsupported guidance,
 self-supporting guidance (cited propositions resting only on the same
 claimant's assertion or expert judgment), and the assessed strength of what
-each recommendation cites. Example: `examples/recommendation_statements.yaml`.
+each recommendation cites. Example: `extensions/examples/recommendation_statements.yaml`.
 
 ### tolerance
 
@@ -393,7 +421,7 @@ document or an `EcoStudyResult`. Only `has_habitat` can project to OWL, and
 only through the gate; ranges, optima, class values and curves never do.
 `scripts/report_tolerance.py` (`make reports`) lists each proposition's ranges
 by claimant and response, flags non-overlapping ranges and unit mismatches,
-and never aggregates or converts. Example: `examples/tolerance_statements.yaml`.
+and never aggregates or converts. Example: `extensions/examples/tolerance_statements.yaml`.
 
 ### cost
 
@@ -442,8 +470,8 @@ did?** "Treating 600 ha took two seasons and cost NIS 17,600" is cost.
 statement points at the causal statements through `outcome_reported`.
 
 **Transfer is explicit.** Re-using a cost in another place, year or currency
-creates a new derived cost statement, claimed by EcoWeaver, with
-`transferred_from`, `transfer_rule` and `transfer_steps`
+creates a new derived cost statement, claimed by the automated pipeline agent,
+with `transferred_from`, `transfer_rule` and `transfer_steps`
 (`scripts/transfer_costs.py`, rule files in `config/cost_transfer/`). Labour
 is re-priced from effort at a regional rate rather than scaling a dollar
 total; other categories are indexed or left unchanged, as the rule says.
@@ -457,8 +485,8 @@ amount a named individual a transferred cost can cite through
 `derived_from_amount`. Nothing in this group projects to OWL.
 `scripts/report_cost_completeness.py` (`make reports`) scores each costing
 against the five standards and flags unknown breakdowns, payment rates and
-missing values. Examples: `examples/cost_statements.yaml` and the generated
-`examples/cost_statements.transferred.yaml`.
+missing values. Examples: `extensions/examples/cost_statements.yaml` and the generated
+`extensions/examples/cost_statements.transferred.yaml`.
 
 ### implementation
 
@@ -538,11 +566,13 @@ verdict picks `warp:qualifies_as` or `warp:does_not_qualify_as`, and the
 relation's object is the **criteria set**, not the concept. Nothing projects to
 OWL: a verdict is never inferred, which is what lets a definition change
 without any record being rewritten. A rule that proposes verdicts (SHACL,
-SPARQL) records them as criteria statements by EcoWeaver with
-`assessment_method: rule_applied`.
+SPARQL) records them as criteria statements authored by that automated agent
+with `assessment_method: rule_applied`.
 
 `scripts/report_target2.py` (`make reports`) counts, for a jurisdiction and
 year, sites degraded under a definition D, projects active on them, and those
 effective under a definition E, with area as lower and upper bounds, in three
 buckets (supported, contested, unsupported), and a comparison table across
-definitions. Example: `examples/implementation_statements.yaml`.
+definitions. Example: `extensions/examples/implementation_statements.yaml`.
+
+</details>

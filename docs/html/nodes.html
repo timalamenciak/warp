@@ -1,0 +1,1574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WARP Node Types (DOSDP Templates &amp; RDF/OWL)</title>
+<meta name="description" content="Catalog of all 22 DOSDP node templates supported by WARP, showing human-understandable node names, variables, allowed ontologies, and exact RDF/OWL 2 EL translations.">
+<link rel="stylesheet" href="warp-docs.css">
+<style>
+.levels a.l-nodes[aria-current="page"] { background: var(--nodes); }
+.eyebrow.nodes { background: var(--nodes); }
+.stats-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: .75rem; margin: 1.2rem 0 1.6rem;
+}
+.stat-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: .7rem .9rem; box-shadow: var(--shadow);
+}
+.stat-box strong { display: block; font-size: 1.35rem; color: var(--accent); line-height: 1.2; }
+.stat-box span { font-size: .85rem; color: var(--muted); }
+
+.controls {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: .9rem 1rem; margin: 1.5rem 0 1rem; box-shadow: var(--shadow);
+}
+.search-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .75rem; }
+.search-row input[type="search"] {
+  flex: 1 1 240px; font: inherit; padding: .45rem .75rem; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+}
+.search-row input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.util-btn {
+  font: inherit; font-size: .85rem; padding: .4rem .75rem; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
+}
+.util-btn:hover { border-color: var(--accent); }
+.filter-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.fbtn {
+  font: inherit; font-size: .84rem; padding: .28rem .7rem; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer;
+}
+.fbtn:hover { color: var(--text); border-color: var(--muted); }
+.fbtn.active { background: var(--accent); color: var(--bg); border-color: transparent; font-weight: 600; }
+.match-count { font-size: .85rem; color: var(--muted); margin: .55rem 0 0; }
+
+.cat-desc { color: var(--muted); margin-top: -.35rem; margin-bottom: 1.2rem; }
+
+.node-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 1.15rem 1.25rem; margin: 0 0 1.4rem; box-shadow: var(--shadow);
+}
+.node-card.hidden, .cat-section.hidden { display: none; }
+.node-head {
+  display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: flex-start;
+  margin-bottom: .75rem;
+}
+.node-head h3 { margin: 0 0 .35rem; font-size: 1.2rem; }
+.badge-row { display: flex; flex-wrap: wrap; gap: .35rem; }
+.badge {
+  display: inline-block; font-size: .78rem; padding: .12rem .5rem; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+}
+.badge.id-badge code { background: none; border: 0; padding: 0; color: var(--text); font-weight: 600; }
+.badge.camo-badge { border-color: color-mix(in srgb, var(--camo) 45%, var(--border)); color: var(--camo); }
+.badge.ref-badge { border-color: color-mix(in srgb, var(--advanced) 45%, var(--border)); color: var(--advanced); }
+.badge.live-badge { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.pattern-link { font-size: .85rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.pattern-link:hover { text-decoration: underline; }
+
+.human-banner {
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 8px; padding: .75rem .95rem; margin: 0 0 .9rem;
+  display: grid; gap: .45rem;
+}
+.human-row { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: .3rem .8rem; align-items: baseline; }
+@media (max-width: 600px) { .human-row { grid-template-columns: 1fr; } }
+.row-label { font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.name-pattern { font-size: 1.05rem; font-weight: 600; line-height: 1.6; }
+.var-chip {
+  display: inline-block; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .84em;
+  background: var(--surface); border: 1px solid var(--accent); color: var(--accent);
+  border-radius: 5px; padding: .02rem .42rem; font-weight: 700;
+}
+.var-chip.sm { font-size: .82em; padding: .01rem .35rem; }
+.example-text { font-size: .95rem; }
+.node-iri { font-size: .82rem; margin-left: .35rem; }
+
+.node-desc { margin-bottom: .85rem; font-size: .95rem; }
+.callout.compact { padding: .55rem .85rem; font-size: .88rem; margin-bottom: .9rem; }
+.compact-table table { font-size: .88rem; }
+.compact-table th, .compact-table td { padding: .42rem .65rem; }
+.pfx {
+  display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: .8rem;
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+  padding: .02rem .35rem; margin: .08rem .15rem .08rem 0;
+}
+
+.owl-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: .8rem .95rem; margin-top: .75rem;
+}
+.owl-section { margin-bottom: .7rem; }
+.owl-section:last-of-type { margin-bottom: .4rem; }
+.owl-label {
+  display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted); font-weight: 700; margin-bottom: .25rem;
+}
+.owl-english { margin: 0; font-size: .94rem; line-height: 1.55; }
+.var-inline {
+  font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--accent);
+  background: var(--accent-soft); padding: .02rem .3rem; border-radius: 4px;
+}
+.iri-tag { font-family: ui-monospace, Consolas, monospace; font-size: .82em; color: var(--muted); }
+pre.owl-code { margin: 0; font-size: .83rem; padding: .65rem .8rem; }
+.t-var { color: var(--accent); font-weight: 700; }
+.t-node { color: var(--advanced); font-weight: 700; }
+.t-iri { color: var(--mechanic); font-weight: 600; }
+.t-prop { color: var(--camo); font-weight: 600; }
+
+details.ttl-details { margin-top: .55rem; border-top: 1px dashed var(--border); padding-top: .5rem; }
+details.ttl-details > summary {
+  cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--link);
+  user-select: none;
+}
+details.ttl-details[open] > summary { margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="index.html"><span>WARP</span> docs</a>
+  <nav class="levels" aria-label="Documentation level">
+    <a class="l-basic" href="basic.html">Basics</a>
+    <a class="l-camo" href="camo.html">CAMO annotators</a>
+    <a class="l-nodes" href="nodes.html" aria-current="page">Node types</a>
+    <a class="l-advanced" href="advanced.html">Advanced</a>
+    <a class="l-mechanic" href="mechanic.html">Mechanic</a>
+    <a class="l-map" href="schema-map.html">Schema map</a>
+  </nav>
+</div></header>
+
+<div class="layout">
+<nav class="toc" aria-label="On this page">
+  <h2>On this page</h2>
+  <ol>
+    <li><a href="#overview">How node templates work</a></li><li><a href="#anatomy">Anatomy of a node in RDF/OWL</a></li><li><a href="#cat-populations">Populations &amp; Assemblages (5)</a></li><li><a href="#cat-interventions">Management Interventions (5)</a></li><li><a href="#cat-disturbances">Disturbances &amp; Ecosystem Processes (3)</a></li><li><a href="#cat-environment">Environmental Materials &amp; Habitats (5)</a></li><li><a href="#cat-taxa_traits">Taxa &amp; Traits (4)</a></li><li><a href="#vocab">Fixed BFO / RO / OBO terms</a></li><li><a href="#extensions">Non-DOSDP extension nodes (advanced)</a></li>
+  </ol>
+</nav>
+
+<main>
+  <span class="eyebrow nodes">Node templates (DOSDP)</span>
+  <h1>WARP node types</h1>
+  <p class="lede">Every statement in WARP links two <strong>nodes</strong> — the ecological variables, populations, management actions, disturbances, habitats, or traits that a causal or biotic interaction statement is about. WARP defines <strong>22 reusable DOSDP node templates</strong> in <code>templates/node_templates.yaml</code>. Each template turns a small set of ontology fillers into both a <strong>human-understandable node name</strong> and a machine-readable <strong>OWL 2 EL class definition</strong>.</p>
+
+  <div class="stats-strip">
+    <div class="stat-box"><strong>22</strong><span>DOSDP class-expression templates</span></div>
+    <div class="stat-box"><strong>5</strong><span>Ecological categories</span></div>
+    <div class="stat-box"><strong>OWL 2 EL</strong><span>Standalone reasoner-ready profile</span></div>
+    <div class="stat-box"><strong>1 IRI = 1 Class</strong><span>Every <code>node:</code> IRI is an <code>owl:Class</code></span></div>
+  </div>
+
+  <section id="overview">
+    <h2>How node templates work</h2>
+    <div class="flow">
+      <div class="box hl"><b>1. Author fills a template</b>Pick a template and fill each blank with an ontology term in <code>node_definitions</code>.</div>
+      <div class="arrow">→</div>
+      <div class="box gen"><b>2. DOSDP pattern</b><code>scripts/gen_dosdp.py</code> compiles each template to a validated OBO DOSDP pattern (<code>patterns/&lt;id&gt;.yaml</code>).</div>
+      <div class="arrow">→</div>
+      <div class="box gen"><b>3. Human name + OWL 2 EL</b><code>scripts/expand_nodes.py</code> (or <code>dosdp-tools</code>) generates the label, definition, and <code>owl:equivalentClass</code> axiom in <code>project/nodes.ttl</code>.</div>
+    </div>
+    <div class="legend"><span><i class="hl"></i>authored per knowledge graph</span><span><i class="gen"></i>generated automatically</span></div>
+
+    <div class="callout note">
+      <strong class="t">Name the variable, never the direction of change</strong>
+      None of these templates include "increased", "decreased", or "removed". The node names the <em>variable</em> (for example, <strong>rate of population growth of <em>Alliaria petiolata</em> population</strong>), while the statement's predicate (<code>increases</code>, <code>decreases</code>, <code>inhibits</code>) carries the direction. That guarantees opposing findings meet on the exact same node IRI across any WARP knowledge graph.
+    </div>
+  </section>
+
+  <section id="anatomy">
+    <h2>Anatomy of a node in RDF / OWL</h2>
+    <p>When a filled template is compiled to <code>project/nodes.ttl</code>, WARP emits an OWL 2 EL class using intersections (<code>owl:intersectionOf</code>) and existential restrictions (<code>owl:someValuesFrom</code>) only — no unions, negation, or cardinality restrictions. Every compiled node carries five elements:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>RDF / OWL triple</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>node:&lt;id&gt; a owl:Class</code></td><td>Declares the node as a class (never an individual; statements point at it via annotation properties in <code>statements.ttl</code>).</td></tr>
+        <tr><td><code>rdfs:label "&lt;filled name&gt;"</code></td><td>Human-understandable label built from the template's <code>name</code> pattern and filler labels.</td></tr>
+        <tr><td><code>obo:IAO_0000115 "&lt;filled def&gt;"</code></td><td>Plain-English textual definition built from the template's <code>definition</code> pattern.</td></tr>
+        <tr><td><code>dcterms:conformsTo &lt;pattern_iri&gt;</code></td><td>Provenance pointer to the exact DOSDP pattern used to generate the class.</td></tr>
+        <tr><td><code>owl:equivalentClass [ … ]</code></td><td>The logical definition in OWL 2 EL, enabling a reasoner to infer equivalence and subsumption (e.g., seedling survival of <em>Picea glauca</em> automatically classifies under survival of <em>Picea glauca</em>).</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Single-variable pass-through templates</strong> (<code>taxon</code>, <code>environment_type</code>, <code>trait</code>) emit a direct <code>owl:equivalentClass &lt;CURIE&gt;</code> with no intersection wrapper. <strong>Refined nodes</strong> (<code>quality_of_environmental_material</code> with a <code>depth</code> interval or <code>season</code>) emit <code>rdfs:subClassOf</code> rather than <code>owl:equivalentClass</code> so that "pH of soil (0 to 15 cm)" stays distinct from general "pH of soil".</p>
+  </section>
+
+  <div class="controls" role="region" aria-label="Filter node templates">
+    <div class="search-row">
+      <input type="search" id="node-search" placeholder="Search templates by name, variable, ontology prefix (e.g. PATO, ELMO, ENVO, life_stage)..." aria-label="Search node templates">
+      <button type="button" class="util-btn" id="toggle-ttl">Collapse all RDF/Turtle</button>
+    </div>
+    <div class="filter-chips" role="group" aria-label="Filter by category">
+      <button class="fbtn active" data-filter="all">All (22)</button><button class="fbtn" data-filter="populations">Populations &amp; Assemblages (5)</button><button class="fbtn" data-filter="interventions">Management Interventions (5)</button><button class="fbtn" data-filter="disturbances">Disturbances &amp; Ecosystem Processes (3)</button><button class="fbtn" data-filter="environment">Environmental Materials &amp; Habitats (5)</button><button class="fbtn" data-filter="taxa_traits">Taxa &amp; Traits (4)</button>
+    </div>
+    <p class="match-count" id="match-count">Showing all 22 DOSDP templates</p>
+  </div>
+
+  
+  <section class="cat-section" id="cat-populations" data-cat="populations">
+    <h2>Populations &amp; Assemblages</h2>
+    <p class="cat-desc">Nodes representing organism populations, population attributes (with or without life stage), rates of population processes, and multi-taxon assemblages.</p>
+    
+    <article class="node-card" id="t-population_of_taxon" data-cat="populations" data-search="population_of_taxon population of a taxon  a population whose members belong to one taxon. use for nodes that are populations themselves (e.g. in biotic interaction statements), not for a measured property of a population (use quality_of_process_of_population or a quality-of-population template for that).  taxon {taxon} population alliaria petiolata population (garlic mustard population) populations &amp; assemblages taxon ncbitaxon &#x27;population of organisms&#x27; and (&#x27;has member&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Population of a taxon</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>population_of_taxon</code></span><span class="badge camo-badge">CAMO: taxon</span><span class="badge live-badge">In core examples</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/population_of_taxon.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">taxon</span> population</div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>Alliaria petiolata population (garlic mustard population)</strong> <code class="node-iri">node:population_of_alliaria_petiolata</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A population whose members belong to one taxon. Use for nodes that are populations themselves (e.g. in biotic interaction statements), not for a measured property of a population (use quality_of_process_of_population or a quality-of-population template for that).</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">taxon</span></td><td><code>NCBITaxon:131567</code> <span class="muted">(cellular organisms)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span></td><td>The taxon whose members make up the population. NCBITaxon for OWL output; keep the Wikidata QID on the CAMO node&#x27;s entity_term and crosswalk the two with SSSOM.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <strong>population of organisms</strong> <span class="iri-tag">PCO:0000001</span> that <em>has member</em> <span class="iri-tag">RO:0002351</span> some <span class="var-inline">taxon</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code">&#x27;population of organisms&#x27; and (&#x27;has member&#x27; some <span class="t-var">?taxon</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{taxon} population" ;
+    obo:IAO_0000115 "A population of organisms whose members are {taxon}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/population_of_taxon.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-iri">PCO:0000001</span>  <span class="c"># population of organisms</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0002351</span> ;  <span class="c"># has member</span>
+              owl:someValuesFrom <span class="t-var">?taxon</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-attribute_of_population" data-cat="populations" data-search="attribute_of_population attribute of a population of a taxon pop an attribute of a population of one taxon: cover, density, biomass, survival, growth, relative abundance, body-part length. examples: cover of sphagnum papillosum; mucro length of bosmina. use attribute_of_population_at_life_stage when a life stage is reported: life stage is in node identity. for a rate of a population process (population growth rate) quality_of_process_of_population also applies. relative abundance needs its reference assemblage, recorded as an attribute_of_assemblage membership definition, not in this node. routing rule: a quantity measured on the taxon is pop; a quantity measured on the whole system is rate_of_ecosystem_process, even if the paper attributes most of it to this taxon.  taxon {attribute} of {taxon} population cover of sphagnum papillosum population populations &amp; assemblages attribute pato oba ecoskos taxon ncbitaxon %s and (&#x27;characteristic of&#x27; some (&#x27;population of organisms&#x27; and (&#x27;has member&#x27; some %s)))">
+      <div class="node-head">
+        <div>
+          <h3>Attribute of a population of a taxon</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>attribute_of_population</code></span><span class="badge camo-badge">CAMO: taxon</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/attribute_of_population.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">attribute</span> of <span class="var-chip">taxon</span> population</div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>cover of Sphagnum papillosum population</strong> <code class="node-iri">node:cover_of_sphagnum_papillosum_population</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An attribute of a population of one taxon: cover, density, biomass, survival, growth, relative abundance, body-part length. Examples: cover of Sphagnum papillosum; mucro length of Bosmina. Use attribute_of_population_at_life_stage when a life stage is reported: life stage is in node identity. For a rate of a population process (population growth rate) quality_of_process_of_population also applies. Relative abundance needs its reference assemblage, recorded as an attribute_of_assemblage membership definition, not in this node. Routing rule: a quantity measured on the taxon is Pop; a quantity measured on the whole system is rate_of_ecosystem_process, even if the paper attributes most of it to this taxon.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">attribute</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">OBA</span> <span class="pfx">ecoskos</span></td><td>The measured attribute. OBA attributes sit under PATO quality.</td></tr><tr><td><span class="var-chip sm">taxon</span></td><td><code>NCBITaxon:131567</code> <span class="muted">(cellular organisms)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span></td><td>The taxon whose population bears the attribute.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">attribute</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some (<strong>population of organisms</strong> <span class="iri-tag">PCO:0000001</span> that <em>has member</em> <span class="iri-tag">RO:0002351</span> some <span class="var-inline">taxon</span>)</p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?attribute</span> and (&#x27;characteristic of&#x27; some (&#x27;population of organisms&#x27; and (&#x27;has member&#x27; some <span class="t-var">?taxon</span>)))</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{attribute} of {taxon} population" ;
+    obo:IAO_0000115 "The {attribute} of a population of organisms whose members are {taxon}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/attribute_of_population.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?attribute</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom [ a owl:Class ;
+                  owl:intersectionOf (
+                    <span class="t-iri">PCO:0000001</span>  <span class="c"># population of organisms</span>
+                    [ a owl:Restriction ;
+                      owl:onProperty <span class="t-prop">RO:0002351</span> ;  <span class="c"># has member</span>
+                      owl:someValuesFrom <span class="t-var">?taxon</span> ]
+                  ) ] ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-attribute_of_population_at_life_stage" data-cat="populations" data-search="attribute_of_population_at_life_stage attribute of a population of a taxon at a life stage pop as attribute_of_population, restricted to members at one life stage. seedling survival and sapling growth are different nodes. members are organisms participating in the developmental or life-cycle stage (bfo:0000056 participates in, domain continuant, range occurrent), avoiding ro:0002491 (existence starts and ends during) because organisms persist across life stages. example: survival of picea glauca at seedling stage.  taxon {attribute} of {taxon} population at {life_stage} volumetric density of ochlerotatus dorsalis population at larval stage populations &amp; assemblages attribute pato oba ecoskos taxon ncbitaxon life_stage po uberon ecoskos %s and (&#x27;characteristic of&#x27; some (&#x27;population of organisms&#x27; and (&#x27;has member&#x27; some (%s and (&#x27;participates in&#x27; some %s)))))">
+      <div class="node-head">
+        <div>
+          <h3>Attribute of a population of a taxon at a life stage</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>attribute_of_population_at_life_stage</code></span><span class="badge camo-badge">CAMO: taxon</span><span class="badge live-badge">In core examples</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/attribute_of_population_at_life_stage.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">attribute</span> of <span class="var-chip">taxon</span> population at <span class="var-chip">life_stage</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>volumetric density of Ochlerotatus dorsalis population at larval stage</strong> <code class="node-iri">node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">As attribute_of_population, restricted to members at one life stage. Seedling survival and sapling growth are different nodes. Members are organisms participating in the developmental or life-cycle stage (BFO:0000056 participates in, domain continuant, range occurrent), avoiding RO:0002491 (existence starts and ends during) because organisms persist across life stages. Example: survival of Picea glauca at seedling stage.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">attribute</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">OBA</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">taxon</span></td><td><code>NCBITaxon:131567</code> <span class="muted">(cellular organisms)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span></td><td></td></tr><tr><td><span class="var-chip sm">life_stage</span></td><td><code>BFO:0000003</code> <span class="muted">(occurrent)</span></td><td class="wrap"><span class="pfx">PO</span> <span class="pfx">UBERON</span> <span class="pfx">ecoskos</span></td><td>PO development stage for plants, UBERON life cycle stage for animals.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">attribute</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some (<strong>population of organisms</strong> <span class="iri-tag">PCO:0000001</span> that <em>has member</em> <span class="iri-tag">RO:0002351</span> some (<span class="var-inline">taxon</span> that <em>participates in</em> <span class="iri-tag">BFO:0000056</span> some <span class="var-inline">life_stage</span>))</p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?attribute</span> and (&#x27;characteristic of&#x27; some (&#x27;population of organisms&#x27; and (&#x27;has member&#x27; some (<span class="t-var">?taxon</span> and (&#x27;participates in&#x27; some <span class="t-var">?life_stage</span>)))))</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{attribute} of {taxon} population at {life_stage}" ;
+    obo:IAO_0000115 "The {attribute} of a population of organisms whose members are {taxon} participating in the {life_stage}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/attribute_of_population_at_life_stage.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?attribute</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom [ a owl:Class ;
+                  owl:intersectionOf (
+                    <span class="t-iri">PCO:0000001</span>  <span class="c"># population of organisms</span>
+                    [ a owl:Restriction ;
+                      owl:onProperty <span class="t-prop">RO:0002351</span> ;  <span class="c"># has member</span>
+                      owl:someValuesFrom [ a owl:Class ;
+                          owl:intersectionOf (
+                            <span class="t-var">?taxon</span>
+                            [ a owl:Restriction ;
+                              owl:onProperty <span class="t-prop">BFO:0000056</span> ;  <span class="c"># participates in</span>
+                              owl:someValuesFrom <span class="t-var">?life_stage</span> ]
+                          ) ] ]
+                  ) ] ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-quality_of_process_of_population" data-cat="populations" data-search="quality_of_process_of_population quality of a process of a population of a taxon  a measurable characteristic (rate, magnitude, duration) of a process a population takes part in. the garlic mustard case: rate of population growth of an alliaria petiolata population. carries no direction of change: the node is the variable, and the statement&#x27;s predicate supplies the sign. bfo note: bfo 2020 treats characteristics of processes as process profiles, not qualities; pato-quality-of-process is common obo practice but should be reviewed. taxon {quality} of {process} of {taxon} population rate of population growth of alliaria petiolata population populations &amp; assemblages quality pato envo ecoskos process pco ecocore go envo ecoskos taxon ncbitaxon %s and (&#x27;characteristic of&#x27; some (%s and (&#x27;has participant&#x27; some (&#x27;population of organisms&#x27; and (&#x27;has member&#x27; some %s)))))">
+      <div class="node-head">
+        <div>
+          <h3>Quality of a process of a population of a taxon</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>quality_of_process_of_population</code></span><span class="badge camo-badge">CAMO: taxon</span><span class="badge live-badge">In core examples</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/quality_of_process_of_population.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">quality</span> of <span class="var-chip">process</span> of <span class="var-chip">taxon</span> population</div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>rate of population growth of Alliaria petiolata population</strong> <code class="node-iri">node:rate_of_population_growth_of_alliaria_petiolata</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A measurable characteristic (rate, magnitude, duration) of a process a population takes part in. The garlic mustard case: rate of population growth of an Alliaria petiolata population. Carries no direction of change: the node is the variable, and the statement&#x27;s predicate supplies the sign.</p>
+      <div class="callout warn compact"><strong class="t">Ontology note</strong>BFO note: BFO 2020 treats characteristics of processes as process profiles, not qualities; PATO-quality-of-process is common OBO practice but should be reviewed.</div>
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">quality</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td>Usually PATO:0000161 rate; also magnitude or duration terms.</td></tr><tr><td><span class="var-chip sm">process</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">PCO</span> <span class="pfx">ECOCORE</span> <span class="pfx">GO</span> <span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td>A population-level process, e.g. PCO:0000011 population growth. Avoid organism-level GO processes unless that is what was measured.</td></tr><tr><td><span class="var-chip sm">taxon</span></td><td><code>NCBITaxon:131567</code> <span class="muted">(cellular organisms)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span></td><td>The taxon whose population takes part in the process.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">quality</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some (<span class="var-inline">process</span> that <em>has participant</em> <span class="iri-tag">RO:0000057</span> some (<strong>population of organisms</strong> <span class="iri-tag">PCO:0000001</span> that <em>has member</em> <span class="iri-tag">RO:0002351</span> some <span class="var-inline">taxon</span>))</p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?quality</span> and (&#x27;characteristic of&#x27; some (<span class="t-var">?process</span> and (&#x27;has participant&#x27; some (&#x27;population of organisms&#x27; and (&#x27;has member&#x27; some <span class="t-var">?taxon</span>)))))</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{quality} of {process} of {taxon} population" ;
+    obo:IAO_0000115 "The {quality} of a {process} process whose participant is a population of {taxon}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/quality_of_process_of_population.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?quality</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom [ a owl:Class ;
+                  owl:intersectionOf (
+                    <span class="t-var">?process</span>
+                    [ a owl:Restriction ;
+                      owl:onProperty <span class="t-prop">RO:0000057</span> ;  <span class="c"># has participant</span>
+                      owl:someValuesFrom [ a owl:Class ;
+                          owl:intersectionOf (
+                            <span class="t-iri">PCO:0000001</span>  <span class="c"># population of organisms</span>
+                            [ a owl:Restriction ;
+                              owl:onProperty <span class="t-prop">RO:0002351</span> ;  <span class="c"># has member</span>
+                              owl:someValuesFrom <span class="t-var">?taxon</span> ]
+                          ) ] ]
+                  ) ] ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-attribute_of_assemblage" data-cat="populations" data-search="attribute_of_assemblage attribute of an assemblage asm an aggregate attribute of a defined set of organisms: richness, diversity, composition, total abundance, functional trait composition. the metric is part of the attribute (observed richness, rarefied richness, shannon diversity, community-weighted mean), so different metrics are different nodes. membership is a single class: an ncbitaxon for a taxonomic assemblage (subfossil cladocera), or a membership class defined separately under node: for anything else (herbaceous plants, gram-negative bacteria by plfa). the genus is pco collection of organisms, not ecological community, because membership is set by definition, not by interaction.  environmental_variable {attribute} of {membership} assemblage rarefied taxon richness of cladocera assemblage populations &amp; assemblages attribute pato oba node ecoskos membership ncbitaxon node %s and (&#x27;characteristic of&#x27; some (&#x27;collection of organisms&#x27; and (&#x27;has member&#x27; some %s)))">
+      <div class="node-head">
+        <div>
+          <h3>Attribute of an assemblage</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>attribute_of_assemblage</code></span><span class="badge camo-badge">CAMO: environmental_variable</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/attribute_of_assemblage.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">attribute</span> of <span class="var-chip">membership</span> assemblage</div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>rarefied taxon richness of Cladocera assemblage</strong> <code class="node-iri">node:rarefied_taxon_richness_of_cladocera_assemblage</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An aggregate attribute of a defined set of organisms: richness, diversity, composition, total abundance, functional trait composition. The metric is part of the attribute (observed richness, rarefied richness, Shannon diversity, community-weighted mean), so different metrics are different nodes. Membership is a single class: an NCBITaxon for a taxonomic assemblage (subfossil Cladocera), or a membership class defined separately under node: for anything else (herbaceous plants, Gram-negative bacteria by PLFA). The genus is PCO collection of organisms, not ecological community, because membership is set by definition, not by interaction.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">attribute</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">OBA</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td>Attribute including its metric. Mint under node: if no ontology term exists.</td></tr><tr><td><span class="var-chip sm">membership</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span> <span class="pfx">node</span></td><td>The class every member falls under (the membership definition).</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">attribute</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some (<strong>collection of organisms</strong> <span class="iri-tag">PCO:0000000</span> that <em>has member</em> <span class="iri-tag">RO:0002351</span> some <span class="var-inline">membership</span>)</p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?attribute</span> and (&#x27;characteristic of&#x27; some (&#x27;collection of organisms&#x27; and (&#x27;has member&#x27; some <span class="t-var">?membership</span>)))</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{attribute} of {membership} assemblage" ;
+    obo:IAO_0000115 "The {attribute} of a collection of organisms whose members are {membership}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/attribute_of_assemblage.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?attribute</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom [ a owl:Class ;
+                  owl:intersectionOf (
+                    <span class="t-iri">PCO:0000000</span>  <span class="c"># collection of organisms</span>
+                    [ a owl:Restriction ;
+                      owl:onProperty <span class="t-prop">RO:0002351</span> ;  <span class="c"># has member</span>
+                      owl:someValuesFrom <span class="t-var">?membership</span> ]
+                  ) ] ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+  </section>
+  <section class="cat-section" id="cat-interventions" data-cat="interventions">
+    <h2>Management Interventions</h2>
+    <p class="cat-desc">Deliberate conservation, restoration, or management actions and their targets — optionally refined by level, method/material, or timing.</p>
+    
+    <article class="node-card" id="t-intervention" data-cat="interventions" data-search="intervention management intervention int a deliberate management action and what it acts on. examples: managed realignment of a salt marsh; liming of a lake. parameters (level, method, timing) are in node identity and have their own templates, each a subclass of this one by reasoning, so 7.5 and 15 deer km-2 are separate nodes that both roll up to deer density reduction. same logical shape as intervention_involving_taxon, with a wider target range. int or dist: when one action is studied in both framings, prefer one node and record the int/dist role on the statement.  management_intervention {action} of {target} liming of lake management interventions action elmo agro ecoskos target ncbitaxon envo node term ecoskos %s and (&#x27;has participant&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Management intervention</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>intervention</code></span><span class="badge camo-badge">CAMO: management_intervention</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/intervention.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">action</span> of <span class="var-chip">target</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>liming of lake</strong> <code class="node-iri">node:liming_of_lake</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A deliberate management action and what it acts on. Examples: managed realignment of a salt marsh; liming of a lake. Parameters (level, method, timing) are in node identity and have their own templates, each a subclass of this one by reasoning, so 7.5 and 15 deer km-2 are separate nodes that both roll up to deer density reduction. Same logical shape as intervention_involving_taxon, with a wider target range. Int or Dist: when one action is studied in both framings, prefer one node and record the Int/Dist role on the statement.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">action</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ELMO</span> <span class="pfx">AGRO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">target</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span> <span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">term</span> <span class="pfx">ecoskos</span></td><td>The taxon, environment or system acted on.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">action</span> that <em>has participant</em> <span class="iri-tag">RO:0000057</span> some <span class="var-inline">target</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?action</span> and (&#x27;has participant&#x27; some <span class="t-var">?target</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{action} of {target}" ;
+    obo:IAO_0000115 "A {action} process acting on {target}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/intervention.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?action</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000057</span> ;  <span class="c"># has participant</span>
+              owl:someValuesFrom <span class="t-var">?target</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-intervention_involving_taxon" data-cat="interventions" data-search="intervention_involving_taxon management intervention involving a taxon  a management action in which organisms of a taxon take part, e.g. planting, seeding, removal, biocontrol release. the action comes from elmo&#x27;s conservation action terms.  management_intervention {action} of {taxon} planting of sanguinaria canadensis (bloodroot) management interventions action elmo agro ecoskos taxon ncbitaxon %s and (&#x27;has participant&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Management intervention involving a taxon</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>intervention_involving_taxon</code></span><span class="badge camo-badge">CAMO: management_intervention</span><span class="badge live-badge">In core examples</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/intervention_involving_taxon.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">action</span> of <span class="var-chip">taxon</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>planting of Sanguinaria canadensis (bloodroot)</strong> <code class="node-iri">node:planting_of_sanguinaria_canadensis</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A management action in which organisms of a taxon take part, e.g. planting, seeding, removal, biocontrol release. The action comes from ELMO&#x27;s conservation action terms.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">action</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ELMO</span> <span class="pfx">AGRO</span> <span class="pfx">ecoskos</span></td><td>An ELMO conservation action term.</td></tr><tr><td><span class="var-chip sm">taxon</span></td><td><code>NCBITaxon:131567</code> <span class="muted">(cellular organisms)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span></td><td>The taxon planted, seeded, removed or released.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">action</span> that <em>has participant</em> <span class="iri-tag">RO:0000057</span> some <span class="var-inline">taxon</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?action</span> and (&#x27;has participant&#x27; some <span class="t-var">?taxon</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{action} of {taxon}" ;
+    obo:IAO_0000115 "A {action} process in which organisms of {taxon} participate." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/intervention_involving_taxon.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?action</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000057</span> ;  <span class="c"># has participant</span>
+              owl:someValuesFrom <span class="t-var">?taxon</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-intervention_with_level" data-cat="interventions" data-search="intervention_with_level management intervention at a level int an intervention with a level: deer density reduction to 7.5 km-2; environmental flow with increased minimum flow. a numeric level has no ontology class: mint it under node: (deer density of 7.5 per km2) as a subclass of the attribute it sets. bfo caveat: ro:0000053 (has characteristic) has domain independent continuant in bfo/ro while action is a process (occurrent), so merging with bfo/ro makes this template unsatisfiable; review alongside quality_of_process_of_population (bfo 2020 process profile or characterizing the target&#x27;s resulting state). management_intervention {action} of {target} to {level} population reduction of odocoileus virginianus to deer density of 7.5 per km2 management interventions action elmo agro ecoskos target ncbitaxon envo node term ecoskos level pato oba node ecoskos %s and (&#x27;has participant&#x27; some %s) and (&#x27;has characteristic&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Management intervention at a level</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>intervention_with_level</code></span><span class="badge camo-badge">CAMO: management_intervention</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/intervention_with_level.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">action</span> of <span class="var-chip">target</span> to <span class="var-chip">level</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>population reduction of Odocoileus virginianus to deer density of 7.5 per km2</strong> <code class="node-iri">node:deer_reduction_to_7_5_per_km2</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An intervention with a level: deer density reduction to 7.5 km-2; environmental flow with increased minimum flow. A numeric level has no ontology class: mint it under node: (deer density of 7.5 per km2) as a subclass of the attribute it sets.</p>
+      <div class="callout warn compact"><strong class="t">Ontology note</strong>BFO caveat: RO:0000053 (has characteristic) has domain independent continuant in BFO/RO while action is a process (occurrent), so merging with BFO/RO makes this template unsatisfiable; review alongside quality_of_process_of_population (BFO 2020 process profile or characterizing the target&#x27;s resulting state).</div>
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">action</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ELMO</span> <span class="pfx">AGRO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">target</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span> <span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">term</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">level</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">OBA</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">action</span> that <em>has participant</em> <span class="iri-tag">RO:0000057</span> some <span class="var-inline">target</span> and <em>has characteristic</em> <span class="iri-tag">RO:0000053</span> some <span class="var-inline">level</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?action</span> and (&#x27;has participant&#x27; some <span class="t-var">?target</span>) and (&#x27;has characteristic&#x27; some <span class="t-var">?level</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{action} of {target} to {level}" ;
+    obo:IAO_0000115 "A {action} process acting on {target}, with level {level}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/intervention_with_level.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?action</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000057</span> ;  <span class="c"># has participant</span>
+              owl:someValuesFrom <span class="t-var">?target</span> ]
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000053</span> ;  <span class="c"># has characteristic</span>
+              owl:someValuesFrom <span class="t-var">?level</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-intervention_with_method" data-cat="interventions" data-search="intervention_with_method management intervention by a method int an intervention with the material or agent it applies: straw mulch application; prescribed burn with large slash piles; seeding with a named seed mix. a seed mix is the one place an assemblage is enumerated: mint the mix under node: as a class whose members are the listed species, because the list defines the treatment.  management_intervention {action} of {target} with {method} mulching of soil with straw management interventions action elmo agro ecoskos target ncbitaxon envo node term ecoskos method envo chebi ncbitaxon node term ecoskos %s and (&#x27;has participant&#x27; some %s) and (&#x27;has input&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Management intervention by a method</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>intervention_with_method</code></span><span class="badge camo-badge">CAMO: management_intervention</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/intervention_with_method.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">action</span> of <span class="var-chip">target</span> with <span class="var-chip">method</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>mulching of soil with straw</strong> <code class="node-iri">node:mulching_of_soil_with_straw</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An intervention with the material or agent it applies: straw mulch application; prescribed burn with large slash piles; seeding with a named seed mix. A seed mix is the one place an assemblage is enumerated: mint the mix under node: as a class whose members are the listed species, because the list defines the treatment.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">action</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ELMO</span> <span class="pfx">AGRO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">target</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span> <span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">term</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">method</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">CHEBI</span> <span class="pfx">NCBITaxon</span> <span class="pfx">node</span> <span class="pfx">term</span> <span class="pfx">ecoskos</span></td><td>The material, agent or seed mix applied (an input of the action).</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">action</span> that <em>has participant</em> <span class="iri-tag">RO:0000057</span> some <span class="var-inline">target</span> and <em>has input</em> <span class="iri-tag">RO:0002233</span> some <span class="var-inline">method</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?action</span> and (&#x27;has participant&#x27; some <span class="t-var">?target</span>) and (&#x27;has input&#x27; some <span class="t-var">?method</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{action} of {target} with {method}" ;
+    obo:IAO_0000115 "A {action} process acting on {target} that has {method} as input." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/intervention_with_method.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?action</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000057</span> ;  <span class="c"># has participant</span>
+              owl:someValuesFrom <span class="t-var">?target</span> ]
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0002233</span> ;  <span class="c"># has input</span>
+              owl:someValuesFrom <span class="t-var">?method</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-intervention_with_timing" data-cat="interventions" data-search="intervention_with_timing management intervention at a time int an intervention restricted to a season or phase (spring burn, dormant season cutting). timing is an occurrent the action happens during.  management_intervention {action} of {target} during {timing} prescribed burning of grassland during spring management interventions action elmo agro ecoskos target ncbitaxon envo node term ecoskos timing envo po node ecoskos %s and (&#x27;has participant&#x27; some %s) and (&#x27;happens during&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Management intervention at a time</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>intervention_with_timing</code></span><span class="badge camo-badge">CAMO: management_intervention</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/intervention_with_timing.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">action</span> of <span class="var-chip">target</span> during <span class="var-chip">timing</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>prescribed burning of grassland during spring</strong> <code class="node-iri">node:prescribed_burning_of_grassland_during_spring</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An intervention restricted to a season or phase (spring burn, dormant season cutting). Timing is an occurrent the action happens during.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">action</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ELMO</span> <span class="pfx">AGRO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">target</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span> <span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">term</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">timing</span></td><td><code>BFO:0000003</code> <span class="muted">(occurrent)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">PO</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">action</span> that <em>has participant</em> <span class="iri-tag">RO:0000057</span> some <span class="var-inline">target</span> and <em>happens during</em> <span class="iri-tag">RO:0002092</span> some <span class="var-inline">timing</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?action</span> and (&#x27;has participant&#x27; some <span class="t-var">?target</span>) and (&#x27;happens during&#x27; some <span class="t-var">?timing</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{action} of {target} during {timing}" ;
+    obo:IAO_0000115 "A {action} process acting on {target} that happens during {timing}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/intervention_with_timing.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?action</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000057</span> ;  <span class="c"># has participant</span>
+              owl:someValuesFrom <span class="t-var">?target</span> ]
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0002092</span> ;  <span class="c"># happens during</span>
+              owl:someValuesFrom <span class="t-var">?timing</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+  </section>
+  <section class="cat-section" id="cat-disturbances" data-cat="disturbances">
+    <h2>Disturbances &amp; Ecosystem Processes</h2>
+    <p class="cat-desc">Natural or anthropogenic disturbances and stressors (with or without intensity) and system-level ecosystem process rates.</p>
+    
+    <article class="node-card" id="t-disturbance_or_stressor" data-cat="disturbances" data-search="disturbance_or_stressor disturbance or stressor dist an event or condition not deliberately applied for restoration: acidification, drought, spring flooding, metal contamination, damming. int or dist is decided by the study&#x27;s question. where the same action (elmo harvesting) appears in both framings, prefer one node and record the role on the statement, so the two framings do not split into two propositions.  environmental_process {process} in {system} acidification in lake disturbances &amp; ecosystem processes process envo ecocore go elmo ecoskos system envo ecoskos %s and (&#x27;occurs in&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Disturbance or stressor</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>disturbance_or_stressor</code></span><span class="badge camo-badge">CAMO: environmental_process</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/disturbance_or_stressor.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">process</span> in <span class="var-chip">system</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>acidification in lake</strong> <code class="node-iri">node:acidification_in_lake</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An event or condition not deliberately applied for restoration: acidification, drought, spring flooding, metal contamination, damming. Int or Dist is decided by the study&#x27;s question. Where the same action (ELMO harvesting) appears in both framings, prefer one node and record the role on the statement, so the two framings do not split into two propositions.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">process</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ECOCORE</span> <span class="pfx">GO</span> <span class="pfx">ELMO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">system</span></td><td><code>ENVO:01000254</code> <span class="muted">(environmental system)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">process</span> that <em>occurs in</em> <span class="iri-tag">BFO:0000066</span> some <span class="var-inline">system</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?process</span> and (&#x27;occurs in&#x27; some <span class="t-var">?system</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{process} in {system}" ;
+    obo:IAO_0000115 "A {process} process occurring in {system}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/disturbance_or_stressor.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?process</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">BFO:0000066</span> ;  <span class="c"># occurs in</span>
+              owl:someValuesFrom <span class="t-var">?system</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-disturbance_or_stressor_with_intensity" data-cat="disturbances" data-search="disturbance_or_stressor_with_intensity disturbance or stressor at an intensity dist as disturbance_or_stressor, with an intensity in node identity (severe drought; cu and ni at a stated concentration). numeric intensities are minted under node:, as for intervention levels. bfo caveat: ro:0000053 (has characteristic) has domain independent continuant in bfo/ro while process is an occurrent; review alongside quality_of_process_of_population (bfo 2020 process profile). environmental_process {intensity} {process} in {system} severe intensity drought in forest disturbances &amp; ecosystem processes process envo ecocore go elmo ecoskos system envo ecoskos intensity pato node ecoskos %s and (&#x27;occurs in&#x27; some %s) and (&#x27;has characteristic&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Disturbance or stressor at an intensity</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>disturbance_or_stressor_with_intensity</code></span><span class="badge camo-badge">CAMO: environmental_process</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/disturbance_or_stressor_with_intensity.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">intensity</span> <span class="var-chip">process</span> in <span class="var-chip">system</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>severe intensity drought in forest</strong> <code class="node-iri">node:severe_drought_in_forest</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">As disturbance_or_stressor, with an intensity in node identity (severe drought; Cu and Ni at a stated concentration). Numeric intensities are minted under node:, as for intervention levels.</p>
+      <div class="callout warn compact"><strong class="t">Ontology note</strong>BFO caveat: RO:0000053 (has characteristic) has domain independent continuant in BFO/RO while process is an occurrent; review alongside quality_of_process_of_population (BFO 2020 process profile).</div>
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">process</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ECOCORE</span> <span class="pfx">GO</span> <span class="pfx">ELMO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">system</span></td><td><code>ENVO:01000254</code> <span class="muted">(environmental system)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">intensity</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">process</span> that <em>occurs in</em> <span class="iri-tag">BFO:0000066</span> some <span class="var-inline">system</span> and <em>has characteristic</em> <span class="iri-tag">RO:0000053</span> some <span class="var-inline">intensity</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?process</span> and (&#x27;occurs in&#x27; some <span class="t-var">?system</span>) and (&#x27;has characteristic&#x27; some <span class="t-var">?intensity</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{intensity} {process} in {system}" ;
+    obo:IAO_0000115 "A {process} process occurring in {system}, with intensity {intensity}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/disturbance_or_stressor_with_intensity.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?process</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">BFO:0000066</span> ;  <span class="c"># occurs in</span>
+              owl:someValuesFrom <span class="t-var">?system</span> ]
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000053</span> ;  <span class="c"># has characteristic</span>
+              owl:someValuesFrom <span class="t-var">?intensity</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-rate_of_ecosystem_process" data-cat="disturbances" data-search="rate_of_ecosystem_process rate of an ecosystem process proc the rate or magnitude of a process measured at system level: the net of all organisms and abiotic fluxes together, even where one taxon dominates. examples: net ecosystem production of a regenerating aspen-dominated stand; carbon accumulation in salt marsh sediment; evapotranspiration; nitrification. if the paper attributes the flux to one taxon, that is a separate causal proposition, not a different node. the quality is a variable (usually pato rate) so rate and total magnitude stay distinct; same bfo caveat as quality_of_process_of_population.  environmental_process {quality} of {process} in {system} rate of carbon accumulation in salt marsh disturbances &amp; ecosystem processes quality pato envo ecoskos process envo go ecocore pco ecoskos system envo ecoskos %s and (&#x27;characteristic of&#x27; some (%s and (&#x27;occurs in&#x27; some %s)))">
+      <div class="node-head">
+        <div>
+          <h3>Rate of an ecosystem process</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>rate_of_ecosystem_process</code></span><span class="badge camo-badge">CAMO: environmental_process</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/rate_of_ecosystem_process.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">quality</span> of <span class="var-chip">process</span> in <span class="var-chip">system</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>rate of carbon accumulation in salt marsh</strong> <code class="node-iri">node:rate_of_carbon_accumulation_in_salt_marsh</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">The rate or magnitude of a process measured at system level: the net of all organisms and abiotic fluxes together, even where one taxon dominates. Examples: net ecosystem production of a regenerating aspen-dominated stand; carbon accumulation in salt marsh sediment; evapotranspiration; nitrification. If the paper attributes the flux to one taxon, that is a separate Causal proposition, not a different node. The quality is a variable (usually PATO rate) so rate and total magnitude stay distinct; same BFO caveat as quality_of_process_of_population.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">quality</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td>Usually PATO:0000161 rate.</td></tr><tr><td><span class="var-chip sm">process</span></td><td><code>BFO:0000015</code> <span class="muted">(process)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">GO</span> <span class="pfx">ECOCORE</span> <span class="pfx">PCO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">system</span></td><td><code>ENVO:01000254</code> <span class="muted">(environmental system)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td>The system the process is measured over (stand, marsh, catchment).</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">quality</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some (<span class="var-inline">process</span> that <em>occurs in</em> <span class="iri-tag">BFO:0000066</span> some <span class="var-inline">system</span>)</p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?quality</span> and (&#x27;characteristic of&#x27; some (<span class="t-var">?process</span> and (&#x27;occurs in&#x27; some <span class="t-var">?system</span>)))</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{quality} of {process} in {system}" ;
+    obo:IAO_0000115 "The {quality} of {process} occurring in {system}, measured at system level." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/rate_of_ecosystem_process.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?quality</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom [ a owl:Class ;
+                  owl:intersectionOf (
+                    <span class="t-var">?process</span>
+                    [ a owl:Restriction ;
+                      owl:onProperty <span class="t-prop">BFO:0000066</span> ;  <span class="c"># occurs in</span>
+                      owl:someValuesFrom <span class="t-var">?system</span> ]
+                  ) ] ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+  </section>
+  <section class="cat-section" id="cat-environment" data-cat="environment">
+    <h2>Environmental Materials &amp; Habitats</h2>
+    <p class="cat-desc">Abiotic environmental attributes (optionally restricted to a layer, depth, or season) and habitat or substrate types.</p>
+    
+    <article class="node-card" id="t-attribute_of_environmental_material" data-cat="environment" data-search="attribute_of_environmental_material attribute of an environmental material or feature env an attribute of an abiotic material or physical feature. examples: ph of forest floor; water table depth; bankfull width of riffle. hydrological regime attributes (minimum flow, recession rate) belong here, with the river or reach as the feature. use attribute_of_environmental_material_in_layer when a layer or depth is reported: it is in node identity.  environmental_variable {attribute} of {material} acidity of forest floor environmental materials &amp; habitats attribute pato envo node ecoskos material envo ecoskos %s and (&#x27;characteristic of&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Attribute of an environmental material or feature</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>attribute_of_environmental_material</code></span><span class="badge camo-badge">CAMO: environmental_variable</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/attribute_of_environmental_material.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">attribute</span> of <span class="var-chip">material</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>acidity of forest floor</strong> <code class="node-iri">node:acidity_of_forest_floor</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An attribute of an abiotic material or physical feature. Examples: pH of forest floor; water table depth; bankfull width of riffle. Hydrological regime attributes (minimum flow, recession rate) belong here, with the river or reach as the feature. Use attribute_of_environmental_material_in_layer when a layer or depth is reported: it is in node identity.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">attribute</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">material</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td>ENVO material (sediment, soil) or feature (riffle, water table).</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">attribute</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some <span class="var-inline">material</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?attribute</span> and (&#x27;characteristic of&#x27; some <span class="t-var">?material</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{attribute} of {material}" ;
+    obo:IAO_0000115 "The {attribute} of {material}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/attribute_of_environmental_material.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?attribute</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom <span class="t-var">?material</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-attribute_of_environmental_material_in_layer" data-cat="environment" data-search="attribute_of_environmental_material_in_layer attribute of an environmental material in a layer env as attribute_of_environmental_material, restricted to the part of the material within a layer or depth. use an envo horizon where one fits. a numeric depth interval (0-10 cm) has no ontology class: mint one under node: and make it a subclass of the matching envo layer.  environmental_variable {attribute} of {material} in {layer} density of marsh sediment in 0-30 cm sediment layer environmental materials &amp; habitats attribute pato envo node ecoskos material envo ecoskos layer envo node ecoskos %s and (&#x27;characteristic of&#x27; some (%s and (&#x27;part of&#x27; some %s)))">
+      <div class="node-head">
+        <div>
+          <h3>Attribute of an environmental material in a layer</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>attribute_of_environmental_material_in_layer</code></span><span class="badge camo-badge">CAMO: environmental_variable</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/attribute_of_environmental_material_in_layer.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">attribute</span> of <span class="var-chip">material</span> in <span class="var-chip">layer</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>density of marsh sediment in 0-30 cm sediment layer</strong> <code class="node-iri">node:density_of_marsh_sediment_in_0_30_cm_layer</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">As attribute_of_environmental_material, restricted to the part of the material within a layer or depth. Use an ENVO horizon where one fits. A numeric depth interval (0-10 cm) has no ontology class: mint one under node: and make it a subclass of the matching ENVO layer.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">attribute</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">material</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">layer</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td>Soil horizon, sediment layer, or a minted depth-interval class.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">attribute</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some (<span class="var-inline">material</span> that is <em>part of</em> <span class="iri-tag">BFO:0000050</span> some <span class="var-inline">layer</span>)</p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?attribute</span> and (&#x27;characteristic of&#x27; some (<span class="t-var">?material</span> and (&#x27;part of&#x27; some <span class="t-var">?layer</span>)))</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{attribute} of {material} in {layer}" ;
+    obo:IAO_0000115 "The {attribute} of {material} that is part of {layer}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/attribute_of_environmental_material_in_layer.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?attribute</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom [ a owl:Class ;
+                  owl:intersectionOf (
+                    <span class="t-var">?material</span>
+                    [ a owl:Restriction ;
+                      owl:onProperty <span class="t-prop">BFO:0000050</span> ;  <span class="c"># part of</span>
+                      owl:someValuesFrom <span class="t-var">?layer</span> ]
+                  ) ] ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-quality_of_environmental_material" data-cat="environment" data-search="quality_of_environmental_material quality of an environmental material or medium tolerance object the object of a tolerance statement: a quality (pato) of an environmental material or medium (envo): ph of soil, temperature of water, salinity of water, depth or velocity of water, temperature of air. not only soil: water and climate variables use the same shape, with water or air as the material. optionally narrowed by a depth interval (0 to 15 cm) and a season, given on the node definition (refinements), not as variables: neither has an ontology class, so a refined node is a subclass of the expression, never equivalent to it. the range a source gives belongs on the statement, not the node, so every source&#x27;s range for &quot;ph of soil&quot; meets at one node. same logical shape as attribute_of_environmental_material, which stays for causal outcomes.  environmental_variable {quality} of {material} ph of soil (or temperature of liquid water; optionally refined by depth or season) environmental materials &amp; habitats quality pato envo ecoskos material envo ecoskos %s and (&#x27;characteristic of&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Quality of an environmental material or medium</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>quality_of_environmental_material</code></span><span class="badge camo-badge">CAMO: environmental_variable</span><span class="badge ref-badge">Refinements: depth, season</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/quality_of_environmental_material.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">quality</span> of <span class="var-chip">material</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>pH of soil (or temperature of liquid water; optionally refined by depth or season)</strong> <code class="node-iri">node:ph_of_soil</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">The object of a tolerance statement: a quality (PATO) of an environmental material or medium (ENVO): pH of soil, temperature of water, salinity of water, depth or velocity of water, temperature of air. Not only soil: water and climate variables use the same shape, with water or air as the material. Optionally narrowed by a depth interval (0 to 15 cm) and a season, given on the node definition (refinements), not as variables: neither has an ontology class, so a refined node is a SUBCLASS of the expression, never equivalent to it. The range a source gives belongs on the statement, not the node, so every source&#x27;s range for &quot;pH of soil&quot; meets at one node. Same logical shape as attribute_of_environmental_material, which stays for causal outcomes.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">quality</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td>pH, temperature, salinity, wetness, water potential, velocity.</td></tr><tr><td><span class="var-chip sm">material</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td>An ENVO material or medium: soil, liquid water, air.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">quality</span> that is a <em>characteristic of</em> <span class="iri-tag">RO:0000052</span> some <span class="var-inline">material</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?quality</span> and (&#x27;characteristic of&#x27; some <span class="t-var">?material</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{quality} of {material}" ;
+    obo:IAO_0000115 "The {quality} of {material}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/quality_of_environmental_material.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?quality</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0000052</span> ;  <span class="c"># characteristic of</span>
+              owl:someValuesFrom <span class="t-var">?material</span> ]
+          ) ] .
+
+<span class="c"># When a refinement (depth, season) is supplied on NodeDefinition:</span>
+<span class="c"># owl:equivalentClass becomes rdfs:subClassOf so refined nodes stay distinct!</span>
+<span class="t-node">node:ph_of_soil_0_15cm</span> a owl:Class ;
+    rdfs:label "pH of soil (depth 0 to 15 cm)" ;
+    rdfs:subClassOf [ a owl:Class ; owl:intersectionOf ( PATO:0001842 [ a owl:Restriction ; owl:onProperty RO:0000052 ; owl:someValuesFrom ENVO:00001998 ] ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-environment_type" data-cat="environment" data-search="environment_type environment type hab a kind of environment, habitat or substrate: fen; rotten wood; pool margin. equivalent to the envo class; see taxon for why a template exists. use environment_type_in_setting for a refined environment (substrate in a microsite). camo has no habitat entity type; environmental_variable is the closest.  environmental_variable {environment} fen environmental materials &amp; habitats environment envo ecoskos %s">
+      <div class="node-head">
+        <div>
+          <h3>Environment type</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>environment_type</code></span><span class="badge camo-badge">CAMO: environmental_variable</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/environment_type.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">environment</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>fen</strong> <code class="node-iri">node:fen</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A kind of environment, habitat or substrate: fen; rotten wood; pool margin. Equivalent to the ENVO class; see taxon for why a template exists. Use environment_type_in_setting for a refined environment (substrate in a microsite). CAMO has no habitat entity type; environmental_variable is the closest.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">environment</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">equivalent directly to <span class="var-inline">environment</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?environment</span></pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{environment}" ;
+    obo:IAO_0000115 "A {environment}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/environment_type.yaml&gt; ;
+    owl:equivalentClass <span class="t-var">?environment</span> .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-environment_type_in_setting" data-cat="environment" data-search="environment_type_in_setting environment type in a setting hab an environment or substrate located in a wider setting: rotten wood in a shaded cool dry-forest patch. a setting with no envo class is minted under node:.  environmental_variable {environment} in {setting} rotten wood in shaded cool dry-forest patch environmental materials &amp; habitats environment envo ecoskos setting envo node ecoskos %s and (&#x27;located in&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Environment type in a setting</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>environment_type_in_setting</code></span><span class="badge camo-badge">CAMO: environmental_variable</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/environment_type_in_setting.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">environment</span> in <span class="var-chip">setting</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>rotten wood in shaded cool dry-forest patch</strong> <code class="node-iri">node:rotten_wood_in_shaded_cool_dry_forest_patch</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">An environment or substrate located in a wider setting: rotten wood in a shaded cool dry-forest patch. A setting with no ENVO class is minted under node:.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">environment</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">setting</span></td><td><code>BFO:0000040</code> <span class="muted">(material entity)</span></td><td class="wrap"><span class="pfx">ENVO</span> <span class="pfx">node</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">environment</span> that is <em>located in</em> <span class="iri-tag">RO:0001025</span> some <span class="var-inline">setting</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?environment</span> and (&#x27;located in&#x27; some <span class="t-var">?setting</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{environment} in {setting}" ;
+    obo:IAO_0000115 "A {environment} located in a {setting}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/environment_type_in_setting.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?environment</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0001025</span> ;  <span class="c"># located in</span>
+              owl:someValuesFrom <span class="t-var">?setting</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+  </section>
+  <section class="cat-section" id="cat-taxa_traits" data-cat="taxa_traits">
+    <h2>Taxa &amp; Traits</h2>
+    <p class="cat-desc">Bare taxon nodes (optionally at a life stage) and organismal traits (with or without a categorical modifier value).</p>
+    
+    <article class="node-card" id="t-taxon" data-cat="taxa_traits" data-search="taxon taxon tax a bare taxon, used only by term-level groups. the node is equivalent to the ncbitaxon class; the template exists so every node gets a node: iri and a label by the same route. quantification is not in the node: how many members a proposition covers is set by scope, and a site goes on the statement.  taxon {taxon} clinostomus elongatus (redside dace) taxa &amp; traits taxon ncbitaxon %s">
+      <div class="node-head">
+        <div>
+          <h3>Taxon</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>taxon</code></span><span class="badge camo-badge">CAMO: taxon</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/taxon.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">taxon</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>Clinostomus elongatus (redside dace)</strong> <code class="node-iri">node:clinostomus_elongatus</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A bare taxon, used only by term-level groups. The node is equivalent to the NCBITaxon class; the template exists so every node gets a node: IRI and a label by the same route. Quantification is not in the node: how many members a proposition covers is set by scope, and a site goes on the statement.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">taxon</span></td><td><code>NCBITaxon:131567</code> <span class="muted">(cellular organisms)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">equivalent directly to <span class="var-inline">taxon</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?taxon</span></pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{taxon}" ;
+    obo:IAO_0000115 "An organism of {taxon}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/taxon.yaml&gt; ;
+    owl:equivalentClass <span class="t-var">?taxon</span> .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-taxon_at_life_stage" data-cat="taxa_traits" data-search="taxon_at_life_stage taxon at a life stage tax organisms of a taxon at one life stage: redside dace eggs. same stage relation as attribute_of_population_at_life_stage.  taxon {taxon} at {life_stage} clinostomus elongatus at embryo stage taxa &amp; traits taxon ncbitaxon life_stage po uberon ecoskos %s and (&#x27;participates in&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Taxon at a life stage</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>taxon_at_life_stage</code></span><span class="badge camo-badge">CAMO: taxon</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/taxon_at_life_stage.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">taxon</span> at <span class="var-chip">life_stage</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>Clinostomus elongatus at embryo stage</strong> <code class="node-iri">node:clinostomus_elongatus_at_embryo_stage</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">Organisms of a taxon at one life stage: redside dace eggs. Same stage relation as attribute_of_population_at_life_stage.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">taxon</span></td><td><code>NCBITaxon:131567</code> <span class="muted">(cellular organisms)</span></td><td class="wrap"><span class="pfx">NCBITaxon</span></td><td></td></tr><tr><td><span class="var-chip sm">life_stage</span></td><td><code>BFO:0000003</code> <span class="muted">(occurrent)</span></td><td class="wrap"><span class="pfx">PO</span> <span class="pfx">UBERON</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">taxon</span> that <em>participates in</em> <span class="iri-tag">BFO:0000056</span> some <span class="var-inline">life_stage</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?taxon</span> and (&#x27;participates in&#x27; some <span class="t-var">?life_stage</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{taxon} at {life_stage}" ;
+    obo:IAO_0000115 "An organism of {taxon} participating in the {life_stage}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/taxon_at_life_stage.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?taxon</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">BFO:0000056</span> ;  <span class="c"># participates in</span>
+              owl:someValuesFrom <span class="t-var">?life_stage</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-trait" data-cat="taxa_traits" data-search="trait trait trt a trait, without the taxon (the taxon is the subject of the statement): low palatability; wind-dispersed seeds. equivalent to the to, flopo or pato class; flopo terms already carry their value. use trait_with_value when the trait and its value are separate terms. camo has no trait entity type; environmental_variable is the closest.  environmental_variable {trait} seed dispersal by wind taxa &amp; traits trait to flopo pato oba ecoskos %s">
+      <div class="node-head">
+        <div>
+          <h3>Trait</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>trait</code></span><span class="badge camo-badge">CAMO: environmental_variable</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/trait.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">trait</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>seed dispersal by wind</strong> <code class="node-iri">node:seed_dispersal_by_wind</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A trait, without the taxon (the taxon is the subject of the statement): low palatability; wind-dispersed seeds. Equivalent to the TO, FLOPO or PATO class; FLOPO terms already carry their value. Use trait_with_value when the trait and its value are separate terms. CAMO has no trait entity type; environmental_variable is the closest.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">trait</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">TO</span> <span class="pfx">FLOPO</span> <span class="pfx">PATO</span> <span class="pfx">OBA</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">equivalent directly to <span class="var-inline">trait</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?trait</span></pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{trait}" ;
+    obo:IAO_0000115 "The trait {trait}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/trait.yaml&gt; ;
+    owl:equivalentClass <span class="t-var">?trait</span> .</pre>
+        </details>
+      </div>
+    </article>
+    <article class="node-card" id="t-trait_with_value" data-cat="taxa_traits" data-search="trait_with_value trait with a categorical value trt a trait refined by a categorical pato value: rhizomatous vegetative spread; non-adhesive eggs. uses ro has modifier (attribute to attribute), so the valued trait is a subclass of the bare trait. numeric values need a data property, which the generator does not support.  environmental_variable {value} {trait} rhizomatous vegetative spread taxa &amp; traits trait to flopo pato oba ecoskos value pato envo ecoskos %s and (&#x27;has modifier&#x27; some %s)">
+      <div class="node-head">
+        <div>
+          <h3>Trait with a categorical value</h3>
+          <div class="badge-row"><span class="badge id-badge"><code>trait_with_value</code></span><span class="badge camo-badge">CAMO: environmental_variable</span></div>
+        </div>
+        <a class="pattern-link" href="../../patterns/trait_with_value.yaml">DOSDP YAML →</a>
+      </div>
+
+      <div class="human-banner">
+        <div class="human-row">
+          <span class="row-label">Human name pattern</span>
+          <div class="name-pattern"><span class="var-chip">value</span> <span class="var-chip">trait</span></div>
+        </div>
+        <div class="human-row">
+          <span class="row-label">Example node</span>
+          <div class="example-text"><strong>rhizomatous vegetative spread</strong> <code class="node-iri">node:rhizomatous_vegetative_spread</code></div>
+        </div>
+      </div>
+
+      <p class="node-desc">A trait refined by a categorical PATO value: rhizomatous vegetative spread; non-adhesive eggs. Uses RO has modifier (attribute to attribute), so the valued trait is a subclass of the bare trait. Numeric values need a data property, which the generator does not support.</p>
+      
+
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>Variable</th><th>Root class (range)</th><th>Allowed prefixes</th><th>Guidance</th></tr></thead>
+          <tbody><tr><td><span class="var-chip sm">trait</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">TO</span> <span class="pfx">FLOPO</span> <span class="pfx">PATO</span> <span class="pfx">OBA</span> <span class="pfx">ecoskos</span></td><td></td></tr><tr><td><span class="var-chip sm">value</span></td><td><code>PATO:0000001</code> <span class="muted">(quality)</span></td><td class="wrap"><span class="pfx">PATO</span> <span class="pfx">ENVO</span> <span class="pfx">ecoskos</span></td><td></td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="owl-box">
+        <div class="owl-section">
+          <span class="owl-label">Plain-English OWL reading</span>
+          <p class="owl-english">a <span class="var-inline">trait</span> that <em>has modifier</em> <span class="iri-tag">RO:0002573</span> some <span class="var-inline">value</span></p>
+        </div>
+        <div class="owl-section">
+          <span class="owl-label">DOSDP Manchester OWL (<code>equivalentTo</code>)</span>
+          <pre class="owl-code"><span class="t-var">?trait</span> and (&#x27;has modifier&#x27; some <span class="t-var">?value</span>)</pre>
+        </div>
+        <details class="ttl-details" open>
+          <summary>RDF / OWL 2 EL Turtle translation (<code>project/nodes.ttl</code>)</summary>
+          <pre class="owl-code ttl-code"><span class="t-node">node:&lt;node_id&gt;</span> a owl:Class ;
+    rdfs:label "{value} {trait}" ;
+    obo:IAO_0000115 "The trait {trait} with value {value}." ;
+    dcterms:conformsTo &lt;https://w3id.org/ecoweaver/patterns/trait_with_value.yaml&gt; ;
+    owl:equivalentClass [ a owl:Class ;
+          owl:intersectionOf (
+            <span class="t-var">?trait</span>
+            [ a owl:Restriction ;
+              owl:onProperty <span class="t-prop">RO:0002573</span> ;  <span class="c"># has modifier</span>
+              owl:someValuesFrom <span class="t-var">?value</span> ]
+          ) ] .</pre>
+        </details>
+      </div>
+    </article>
+  </section>
+
+  <section id="vocab">
+    <h2>Fixed BFO / RO / OBO terms used by templates</h2>
+    <p>Every fixed class and object property referenced in the templates above is declared with its OLS-checked label in <code>templates/node_templates.yaml</code>:</p>
+    <div class="table-wrap compact-table"><table>
+      <thead><tr><th>CURIE</th><th>Label</th><th>Kind</th></tr></thead>
+      <tbody>
+        <tr><td><code>BFO:0000003</code></td><td><strong>occurrent</strong></td><td>Class</td></tr><tr><td><code>BFO:0000015</code></td><td><strong>process</strong></td><td>Class</td></tr><tr><td><code>BFO:0000040</code></td><td><strong>material entity</strong></td><td>Class</td></tr><tr><td><code>ENVO:01000254</code></td><td><strong>environmental system</strong></td><td>Class</td></tr><tr><td><code>PCO:0000000</code></td><td><strong>collection of organisms</strong></td><td>Class</td></tr><tr><td><code>PATO:0000001</code></td><td><strong>quality</strong></td><td>Class</td></tr><tr><td><code>PCO:0000001</code></td><td><strong>population of organisms</strong></td><td>Class</td></tr><tr><td><code>NCBITaxon:131567</code></td><td><strong>cellular organisms</strong></td><td>Class</td></tr><tr><td><code>RO:0000052</code></td><td><strong>characteristic of</strong></td><td>Object property</td></tr><tr><td><code>RO:0000057</code></td><td><strong>has participant</strong></td><td>Object property</td></tr><tr><td><code>RO:0002351</code></td><td><strong>has member</strong></td><td>Object property</td></tr><tr><td><code>RO:0000053</code></td><td><strong>has characteristic</strong></td><td>Object property</td></tr><tr><td><code>BFO:0000056</code></td><td><strong>participates in</strong></td><td>Object property</td></tr><tr><td><code>RO:0001025</code></td><td><strong>located in</strong></td><td>Object property</td></tr><tr><td><code>RO:0002233</code></td><td><strong>has input</strong></td><td>Object property</td></tr><tr><td><code>RO:0002092</code></td><td><strong>happens during</strong></td><td>Object property</td></tr><tr><td><code>RO:0002573</code></td><td><strong>has modifier</strong></td><td>Object property</td></tr><tr><td><code>BFO:0000050</code></td><td><strong>part of</strong></td><td>Object property</td></tr><tr><td><code>BFO:0000066</code></td><td><strong>occurs in</strong></td><td>Object property</td></tr><tr><td><code>OBI:0000011</code></td><td><strong>planned process</strong></td><td>Class</td></tr><tr><td><code>BFO:0000051</code></td><td><strong>has part</strong></td><td>Object property</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="extensions">
+    <h2>Non-DOSDP extension node shapes (advanced)</h2>
+    <p>Core WARP uses the 22 DOSDP class-expression templates above. Two additional templates in <code>templates/node_templates.yaml</code> do not compile to DOSDP patterns and are used only by the optional parked extension modules under <code>src/warp/schema/extensions/</code>:</p>
+    <details class="advanced-block">
+      <summary>Show non-DOSDP extension templates (<code>management_strategy</code> and <code>site</code>)</summary>
+
+      <h3>Management strategy (<code>management_strategy</code>, <code>kind: composite</code>)</h3>
+      <p>An ordered bundle of two or more management action nodes (defined in <code>strategy_definitions</code>, canonicalized by <code>scripts/derive_strategies.py</code> to <code>node:strategy-&lt;hash&gt;</code>). Because the number of parts varies, it has no fixed DOSDP pattern. In OWL 2 EL it uses <code>rdfs:subClassOf</code> (never <code>owl:equivalentClass</code>, because step order is in the identity key but not in EL):</p>
+<pre class="owl-code"><span class="t-node">node:strategy-f38f3a2661ee</span> a owl:Class ;
+    rdfs:label "earthworks then hand seeding then mowing" ;
+    rdfs:subClassOf <span class="t-iri">OBI:0000011</span> ,  <span class="c"># planned process</span>
+        [ a owl:Restriction ; owl:onProperty <span class="t-prop">BFO:0000051</span> ; owl:someValuesFrom <span class="t-node">node:earthworks_recontouring</span> ] ,
+        [ a owl:Restriction ; owl:onProperty <span class="t-prop">BFO:0000051</span> ; owl:someValuesFrom <span class="t-node">node:hand_seeding_native_mix_a</span> ] ,
+        [ a owl:Restriction ; owl:onProperty <span class="t-prop">BFO:0000051</span> ; owl:someValuesFrom <span class="t-node">node:mowing_weed_control</span> ] .</pre>
+
+      <h3>Site (<code>site</code>, <code>kind: particular</code>)</h3>
+      <p>One particular piece of ground (defined in <code>site_definitions</code> under the <code>wsite:</code> prefix, never <code>node:</code>). Unlike all other nodes, a site is an <code>owl:NamedIndividual</code> (written to <code>sites.ttl</code>), typed by its ENVO ecosystem classes; geometry is never exported:</p>
+<pre class="owl-code"><span class="t-node">wsite:0412</span> a owl:NamedIndividual , <span class="t-iri">ENVO:01001206</span> ;
+    rdfs:label "Agreement site 0412" ;
+    <span class="t-prop">warp:in_jurisdiction</span> ISO3166-2:CA-SK .</pre>
+    </details>
+  </section>
+</main>
+</div>
+
+<footer>WARP 0.8.1 · <a href="basic.html">Basics</a> · <a href="camo.html">CAMO annotators</a> · Node types · <a href="advanced.html">Advanced</a> · <a href="mechanic.html">Mechanic</a> · <a href="schema-map.html">Schema map</a></footer>
+
+<script>
+(() => {
+  const search = document.getElementById('node-search');
+  const buttons = Array.from(document.querySelectorAll('.fbtn'));
+  const cards = Array.from(document.querySelectorAll('.node-card'));
+  const sections = Array.from(document.querySelectorAll('.cat-section'));
+  const countEl = document.getElementById('match-count');
+  const toggleBtn = document.getElementById('toggle-ttl');
+  let activeCat = 'all';
+
+  function applyFilter() {
+    const q = (search.value || '').trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(card => {
+      const catOk = activeCat === 'all' || card.dataset.cat === activeCat;
+      const textOk = !q || card.dataset.search.includes(q);
+      const vis = catOk && textOk;
+      card.classList.toggle('hidden', !vis);
+      if (vis) shown++;
+    });
+    sections.forEach(sec => {
+      const anyVis = sec.querySelector('.node-card:not(.hidden)') !== null;
+      sec.classList.toggle('hidden', !anyVis);
+    });
+    countEl.textContent = shown === cards.length
+      ? `Showing all ${cards.length} DOSDP templates`
+      : `Showing ${shown} of ${cards.length} DOSDP templates`;
+  }
+
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    activeCat = btn.dataset.filter;
+    buttons.forEach(b => b.classList.toggle('active', b === btn));
+    applyFilter();
+  }));
+  search.addEventListener('input', applyFilter);
+
+  let expanded = true;
+  toggleBtn.addEventListener('click', () => {
+    expanded = !expanded;
+    document.querySelectorAll('details.ttl-details').forEach(d => { d.open = expanded; });
+    toggleBtn.textContent = expanded ? 'Collapse all RDF/Turtle' : 'Expand all RDF/Turtle';
+  });
+})();
+</script>
+</body>
+</html>

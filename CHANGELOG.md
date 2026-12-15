@@ -4,6 +4,8 @@ All notable changes to WARP.
 
 ## Unreleased
 
+- Added interactive HTML node-types catalog ([docs/html/nodes.html](docs/html/nodes.html)) documenting all 22 DOSDP node templates with human-understandable names, filled examples, allowed ontology prefixes, plain-English OWL readings, DOSDP Manchester syntax, and RDF/OWL 2 EL Turtle translations.
+- Documentation and schema prose audit: characterized WARP clearly as a general-purpose ecological knowledge schema reusable across multiple independent KG instances (private/internal or public, with EcoWeaver as a separate downstream repository), removed `.github/ISSUE_TEMPLATE/evidence-suggestion.yml` and all EcoWeaver data-submission workflows, foregrounded the two core predicate types (`causal` and `interaction`), tucked proposed extensions and `docs/proposals/` into advanced sections, and reorganized `docs/decisions.md` to separate core WARP decisions from proposed predicate-extension decisions.
 - Moved the core WARP schema from `src/warp/schema/warp.yaml` to the repository root (`warp.yaml`), updating schema imports, extension imports, build scripts, tests, and documentation.
 
 ## 0.8.1 (2026-12-12)

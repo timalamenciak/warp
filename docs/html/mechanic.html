@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WARP Mechanic Guide</title>
-<meta name="description" content="WARP internals for maintainers: the LinkML profile, vendored upstreams, the predicate-group registry, proposition derivation, statement checks, node templates to DOSDP and OWL, and compiling a full database.">
+<meta name="description" content="WARP internals for schema maintainers and knowledge-graph builders: the LinkML profile, vendored upstreams, the predicate-group registry, proposition derivation, statement checks, node templates to DOSDP and OWL, and building a WARP knowledge graph.">
 <link rel="stylesheet" href="warp-docs.css">
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
   <a class="brand" href="index.html"><span>WARP</span> docs</a>
   <nav class="levels" aria-label="Documentation level">
-    <a class="l-basic" href="basic.html">Contributor</a>
+    <a class="l-basic" href="basic.html">Basics</a>
     <a class="l-camo" href="camo.html">CAMO annotators</a>
+    <a class="l-nodes" href="nodes.html">Node types</a>
     <a class="l-advanced" href="advanced.html">Advanced</a>
     <a class="l-mechanic" href="mechanic.html" aria-current="page">Mechanic</a>
     <a class="l-map" href="schema-map.html">Schema map</a>
@@ -26,7 +27,7 @@
     <li><a href="#layout">Repository map</a></li>
     <li><a href="#setup">Toolchain and setup</a></li>
     <li><a href="#pipeline">The build pipeline</a></li>
-    <li><a href="#full">Compiling a full database</a></li>
+    <li><a href="#full">Building a knowledge graph instance</a></li>
     <li><a href="#schema">Schema architecture</a></li>
     <li><a href="#classes">Profile classes</a></li>
     <li><a href="#refs">Inlining and references</a></li>
@@ -38,6 +39,7 @@
     <li><a href="#upstream">Vendored upstreams</a></li>
     <li><a href="#generated">Generated artefacts</a></li>
     <li><a href="#rdf">RDF, OWL and reports</a></li>
+    <li><a href="#extensions">Parked extensions &amp; design proposals</a></li>
     <li><a href="#extend">Extending WARP</a></li>
     <li><a href="#release">Versioning and release</a></li>
     <li><a href="#trouble">Troubleshooting</a></li>
@@ -49,35 +51,35 @@
 <main>
   <span class="eyebrow mechanic">Mechanic guide</span>
   <h1>Schema internals and the build</h1>
-  <p class="lede">Everything needed to maintain the WARP schema and compile a database: what each file is, how the scripts work line by line where it matters, what the checks enforce, and where the sharp edges are. Assumes you've read the <a href="advanced.html">advanced guide</a> for the concepts.</p>
+  <p class="lede">Everything needed to maintain the WARP schema or run a WARP pipeline for your own ecological knowledge graph (private/internal or public): what each file is, how the scripts work, what the checks enforce, and where the sharp edges are. Core WARP centers on <strong>causal</strong> and <strong>interaction</strong> statements; parked extension modules and design proposals are documented separately below. Assumes you've read the <a href="advanced.html">advanced guide</a> for the concepts.</p>
 
   <section id="layout">
     <h2>Repository map</h2>
     <div class="table-wrap"><table>
       <thead><tr><th>Path</th><th>What</th><th>Edit?</th></tr></thead>
       <tbody>
-        <tr><td><code>warp.yaml</code></td><td>The WARP LinkML profile (v0.8.1)</td><td><strong>Yes</strong></td></tr>
+        <tr><td><code>warp.yaml</code></td><td>Core WARP LinkML profile (v0.8.1: <strong>causal</strong> + <strong>interaction</strong> + shared core + appraisal)</td><td><strong>Yes</strong></td></tr>
         <tr><td><code>src/warp/schema/warp_templates.yaml</code></td><td>LinkML schema that node templates must conform to (v0.8.1)</td><td><strong>Yes</strong></td></tr>
         <tr><td><code>src/warp/schema/upstream/</code></td><td>Vendored SEPIO (<code>sepio_classes.yaml</code>) and CAMO (<code>causalmosaic.yaml</code>, 0.10.0), pinned in <code>UPSTREAM.md</code></td><td><strong>Never</strong>; re-vendor</td></tr>
-        <tr><td><code>src/warp/owl/warp-relations.ttl</code></td><td>Every predicate WARP mints, declared once as an object property, and the reification layer's annotation properties</td><td><strong>Yes</strong>, by hand</td></tr>
+        <tr><td><code>src/warp/owl/warp-relations.ttl</code></td><td>Every core predicate WARP mints, declared once as an object property, and the reification layer's annotation properties</td><td><strong>Yes</strong>, by hand</td></tr>
         <tr><td><code>src/warp/owl/catalog-v001.xml</code></td><td>Resolves <code>owl:imports</code> to local files for ROBOT</td><td>Yes</td></tr>
         <tr><td><code>templates/node_templates.yaml</code></td><td>Node templates, prefixes and term labels</td><td><strong>Yes</strong></td></tr>
-        <tr><td><code>vocab/scales.yaml</code>, <code>vocab/local/*.yaml</code></td><td>Source scales, and the local term register (criteria concepts, local places, local classes), compiled to SKOS and OWL</td><td><strong>Yes</strong></td></tr>
-        <tr><td><code>config/cost_transfer/</code></td><td>Versioned cost transfer rules and the selection of statements to transfer</td><td><strong>Yes</strong></td></tr>
+        <tr><td><code>vocab/scales.yaml</code>, <code>vocab/local/*.yaml</code>, <code>vocab/appraisal/source/</code></td><td>Source scales, local term register, and CEECAT v0.3 appraisal CSVs, compiled to SKOS and OWL</td><td><strong>Yes</strong></td></tr>
         <tr><td><code>patterns/</code></td><td>DOSDP patterns, <code>prefixes.yaml</code>, and fill tables in <code>patterns/data/</code></td><td>Generated</td></tr>
-        <tr><td><code>project/</code></td><td>JSON Schema, OWL, RDF, SKOS and reports (<a href="#generated">below</a>)</td><td>Generated</td></tr>
-        <tr><td><code>examples/*.yaml</code></td><td>Eight worked example sets (+ two assessments); <code>*.derived.yaml</code> and <code>cost_statements.transferred.yaml</code> are generated</td><td>Inputs yes; derived no</td></tr>
-        <tr><td><code>scripts/derive_strategies.py</code>, <code>derive_propositions.py</code>, <code>derive_projects.py</code>, <code>transfer_costs.py</code></td><td>Derivation: canonical strategies, propositions for every group, projects, cost transfers</td><td>Code</td></tr>
+        <tr><td><code>project/</code></td><td>Core JSON Schema, OWL, RDF, SKOS, profiles, and reports (<a href="#generated">below</a>)</td><td>Generated</td></tr>
+        <tr><td><code>examples/*.yaml</code></td><td>Three core worked example sets (<code>bloodroot</code>, <code>kramer1995</code>, <code>murphy2005_appraisal</code>) + two assessments; <code>*.derived.yaml</code> are generated</td><td>Inputs yes; derived no</td></tr>
+        <tr><td><code>scripts/derive_propositions.py</code>, <code>derive_studies.py</code>, <code>derive_appraisals.py</code></td><td>Core derivation passes: propositions (<code>causal</code>, <code>interaction</code>), study designs/canonical studies, proposed appraisal ratings</td><td>Code</td></tr>
         <tr><td><code>scripts/check_*.py</code></td><td>Checks the schema can't express (<a href="#check">below</a>)</td><td>Code</td></tr>
-        <tr><td><code>scripts/gen_dosdp.py</code>, <code>expand_nodes.py</code>, <code>templates_lib.py</code></td><td>Templates → DOSDP patterns; node, strategy and site definitions → OWL and fill tables; shared template code</td><td>Code</td></tr>
-        <tr><td><code>scripts/gen_vocab.py</code>, <code>clean_owl.py</code>, <code>export_rdf.py</code>, <code>project_owl.py</code></td><td>SKOS; post-processing of <code>gen-owl</code>; the reification layer; the projection gate and project individuals</td><td>Code</td></tr>
-        <tr><td><code>scripts/report_*.py</code></td><td>Guidance, tolerance, cost completeness and Target 2 reports</td><td>Code</td></tr>
+        <tr><td><code>scripts/gen_dosdp.py</code>, <code>expand_nodes.py</code>, <code>templates_lib.py</code></td><td>Templates → DOSDP patterns; node definitions → OWL and fill tables; shared template code</td><td>Code</td></tr>
+        <tr><td><code>scripts/gen_vocab.py</code>, <code>clean_owl.py</code>, <code>export_rdf.py</code>, <code>project_owl.py</code></td><td>SKOS; post-processing of <code>gen-owl</code>; the reification layer; the projection gate</td><td>Code</td></tr>
+        <tr><td><code>scripts/render_statements.py</code>, <code>report_appraisals.py</code>, <code>report_terminology.py</code></td><td>Core reports (plain-language statements, appraisals, terminology)</td><td>Code</td></tr>
         <tr><td><code>scripts/subset_schema.py</code>, <code>build_profile.py</code></td><td>Predicate-group profiles: generate them; build and check one</td><td>Code</td></tr>
-        <tr><td><code>config/profiles.yaml</code></td><td>Which profiles exist: groups, optional lists, example sets</td><td><strong>Yes</strong></td></tr>
-        <tr><td><code>scripts/warp_schema.py</code>, <code>warp_time.py</code></td><td>Schema-driven helpers (prefixes, CURIE expansion, walking records); ISO 8601 dates to <code>xsd:dateTime</code> bounds</td><td>Code</td></tr>
+        <tr><td><code>config/profiles.yaml</code>, <code>config/rosetta.yaml</code></td><td>Predicate-group profiles (<code>causal</code>) and plain-language rendering config</td><td><strong>Yes</strong></td></tr>
+        <tr><td><code>scripts/warp_schema.py</code>, <code>warp_time.py</code>, <code>merge_statements.py</code></td><td>Schema-driven helpers, ISO 8601 date bounds, and StatementSet merging</td><td>Code</td></tr>
         <tr><td><code>scripts/update_upstream.sh</code></td><td>Re-vendor SEPIO and CAMO at given refs</td><td>Code</td></tr>
-        <tr><td><code>tests/</code></td><td>pytest suite (<code>make test</code>)</td><td>Code</td></tr>
-        <tr><td><code>docs/</code></td><td>How-to guides, the RDF and OWL contract, these pages, and the design proposals in <code>docs/proposals/</code></td><td>Yes</td></tr>
+        <tr><td><code>tests/</code></td><td>Core pytest suite (<code>make test</code>)</td><td>Code</td></tr>
+        <tr><td><code>src/warp/schema/extensions/</code>, <code>extensions/</code></td><td>Parked optional extension modules, examples, and tests (<code>make extensions</code>; <a href="#extensions">below</a>)</td><td>Optional</td></tr>
+        <tr><td><code>docs/</code></td><td>How-to guides, the RDF and OWL contract, these pages, and the advanced design archive in <code>docs/proposals/</code></td><td>Yes</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -119,18 +121,18 @@ pip install pytest                 <span class="c"># for make test</span></pre>
       <div class="box gen"><b>vocab</b>project/scales.ttl, local_terms.ttl, appraisal_schemes.ttl (SKOS), local_classes.ttl (OWL); vocab/appraisal/*.yaml from the CEECAT CSVs</div>
     </div>
     <div class="flow">
-      <div class="box hl"><b>StatementSet</b>statements, definitions, open questions</div>
+      <div class="box hl"><b>StatementSet</b>causal &amp; interaction statements, node definitions, open questions</div>
       <div class="arrow">→</div>
-      <div class="box gen"><b>derive</b>strategies → projects → propositions → studies → appraisals; *.derived.yaml; cost transfers</div>
+      <div class="box gen"><b>derive</b>propositions → studies → appraisals; *.derived.yaml</div>
       <div class="arrow">→</div>
-      <div class="box gen"><b>nodes</b>project/nodes.ttl, sites.ttl, patterns/data/*.tsv</div>
+      <div class="box gen"><b>nodes</b>project/nodes.ttl, patterns/data/*.tsv</div>
     </div>
     <div class="flow">
       <div class="box gen"><b>*.derived.yaml</b></div>
       <div class="arrow">→</div>
       <div class="box gen"><b>rdf</b>project/statements.ttl</div>
       <div class="arrow">→</div>
-      <div class="box gen"><b>owl</b>project/axioms.ttl, projects.ttl, reports/projection.md</div>
+      <div class="box gen"><b>owl</b>project/axioms.ttl, reports/projection.md</div>
     </div>
     <div class="flow">
       <div class="box hl"><b>warp.yaml</b></div>
@@ -156,46 +158,41 @@ pip install pytest                 <span class="c"># for make test</span></pre>
         <tr><td><code>templates</code></td><td>-</td><td class="wrap"><code>linkml-validate -s src/warp/schema/warp_templates.yaml -C NodeTemplateCollection templates/node_templates.yaml</code></td></tr>
         <tr><td><code>patterns</code></td><td>templates</td><td class="wrap"><code>gen_dosdp.py</code>, then <code>python -m dosdp validate</code> on every pattern except <code>prefixes.yaml</code></td></tr>
         <tr><td><code>vocab</code></td><td>-</td><td class="wrap"><code>build_scheme.py</code> (CEECAT CSVs → YAML) and <code>gen_vocab.py vocab/scales.yaml --local vocab/local --appraisal ...</code></td></tr>
-        <tr><td><code>derive</code></td><td>-</td><td class="wrap">five passes over every set in <code>STATEMENTS</code>: <code>derive_strategies.py IN OUT</code> → <code>derive_projects.py</code> → <code>derive_propositions.py</code> → <code>derive_studies.py</code> → <code>derive_appraisals.py</code> (each with <code>--names</code> all derived sets); then <code>transfer_costs.py</code> over all derived sets</td></tr>
-        <tr><td><code>nodes</code></td><td>templates, derive</td><td class="wrap"><code>expand_nodes.py</code> over the derived sets: <code>--owl project/nodes.ttl --sites project/sites.ttl --tsv-dir patterns/data</code></td></tr>
+        <tr><td><code>derive</code></td><td>-</td><td class="wrap">three core passes over every set in <code>STATEMENTS</code>: <code>derive_propositions.py IN OUT</code> → <code>derive_studies.py</code> → <code>derive_appraisals.py</code> (each with <code>--names</code>)</td></tr>
+        <tr><td><code>nodes</code></td><td>templates, derive</td><td class="wrap"><code>expand_nodes.py</code> over the derived sets: <code>--owl project/nodes.ttl --tsv-dir patterns/data</code></td></tr>
         <tr><td><code>owl-dosdp</code></td><td>patterns, nodes</td><td class="wrap">per TSV: <code>dosdp-tools generate</code> to <code>project/dosdp/&lt;p&gt;.ofn</code> (optional route)</td></tr>
         <tr><td><code>gen</code></td><td>-</td><td class="wrap"><code>gen-json-schema</code>; <code>gen-owl $(OWLGEN_FLAGS)</code> then <code>clean_owl.py</code></td></tr>
         <tr><td><code>rdf</code></td><td>derive</td><td class="wrap"><code>export_rdf.py</code> → <code>project/statements.ttl</code></td></tr>
-        <tr><td><code>owl</code></td><td>derive</td><td class="wrap"><code>project_owl.py</code> → <code>axioms.ttl</code>, <code>projects.ttl</code>, <code>reports/projection.md</code></td></tr>
-        <tr><td><code>validate</code></td><td>derive, gen, rdf, owl</td><td class="wrap"><code>linkml-validate</code> on every input, derived, assessment and scheme file; <code>check_refs.py</code>, <code>check_owl.py</code>, <code>check_tolerance.py</code>, <code>check_cost.py</code>, <code>check_sites.py</code>, <code>build_scheme.py --check</code>, <code>check_appraisals.py</code></td></tr>
+        <tr><td><code>owl</code></td><td>derive</td><td class="wrap"><code>project_owl.py</code> → <code>axioms.ttl</code>, <code>reports/projection.md</code></td></tr>
+        <tr><td><code>validate</code></td><td>derive, gen, rdf, owl</td><td class="wrap"><code>linkml-validate</code> on every input, derived, assessment and scheme file; <code>check_refs.py</code>, <code>check_owl.py</code>, <code>build_scheme.py --check</code>, <code>check_appraisals.py</code></td></tr>
         <tr><td><code>check</code></td><td>derive</td><td class="wrap"><code>report_terminology.py --check</code>, <code>check_statements.py</code>, <code>check_values.py</code>, <code>render_statements.py --check</code></td></tr>
         <tr><td><code>owl-check</code></td><td>-</td><td class="wrap"><code>check_profiles.py</code> (ROBOT <code>merge</code> + <code>validate-profile</code>): EL for the logical layer, DL for the schema and relations; warns without ROBOT unless <code>--require</code> is set</td></tr>
-        <tr><td><code>reports</code></td><td>derive</td><td class="wrap"><code>render_statements.py</code>, <code>report_guidance.py</code>, <code>report_tolerance.py</code>, <code>report_cost_completeness.py</code>, <code>report_target2.py</code>, <code>report_appraisals.py</code>, <code>report_terminology.py</code></td></tr>
+        <tr><td><code>reports</code></td><td>derive</td><td class="wrap"><code>render_statements.py</code>, <code>report_appraisals.py</code>, <code>report_terminology.py</code></td></tr>
         <tr><td><code>profiles</code></td><td>-</td><td class="wrap"><code>subset_schema.py config/profiles.yaml --out-dir project/profiles</code></td></tr>
         <tr><td><code>profile</code></td><td>profiles</td><td class="wrap"><code>build_profile.py config/profiles.yaml $(PROFILE)</code>: the core pipeline on one profile, into <code>build/profiles/</code></td></tr>
         <tr><td><code>profile-check</code></td><td>profiles</td><td class="wrap"><code>build_profile.py</code> for every profile in the config</td></tr>
         <tr><td><code>test</code></td><td>-</td><td class="wrap"><code>python -m pytest -q tests</code></td></tr>
+        <tr><td><code>extensions</code></td><td>-</td><td class="wrap"><code>python scripts/build.py extensions</code>: builds, validates, checks OWL, and tests all parked extension modules into <code>build/extensions/</code></td></tr>
         <tr><td><code>lint</code></td><td>-</td><td class="wrap"><code>linkml-lint</code> on both schemas (the profile's failures ignored)</td></tr>
-        <tr><td><code>clean</code></td><td>-</td><td class="wrap"><code>rm -rf project examples/*.derived.yaml patterns/data patterns/*.yaml</code></td></tr>
+        <tr><td><code>clean</code></td><td>-</td><td class="wrap"><code>rm -rf project build examples/*.derived.yaml patterns/data patterns/*.yaml</code></td></tr>
       </tbody>
     </table></div>
-    <p>Makefile variables: <code>PY</code> (default <code>python</code>), <code>DOSDP_TOOLS</code>, <code>ROBOT</code>, <code>STATEMENTS</code> and <code>ASSESSMENTS</code> (the file lists every target works over), <code>TRANSFER_SELECTION</code>.</p>
-    <p>Expected derivation report for the bloodroot set:</p>
-<pre>strategies: 0 canonical node(s) under warp-strategy-identity/1, 0 reference(s) rewritten
-causal: 2 proposition(s) under warp-prop-identity/5
+    <p>Makefile variables: <code>PY</code> (default <code>python</code>), <code>DOSDP_TOOLS</code>, <code>ROBOT</code>, <code>STATEMENTS</code> and <code>ASSESSMENTS</code> (the core file lists every target works over).</p>
+    <p>Expected core derivation report for the bloodroot set:</p>
+<pre>causal: 2 proposition(s) under warp-prop-identity/5
   warp:prop/6a8b39e1c03f  [asserted]  In a particular case, planting of Sanguinaria canadensis decreases ...
   warp:prop/question-bloodroot-garlic-mustard  [asserted]  Typically, planting of ...
-cost: 0 proposition(s) under warp-prop-identity/5
-criteria: 0 proposition(s) under warp-criteria-identity/1
 interaction: 1 proposition(s) under warp-prop-identity/5
-  warp:prop/6ac6fc0d7703  [asserted]  Typically, it is not the case that Odocoileus virginianus population eats ...
-recommendation: 0 proposition(s) under warp-prop-identity/5
-tolerance: 0 proposition(s) under warp-prop-identity/5
-implementation: 0 project(s) under warp-impl-identity/1</pre>
+  warp:prop/6ac6fc0d7703  [asserted]  Typically, it is not the case that Odocoileus virginianus population eats ...</pre>
   </section>
 
   <section id="full">
-<p><strong>Implemented workflow:</strong> <code>python scripts/merge_statements.py a.yaml b.yaml --id warp:set/merged --out build/merged.yaml</code>, then the five derivation passes. See <a href="../execution-guide.md">tested commands and policy contracts</a>. Merge source inputs, not separately derived proposition lists.</p>
-    <h2>Compiling a full database</h2>
-    <p>The Makefile builds the worked examples. A real database is the same pipeline over many StatementSet files: set <code>STATEMENTS</code> and <code>ASSESSMENTS</code>. Three constraints shape how you organize it:</p>
+<p><strong>Implemented workflow:</strong> <code>python scripts/merge_statements.py a.yaml b.yaml --id warp:set/merged --out build/merged.yaml</code>, then the three core derivation passes (<code>derive_propositions.py</code> → <code>derive_studies.py</code> → <code>derive_appraisals.py</code>). See <a href="../execution-guide.md">tested commands and policy contracts</a>. Merge source inputs, not separately derived proposition lists.</p>
+    <h2>Building a knowledge graph instance</h2>
+    <p>The Makefile runs the core pipeline over the repository's illustrative examples. Any organization or project — whether maintaining a private internal knowledge graph or a shared public graph such as EcoWeaver — runs the same pipeline over its own StatementSet files. Three constraints shape how you organize an instance:</p>
     <div class="callout warn">
       <strong class="t">1. Derivation is per file.</strong>
-      The derivation scripts each take one input and one output. Statements only share a proposition object if they're in the <strong>same StatementSet</strong>. Two files with matching statements produce the same hash id (the key is deterministic) but separate proposition objects with separate <code>derived_from_statements</code>. To aggregate across sources, merge statement sets before deriving, or derive per file and union propositions by id afterwards.
+      The derivation scripts each take one input and one output. Statements only share a proposition object if they're in the <strong>same StatementSet</strong>. Two files with matching statements produce the same hash id (the key is deterministic) but separate proposition objects with separate <code>derived_from_statements</code>. To aggregate across sources, merge authored statement sets before deriving, or derive per file and union propositions by id afterwards.
     </div>
     <div class="callout warn">
       <strong class="t">2. References resolve only across the files you check together.</strong>
@@ -203,23 +200,21 @@ implementation: 0 project(s) under warp-impl-identity/1</pre>
     </div>
     <div class="callout warn">
       <strong class="t">3. Cite stable ids.</strong>
-      Derived ids are hashes of an identity key, stable across runs. A new version of a rule moves a group's ids only if it changes that group's key; open-question ids never change. Ids that annotators cite (a causal proposition in <code>justified_by</code>, a project in a criteria statement) are found by running derivation once and copying the id, as the examples do.
+      Derived ids are hashes of an identity key, stable across runs. A new version of a rule moves a group's ids only if it changes that group's key; open-question ids never change. Ids that assessments cite are found by running derivation once and copying the id, as the examples do.
     </div>
-    <p>A sequence that respects all three:</p>
+    <p>A core pipeline sequence that respects all three:</p>
 <pre><span class="c"># 0. One-time per template change</span>
 make patterns
 
-<span class="c"># 1. Merge authored statement sets that should aggregate, then run all five derivation passes</span>
+<span class="c"># 1. Merge authored statement sets that should aggregate, then run the three core derivation passes</span>
 python scripts/merge_statements.py a.yaml b.yaml --id warp:set/merged --out build/merged.yaml
-python scripts/derive_strategies.py build/merged.yaml build/merged.derived.yaml
-python scripts/derive_projects.py build/merged.derived.yaml build/merged.derived.yaml
-python scripts/derive_propositions.py build/merged.derived.yaml build/merged.derived.yaml
+python scripts/derive_propositions.py build/merged.yaml build/merged.derived.yaml
 python scripts/derive_studies.py build/merged.derived.yaml build/merged.derived.yaml
 python scripts/derive_appraisals.py build/merged.derived.yaml build/merged.derived.yaml --schemes vocab/appraisal/ceecat-0.3.yaml
 
-<span class="c"># 2. Nodes, strategies and sites: expand_nodes takes any number of StatementSets</span>
+<span class="c"># 2. Nodes: expand_nodes takes any number of StatementSets</span>
 python scripts/expand_nodes.py templates/node_templates.yaml build/merged.derived.yaml \
-  --owl project/nodes.ttl --sites project/sites.ttl --tsv-dir patterns/data
+  --owl project/nodes.ttl --tsv-dir patterns/data
 
 <span class="c"># 3. Shape validation and references: every file, including assessments</span>
 linkml-validate -s warp.yaml -C StatementSet build/merged.derived.yaml assessments/*.yaml
@@ -232,7 +227,7 @@ python scripts/check_values.py build/merged.derived.yaml assessments/*.yaml
 <span class="c"># 5. RDF, the projection gate, and the OWL lint</span>
 python scripts/export_rdf.py build/merged.derived.yaml assessments/*.yaml --out project/statements.ttl
 python scripts/project_owl.py build/merged.derived.yaml assessments/*.yaml --out project/axioms.ttl \
-  --report project/reports/projection.md --projects project/projects.ttl
+  --report project/reports/projection.md
 make owl-check</pre>
     <p><code>scripts/merge_statements.py</code> implements the merge step: it concatenates every list slot of <code>StatementSet</code>, deduplicates identical repeated records by id, fails with source locations if one id or node definition conflicts across files, replaces the container id with <code>--id</code>, and carries open questions through untouched.</p>
   </section>
@@ -246,7 +241,7 @@ make owl-check</pre>
   - upstream/causalmosaic       <span class="c"># CAMO 0.10.0, pinned</span>
 default_prefix: warp            <span class="c"># https://w3id.org/ecoweaver/warp/</span>
 default_range: string</pre>
-    <p>Upstream files are vendored unchanged. All EcoWeaver changes are made in <code>warp.yaml</code> by:</p>
+    <p>Upstream files are vendored unchanged. All WARP profile changes are made in <code>warp.yaml</code> by:</p>
     <ul>
       <li><strong><code>is_a</code></strong>: subclassing SEPIO classes (<code>EcoStatement is_a Statement</code>, …);</li>
       <li><strong><code>slot_usage</code></strong>: narrowing inherited slots (range, required, identifier, inlining);</li>
@@ -267,7 +262,7 @@ default_range: string</pre>
     <div class="table-wrap"><table>
       <thead><tr><th>Defined in WARP</th><th>Reused from CAMO</th></tr></thead>
       <tbody>
-        <tr><td class="wrap">Shared: <code>SemanticUnitScopeEnum</code>, <code>ModalityEnum</code>, <code>EvidenceDirectionEnum</code>, <code>EvidenceStrengthEnum</code>, <code>WarpEvidenceTypeEnum</code>, <code>PropositionStatusEnum</code>, <code>AgentKindEnum</code>, <code>ContributionRoleEnum</code>, <code>AccessLevelEnum</code>. Per group: a predicate enum for every group (<code>WarpCausalPredicateEnum</code>, <code>InteractionPredicateEnum</code>, <code>RecommendationPredicateEnum</code>, <code>TolerancePredicateEnum</code>, <code>CostPredicateEnum</code>, <code>ImplementationPredicateEnum</code>, <code>CriteriaPredicateEnum</code>) and its qualifier enums (<code>GuidanceEnum</code>, <code>CostCategoryEnum</code>, <code>ImplementationStatusEnum</code>, …). Nodes and definitions: <code>StrategyRoleEnum</code>, <code>GeometryPrecisionEnum</code>, <code>TenureEnum</code>, <code>CriteriaConceptEnum</code> and the criteria set enums.</td>
+        <tr><td class="wrap">Shared: <code>SemanticUnitScopeEnum</code>, <code>ModalityEnum</code>, <code>EvidenceDirectionEnum</code>, <code>EvidenceStrengthEnum</code>, <code>WarpEvidenceTypeEnum</code>, <code>PropositionStatusEnum</code>, <code>AgentKindEnum</code>, <code>ContributionRoleEnum</code>, <code>AccessLevelEnum</code>, <code>AssertionMethodEnum</code>, plus critical appraisal enums (<code>YesNoUnclearEnum</code>, <code>StudyDesignEnum</code>, <code>AppraisalLevelEnum</code>, <code>AppraisalCriterionEnum</code>, <code>RiskOfBiasRatingEnum</code>, <code>SignallingResponseEnum</code>, <code>PredictedBiasEnum</code>, <code>AppraisalStatusEnum</code>, <code>StudyLinkRelationEnum</code>). Core predicate groups: <code>WarpCausalPredicateEnum</code>, <code>InteractionPredicateEnum</code>, <code>InteractionEffectEnum</code>. (Parked extension enums live under <code>src/warp/schema/extensions/</code>.)</td>
             <td class="wrap"><code>ClaimStrengthEnum</code>, <code>EvidenceTypeEnum</code>, <code>EvidenceObjectEnum</code>, <code>CertaintyGradeEnum</code>, <code>EvidenceBalanceEnum</code>, <code>FeatureAssertionEnum</code>, <code>PhilosophicalAccountEnum</code>, <code>DeterminismEnum</code>, <code>ProximateDistalEnum</code>, <code>ContributingSoleEnum</code>, <code>ReversibilityEnum</code>, <code>EcosystemFunctionalGroupEnum</code>, <code>DoseLevelEnum</code>, <code>SeasonEnum</code>; classes <code>CausalNode</code>, <code>TextSpan</code>, <code>ComparatorAnnotation</code>, <code>ContextAnnotation</code>, <code>DirectionAnnotation</code>, <code>MediationAnnotation</code>, <code>ModerationAnnotation</code>, <code>StrengthAnnotation</code>, <code>TemporalExtent</code>, <code>QuantityValue</code></td></tr>
       </tbody>
     </table></div>
@@ -277,34 +272,28 @@ default_range: string</pre>
   </section>
 
   <section id="classes">
-    <h2>Profile classes</h2>
+    <h2>Core profile classes (<code>warp.yaml</code>)</h2>
     <div class="table-wrap"><table>
       <thead><tr><th>Class</th><th>Builds on</th><th>Key changes</th></tr></thead>
       <tbody>
-        <tr><td><code>StatementSet</code></td><td>(new, <code>tree_root</code>)</td><td class="wrap">Container: <code>id</code>, <code>profile_version</code> (ifabsent <code>0.8.1</code>), and one <code>inlined_as_list</code> list per kind: <code>agents</code>, <code>nodes</code>, <code>node_definitions</code>, <code>strategy_definitions</code>, <code>site_definitions</code>, a statements and a propositions list for each of the seven groups, <code>criteria_sets</code>, <code>assessments</code>, <code>study_results</code>, <code>documents</code>.</td></tr>
+        <tr><td><code>StatementSet</code></td><td>(new, <code>tree_root</code>, uses <code>CoreSetMixin</code>)</td><td class="wrap">Container: <code>id</code>, <code>profile_version</code> (ifabsent <code>0.8.1</code>), and <code>inlined_as_list</code> lists: <code>agents</code>, <code>nodes</code>, <code>node_definitions</code>, <code>causal_statements</code>, <code>causal_propositions</code>, <code>interaction_statements</code>, <code>interaction_propositions</code>, <code>assessments</code>, <code>study_results</code>, <code>documents</code>, <code>studies</code>, <code>study_links</code>, <code>study_appraisals</code>, <code>appraisal_schemes</code>.</td></tr>
         <tr><td><code>EcoStatement</code> (abstract)</td><td>SEPIO <code>Statement</code></td><td class="wrap"><code>id</code> identifier; <code>proposition</code> → <code>EcoProposition</code> by reference, annotated <code>loom_role: calculated</code>; <code>direction</code> → <code>EvidenceDirectionEnum</code>; <code>hasEvidenceLines</code> → <code>EcoEvidenceLine</code>; <code>contributions</code> → <code>EcoContribution</code> (recommended); <code>recordMetadata</code> → <code>EcoRecordMetadata</code>; <code>reportedIn</code> → <code>EcoDocument</code>. Adds <code>scope</code>, the shared slots, <code>original_text</code>, <code>source_spans</code>, <code>care</code>. Broad mapping IAO:0000030.</td></tr>
-        <tr><td><code>CausalStatement</code></td><td><code>EcoStatement</code></td><td class="wrap">Group <code>causal</code>. subject/object → <code>CausalNode</code> (required), predicate → <code>WarpCausalPredicateEnum</code> (required). Adds <code>negated</code> (ifabsent false), <code>causal_language</code>, <code>predicate_qualifiers</code>, <code>comparator</code>, <code>dose</code>, <code>dose_level</code>, <code>camo_edge_id</code>.</td></tr>
+        <tr><td><code>CausalStatement</code></td><td><code>EcoStatement</code></td><td class="wrap"><strong>Core group <code>causal</code>.</strong> subject/object → <code>CausalNode</code> (required), predicate → <code>WarpCausalPredicateEnum</code> (required). Adds <code>negated</code> (ifabsent false), <code>causal_language</code>, <code>predicate_qualifiers</code>, <code>comparator</code>, <code>dose</code>, <code>dose_level</code>, <code>camo_edge_id</code>.</td></tr>
         <tr><td><code>CausalPredicateQualifiers</code></td><td>(new)</td><td class="wrap">CAMO Layers 2–3 grouped; <code>direction</code>→<code>causal_direction</code>, <code>strength</code>→<code>effect_strength</code>.</td></tr>
-        <tr><td><code>InteractionStatement</code>, <code>InteractionQualifiers</code></td><td><code>EcoStatement</code>, (new)</td><td class="wrap">Group <code>interaction</code>. predicate → <code>InteractionPredicateEnum</code> (RO). Qualifiers <code>effect_on_subject</code>, <code>effect_on_object</code>.</td></tr>
-        <tr><td><code>RecommendationStatement</code>, <code>RecommendationQualifiers</code></td><td><code>EcoStatement</code>, (new)</td><td class="wrap">Group <code>recommendation</code>, extra <code>predicate_qualifiers.guidance</code>. <code>guidance</code> (required), <code>deontic_force</code>, <code>priority</code>, <code>timing_of_influence</code>, <code>contribution</code>; <code>justified_by</code>.</td></tr>
-        <tr><td><code>ToleranceStatement</code>, <code>ToleranceQualifiers</code></td><td><code>EcoStatement</code>, (new)</td><td class="wrap">Group <code>tolerance</code>, extra <code>place</code>. <code>range</code>, <code>optimum</code>, <code>class_value</code>, <code>response</code>, <code>response_curve</code>; <code>explained_by</code>.</td></tr>
-        <tr><td><code>CostStatement</code>, <code>CostQualifiers</code>, <code>MonetaryAmount</code>, <code>CostRatio</code></td><td><code>EcoStatement</code>, (new)</td><td class="wrap">Group <code>cost</code>, extras <code>place</code>, <code>phase</code>, <code>reporting_level</code>. Object <code>any_of</code> a cost category or a node. One of amount, effort or ratio required. Statement-level <code>period</code>, <code>outcome_reported</code>, <code>cost_bearer</code>, and the transfer slots.</td></tr>
-        <tr><td><code>ImplementationStatement</code>, <code>ImplementationQualifiers</code>, <code>ExternalId</code></td><td><code>EcoStatement</code>, (new)</td><td class="wrap">Group <code>implementation</code>, <code>warp_derived_by: derive_projects.py</code>. Scope always assertional; <code>period</code>, <code>status</code>, <code>reported_on</code>, <code>area_treated</code>, <code>implemented_by</code>, <code>funded_by</code>, <code>external_ids</code>.</td></tr>
-        <tr><td><code>CriteriaSet</code>, <code>CriteriaStatement</code>, <code>CriteriaQualifiers</code></td><td>(new), <code>EcoStatement</code>, (new)</td><td class="wrap">Versioned definitions as information records. Group <code>criteria</code>, rule name <code>warp-criteria-identity/1</code>, extras <code>criteria_set</code>, <code>assessed_period</code>. <code>direction</code> (the verdict) required.</td></tr>
+        <tr><td><code>InteractionStatement</code>, <code>InteractionQualifiers</code></td><td><code>EcoStatement</code>, (new)</td><td class="wrap"><strong>Core group <code>interaction</code>.</strong> predicate → <code>InteractionPredicateEnum</code> (RO). Qualifiers <code>effect_on_subject</code>, <code>effect_on_object</code>.</td></tr>
         <tr><td><code>SynthesisAssessment</code></td><td><code>EcoStatement</code></td><td class="wrap">Proposition Assessment Mode: <code>proposition</code>, <code>direction</code> required; <code>strength</code> → CAMO <code>CertaintyGradeEnum</code>, required. Adds <code>evidence_balance</code>. Not a registered group.</td></tr>
         <tr><td><code>CareMetadata</code></td><td>(new)</td><td class="wrap"><code>knowledge_holders</code> (→ <code>EcoAgent</code>, by reference), <code>community</code>, <code>consent_reference</code>, <code>access_level</code> (required), <code>local_contexts_labels</code> (uri), <code>protocols</code>.</td></tr>
         <tr><td><code>EcoProposition</code> (abstract)</td><td>SEPIO <code>Proposition</code></td><td class="wrap"><code>scope</code> required; adds <code>status</code> (required), <code>raised_as_question</code>, <code>identity_key</code>, <code>identity_rule_version</code>, <code>derived_from_statements</code> (by reference). <code>negated</code> comes from SEPIO.</td></tr>
-        <tr><td>One <code>…Proposition</code> per group</td><td><code>EcoProposition</code></td><td class="wrap">subject/predicate/object constrained as for their statements (not required), plus the group's identity extras. <code>ImplementationProposition</code> is the project record, about a <code>proj:</code> individual.</td></tr>
+        <tr><td><code>CausalProposition</code>, <code>InteractionProposition</code></td><td><code>EcoProposition</code></td><td class="wrap">subject/predicate/object constrained as for their statements.</td></tr>
         <tr><td><code>NodeDefinition</code>, <code>TemplateFiller</code></td><td>(new)</td><td class="wrap"><code>node</code> (identifier, → <code>CausalNode</code>), <code>template</code>, <code>fillers</code> (<code>var</code>, <code>value</code>, optional <code>label</code>); optional refinements <code>depth</code>, <code>season</code>.</td></tr>
-        <tr><td><code>StrategyDefinition</code>, <code>StrategyComponent</code>, <code>Recurrence</code></td><td><code>NodeDefinition</code>, (new), (new)</td><td class="wrap">At least two ordered <code>components</code> (<code>action</code>, <code>step</code>, <code>lag</code>, <code>repeat</code>, <code>role</code>, <code>optional</code>); derived <code>canonical_node</code>, <code>identity_key</code>, <code>replaces</code>.</td></tr>
-        <tr><td><code>SiteDefinition</code></td><td><code>NodeDefinition</code></td><td class="wrap"><code>label</code>, <code>geometry</code>, <code>geometry_precision</code> (required), <code>area</code>, <code>ecosystem_type</code>, <code>jurisdiction</code>, <code>tenure</code>, <code>care</code>.</td></tr>
-        <tr><td><code>Quantity</code>, <code>QuantityRange</code>, <code>ScaledValue</code>, <code>CurvePoint</code>, <code>Count</code>, <code>Period</code></td><td>(new)</td><td class="wrap">Shared value types. Units are CURIEs; scales are SKOS schemes; dates are ISO 8601 strings.</td></tr>
-        <tr><td><code>EcoEvidenceLine</code></td><td>SEPIO <code>EvidenceLine</code></td><td class="wrap"><code>targetProposition</code> → <code>EcoProposition</code> by reference; <code>directionOfEvidenceProvided</code> required enum; <code>strengthOfEvidenceProvided</code> enum; <code>contributions</code>. Adds <code>evidence_type</code> (required), <code>evidence_object</code>, <code>evidence_item_refs</code> (uriorcurie, multivalued).</td></tr>
-        <tr><td><code>EcoAgent</code>, <code>EcoContribution</code>, <code>EcoRecordMetadata</code></td><td>SEPIO <code>Agent</code>, <code>Contribution</code>, <code>RecordMetadata</code></td><td class="wrap">Agent: identifier id, <code>agent_kind</code>. Contribution: <code>contributor</code> → <code>EcoAgent</code> by reference (required), <code>role</code> (required). RecordMetadata: <code>contributions</code> typed.</td></tr>
+        <tr><td><code>QuantityRange</code>, <code>Period</code></td><td>(new)</td><td class="wrap">Core value types (intervals with CURIE units; ISO 8601 calendar periods). Additional value types (<code>Quantity</code>, <code>ScaledValue</code>, <code>CurvePoint</code>, <code>Count</code>) live in <code>warp_values.yaml</code>.</td></tr>
+        <tr><td><code>EcoEvidenceLine</code></td><td>SEPIO <code>EvidenceLine</code></td><td class="wrap"><code>targetProposition</code> → <code>EcoProposition</code> by reference; <code>directionOfEvidenceProvided</code> required enum; <code>strengthOfEvidenceProvided</code> enum; <code>contributions</code>. Adds <code>evidence_type</code> (required), <code>evidence_object</code>, <code>evidence_item_refs</code> (uriorcurie, multivalued), <code>appraisal_refs</code>.</td></tr>
+        <tr><td><code>EcoAgent</code>, <code>EcoContribution</code>, <code>EcoRecordMetadata</code></td><td>SEPIO <code>Agent</code>, <code>Contribution</code>, <code>RecordMetadata</code></td><td class="wrap">Agent: identifier id, <code>agent_kind</code>. Contribution: <code>contributor</code> → <code>EcoAgent</code> by reference (required), <code>role</code> (required). RecordMetadata: <code>contributions</code> typed, plus <code>annotation_confidence</code>, <code>annotation_notes</code>, <code>review_flags</code>.</td></tr>
         <tr><td><code>EcoStudy</code>, <code>StudyLink</code>, <code>StudyAppraisal</code>, <code>CriterionJudgement</code>, <code>FindingOverride</code>, <code>QuestionAnswer</code>, <code>AppraisalScheme</code>, <code>SchemeCriterion</code>, <code>SchemeQuestion</code></td><td>SEPIO <code>InformationEntity</code> (study, appraisal), (new)</td><td class="wrap">Critical appraisal (<code>docs/appraisal.md</code>): information records, not a predicate group, in every profile's core. Studies hold six design facts and derived <code>study_design</code>, <code>canonical_study</code>; appraisals a rating, reason and derived proposal per criterion, finding ratings for criteria 5 to 7, <code>overall_rating</code> and <code>suggested_overall</code>. <code>informationQuality</code> only at export. Slots with clashing names have their own <code>slot_uri</code> (<code>warp:bias_rating</code>, <code>warp:appraisal_criterion</code>, ...).</td></tr>
         <tr><td><code>EcoStudyResult</code>, <code>EcoDocument</code>, <code>EcoDataItem</code>, <code>EcoDataSet</code>, <code>EcoCoding</code></td><td>SEPIO <code>StudyResult</code>, <code>Document</code>, <code>DataItem</code>, <code>DataSet</code>, <code>Coding</code></td><td class="wrap">Identifier ids so evidence lines can point at them, and WARP IRIs for SEPIO's slots. StudyResult: <code>focus</code> → <code>CausalNode</code>, <code>stated_goal</code>.</td></tr>
       </tbody>
     </table></div>
+    <p class="muted"><small>Classes for the five parked extension groups live in <code>src/warp/schema/extensions/</code> (<a href="#extensions">below</a>).</small></p>
   </section>
 
   <section id="refs">
@@ -354,14 +343,11 @@ default_range: string</pre>
 
   <section id="derive">
     <h2>Derivation algorithm</h2>
-    <p><code>make derive</code> runs five scripts per set, each <code>IN OUT</code>, then one across sets. The two appraisal passes come last and depend on no proposition:</p>
+    <p>Core <code>make derive</code> runs three scripts per set, each <code>IN OUT</code> (parked extensions add <code>derive_strategies.py</code>, <code>derive_projects.py</code>, and <code>transfer_costs.py</code> in <code>make extensions</code>):</p>
     <ol>
-      <li><code>derive_strategies.py</code> (<code>warp-strategy-identity/1</code>): flattens one level of nesting, keys each strategy on the sorted (step, action) pairs of its required parts, mints <code>node:strategy-&lt;hash&gt;</code>, records it as the definition's <code>canonical_node</code>, and rewrites references to local strategy ids. A canonical id that moves is kept in <code>replaces</code>.</li>
-      <li><code>derive_projects.py</code> (<code>warp-impl-identity/1</code>): clusters implementation statements by shared external id, or same subject, same site and overlapping periods (union-find), and writes one project record and <code>proj:</code> node per cluster so criteria propositions can name them.</li>
-      <li><code>derive_propositions.py</code> (<code>warp-prop-identity/5</code>): propositions for every registered group not derived by another script. Below.</li>
+      <li><code>derive_propositions.py</code> (<code>warp-prop-identity/5</code>): propositions for every registered group not derived by another script (<code>causal</code> and <code>interaction</code> in core WARP). Below.</li>
       <li><code>derive_studies.py</code> (<code>warp-study-design/1</code>, <code>warp-study-identity/1</code>): each study's design from three facts; canonical studies from <code>same_study</code> links (the group formed first keeps its id; <code>canonical_study</code>, <code>merged_studies</code>).</li>
       <li><code>derive_appraisals.py --schemes</code> (<code>warp-design-prefill/1</code>, <code>warp-ceecat-0.3/1</code>, <code>warp-appraisal-overall/1</code>): <code>proposed_rating</code>, <code>proposed_by</code> and <code>proposal_basis</code> beside each rating, from Level 2 answers or else the design facts; <code>suggested_overall</code> for the study and each finding. Never changes a rating. Rules in <code>appraisal_lib.py</code>.</li>
-      <li><code>transfer_costs.py</code>: explicit cost transfers under a versioned rule in <code>config/cost_transfer/</code>, to <code>examples/cost_statements.transferred.yaml</code>.</li>
     </ol>
     <h3>Identity key and id</h3>
 <pre>identity_key = "|".join([group, subject, predicate, object,
@@ -430,9 +416,7 @@ text = prefix + lowercase_first_char(text)  + "."</pre>
       <tbody>
         <tr><td><code>check_refs.py</code></td><td>validate</td><td>Every non-inlined reference resolves to a record in the files given, schema-driven.</td></tr>
         <tr><td><code>check_values.py</code></td><td>check</td><td class="wrap">Undeclared prefixes, bare tokens in CURIE slots, placeholders under real ontology prefixes, non-numeric OBO ids, per-slot allowed prefixes, <code>QuantityRange</code> order, scale and concept registration, ISO 8601 periods.</td></tr>
-        <tr><td><code>check_tolerance.py</code></td><td>validate</td><td>The object's kind per tolerance predicate; response curves (x increasing, suitability in [0, 1]).</td></tr>
-        <tr><td><code>check_cost.py</code></td><td>validate</td><td>Per-predicate cost rules: amount or effort, scale and phase; totals list their categories; price years; transfers; <code>covers_roles</code>.</td></tr>
-        <tr><td><code>check_sites.py</code></td><td>validate</td><td class="wrap">Site ids under <code>wsite:</code>; withheld precision means no geometry; GeoJSON parses; private/indigenous tenure requires <code>care</code>; implementation objects are sites; criteria statements' subject, concept and criteria set agree.</td></tr>
+        <tr><td><code>check_tolerance.py</code>, <code>check_cost.py</code>, <code>check_sites.py</code></td><td>extensions</td><td class="wrap">Extension-specific checks run during <code>make extensions</code> (tolerance object kinds and response curves; per-predicate cost rules; site geometry/CARE, implementation objects, and criteria verdicts).</td></tr>
         <tr><td><code>check_appraisals.py</code></td><td>validate</td><td class="wrap">Scheme applies to the study's evidence types (never Indigenous knowledge, practitioner or expert evidence); every criterion rated once with a reason; a reason for every departure from a proposal; Level 2 answers follow the question conditions; finding ratings for criteria 5 to 7 only; consensus reconciles two independent appraisals; appraiser not an author; canonical studies only; no written <code>informationQuality</code>. Warns on stale appraisals and possible double counting. <code>build_scheme.py --check</code> runs beside it.</td></tr>
         <tr><td><code>check_owl.py</code></td><td>validate</td><td class="wrap">One kind per IRI across every generated Turtle file; no <code>xsd:date</code>; no relative IRIs, placeholders or SEPIO placeholder IRIs in data; no exported sentinels; every predicate declared; no abstract predicate asserted.</td></tr>
       </tbody>
@@ -500,7 +484,7 @@ Restriction     := property CURIE  some  ClassExpression</pre>
 <pre>scripts/update_upstream.sh [SEPIO_REF] [CAMO_REF]   <span class="c"># branch, tag or commit; default main</span>
 make validate check lint gen</pre>
     <p>The script clones both repos to a temp dir, checks out the refs, copies the schema files and SEPIO's LICENSE, and rewrites <code>UPSTREAM.md</code> with the resolved SHAs and date. Then review the diff in <code>upstream/</code> and look for renamed slots or enum values the profile narrows or references. CAMO is treated exactly like SEPIO, even though it's maintained in-house: profile needs from CAMO become visible, explicit upstream changes.</p>
-    <p>A real fork of SEPIO is only for preparing pull requests upstream, never for carrying EcoWeaver changes.</p>
+    <p>A real fork of SEPIO is only for preparing pull requests upstream, never for carrying WARP profile changes.</p>
   </section>
 
   <section id="generated">
@@ -526,10 +510,32 @@ make validate check lint gen</pre>
       <li><strong>The projection gate</strong> (<code>project_owl.py</code>): universal scope, not negated, every statement observed, a supporting synthesis assessment. Group projections are in its <code>PROJECTIONS</code> dict; no entry means the group projects nothing. Causal, interaction and tolerance's <code>has_habitat</code> project existential subsumption with a <code>warp:derived_from</code> annotation. On the examples nothing passes, by design.</li>
       <li><strong>One IRI, one kind.</strong> If a new slot name already exists with a different kind of value (literal vs IRI), give it its own <code>slot_uri</code>, or <code>check_owl.py</code> will report the IRI as two kinds. Sentinel values are listed once, in <code>SENTINELS</code> in <code>clean_owl.py</code>.</li>
     </ul>
-    <h3>Profiles and parked extensions</h3>
-    <p>Core WARP (<code>warp.yaml</code>) contains the shared core, critical appraisal, and the <code>causal</code> and <code>interaction</code> predicate groups. A profile is core WARP restricted to a subset of its groups (currently <code>causal</code>, 31 of 34 classes), declared in <code>config/profiles.yaml</code> and generated by <code>subset_schema.py</code> into <code>project/profiles/warp_&lt;name&gt;.yaml</code> plus a relations file without the other groups' predicates. The closure keeps the shared core and anything a kept element refers to (ranges, including inside <code>any_of</code> and rules; <code>is_a</code>; mixins; class slots; <code>slot_usage</code> keys). Imports are rewritten to the vendored upstreams; no IRI changes, so a profile is a strict subset of <code>warp.yaml</code>. <code>build_profile.py</code> runs the core pipeline with <code>--schema</code> and fails if a set's derived records differ from the full build's.</p>
-    <p>The temporarily parked predicate groups (<code>recommendation</code>, <code>tolerance</code>, <code>cost</code>, <code>implementation</code>, <code>criteria</code>, plus <code>strategies</code> and <code>values</code>) live as modular LinkML schemas under <code>src/warp/schema/extensions/</code> (composed in <code>warp_full.yaml</code> via <code>StatementSet</code> mixins), with OWL relations under <code>src/warp/owl/extensions/</code>, examples under <code>extensions/examples/</code>, and tests under <code>extensions/tests/</code>. Run <code>make extensions</code> or <code>python scripts/build.py extensions</code> to build, validate, and test them into <code>build/extensions/</code>.</p>
+    <h3>Profiles</h3>
+    <p>Core WARP (<code>warp.yaml</code>) contains the shared core, critical appraisal, and the <strong>causal</strong> and <strong>interaction</strong> predicate groups. A profile is core WARP restricted to a subset of its groups (currently <code>causal</code>, 31 of 34 classes), declared in <code>config/profiles.yaml</code> and generated by <code>subset_schema.py</code> into <code>project/profiles/warp_&lt;name&gt;.yaml</code> plus a relations file without the other groups' predicates. The closure keeps the shared core and anything a kept element refers to (ranges, including inside <code>any_of</code> and rules; <code>is_a</code>; mixins; class slots; <code>slot_usage</code> keys). Imports are rewritten to the vendored upstreams; no IRI changes, so a profile is a strict subset of <code>warp.yaml</code>. <code>build_profile.py</code> runs the core pipeline with <code>--schema</code> and fails if a set's derived records differ from the full build's.</p>
     <p>Core reports are findings, not validation errors: <code>statements.md</code>, <code>projection.md</code>, <code>appraisals.md</code> (work queue, ratings, Cohen's kappa, departures, calibration), and <code>terminology.md</code>, all in <code>project/reports/</code>.</p>
+  </section>
+
+  <section id="extensions">
+    <h2>Parked extensions and design proposals</h2>
+    <p>Five additional predicate groups and their supporting modules are temporarily parked outside core <code>warp.yaml</code> so core WARP can stabilize on <strong>causal</strong> and <strong>interaction</strong> first.</p>
+    <details class="advanced-block">
+      <summary>Parked extension modules (<code>src/warp/schema/extensions/</code>, <code>make extensions</code>)</summary>
+      <ul>
+        <li><strong>Modules:</strong> <code>warp_values.yaml</code>, <code>warp_strategies.yaml</code>, <code>warp_recommendation.yaml</code>, <code>warp_tolerance.yaml</code>, <code>warp_cost.yaml</code>, <code>warp_implementation.yaml</code>, <code>warp_criteria.yaml</code>, composed via <code>StatementSet</code> mixins in <code>warp_full.yaml</code> without changing any WARP IRI.</li>
+        <li><strong>OWL relations:</strong> <code>src/warp/owl/extensions/warp-relations-extensions.ttl</code> and <code>warp-relations-full.ttl</code>.</li>
+        <li><strong>Examples &amp; tests:</strong> <code>extensions/examples/</code> and <code>extensions/tests/</code>; cost transfer rules in <code>config/cost_transfer/</code>.</li>
+        <li><strong>Build:</strong> <code>make extensions</code> or <code>python scripts/build.py extensions --require-robot</code> runs the five-pass derivation (<code>derive_strategies.py</code> → <code>derive_projects.py</code> → <code>derive_propositions.py</code> → <code>derive_studies.py</code> → <code>derive_appraisals.py</code> + <code>transfer_costs.py</code>), validates, checks OWL EL/DL, and runs <code>extensions/tests/</code> into <code>build/extensions/</code> (not committed).</li>
+      </ul>
+    </details>
+    <details class="advanced-block">
+      <summary>Historical design proposals and slot reference (<code>docs/proposals/</code>)</summary>
+      <ul>
+        <li><a href="../proposals/warp-proposals-0.4.html"><code>warp-proposals-0.4.html</code></a> — original proposal round for extension groups and node shapes</li>
+        <li><a href="../proposals/warp-0.4-dev-guide.md"><code>warp-0.4-dev-guide.md</code></a> — build guide and early design decisions (Q/D/R codes)</li>
+        <li><a href="../proposals/warp-0.4-reference.html"><code>warp-0.4-reference.html</code></a> — early slot and enum reference</li>
+        <li><a href="../proposals/warp-0.8-appraisal.md"><code>warp-0.8-appraisal.md</code></a> — critical appraisal design record (0.8.0)</li>
+      </ul>
+    </details>
   </section>
 
   <section id="extend">
@@ -621,6 +627,6 @@ make validate check lint gen</pre>
   <section id="backlog"><h2>Release and handoff work</h2><p>Use <a href="../release-checklist.md">the release checklist</a>, <a href="../../TODOS.md">remaining TODOs</a>, <a href="../decisions.md">open decisions</a> and <a href="../handoffs.md">handoff packets</a>. WARP succeeds CAMO; CAMO refactors and dataset migration are retired. Current provenance fields, candidate reports and policy-driven output prototypes are described in <a href="../execution-guide.md">the execution guide</a>.</p></section>
 </main>
 </div>
-<footer>WARP 0.8.1 · <a href="camo.html">CAMO annotators</a> · Mechanic guide · <a href="basic.html">Contributor</a> · <a href="advanced.html">Advanced</a> · <a href="schema-map.html">Schema map</a></footer>
+<footer>WARP 0.8.1 · <a href="camo.html">CAMO annotators</a> · Mechanic guide · <a href="basic.html">Basics</a> · <a href="nodes.html">Node types</a> · <a href="advanced.html">Advanced</a> · <a href="schema-map.html">Schema map</a></footer>
 </body>
 </html>

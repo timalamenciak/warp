@@ -4,7 +4,9 @@ A **node template** is a fillable shape for the things statements are about, for
 example *the ⟨quality⟩ of ⟨process⟩ of a population of ⟨taxon⟩*. Each time
 someone fills a template (rate, population growth, *Alliaria petiolata*), the
 result is one OWL class with a generated label, definition and logical
-definition.
+definition. For a browsable HTML catalog of all 22 DOSDP node templates with
+human-understandable names and RDF/OWL translations, see
+[docs/html/nodes.html](html/nodes.html).
 
 You write templates once, in LinkML-validated YAML. Everything else is
 generated:
@@ -220,8 +222,9 @@ annotations.
 
 ## 6. Use the patterns in an ODK repository (optional)
 
-The patterns and fill tables follow the ODK conventions, so an ODK repository
-(ELMO, or a future EcoWeaver nodes ontology) can build the classes itself:
+The patterns and fill tables follow the ODK conventions, so any ODK repository
+(ELMO, or an organization's own nodes ontology — for example, one built for
+EcoWeaver) can build the classes itself:
 
 1. Copy `patterns/<id>.yaml` to `src/patterns/dosdp-patterns/`. (Once the
    patterns are published at their `pattern_iri`, you can instead list the
@@ -247,15 +250,17 @@ To run dosdp-tools outside ODK, `make owl-dosdp DOSDP_TOOLS=/path/to/dosdp-tools
   contested ones (for example, BFO's treatment of characteristics of
   processes as process profiles).
 
-## 8. Templates that are not class expressions
+## 8. Templates that are not class expressions (parked extensions & refinements)
 
-Every template above is a `class_expression` template, the default: a
-fillable shape compiled to a DOSDP pattern and an OWL equivalent-class axiom.
-A template can also say `kind: composite` or `kind: particular`. Neither has
-vars or an `equivalent_to`, neither gets a DOSDP pattern (`make patterns`
-reports them as skipped), and each is filled in its own `StatementSet` list
-rather than in `node_definitions`, because a node definitions list has no type
-designator to tell them apart.
+Every template above is a `class_expression` template, the default in core WARP:
+a fillable shape compiled to a DOSDP pattern and an OWL equivalent-class axiom.
+The optional parked extension modules (`src/warp/schema/extensions/`) also use
+two templates with `kind: composite` (`management_strategy`) and
+`kind: particular` (`site`). Neither has vars or an `equivalent_to`, neither
+gets a DOSDP pattern (`make patterns` reports them as skipped), and each is
+filled in its own extension `StatementSet` list rather than in
+`node_definitions`, because a node definitions list has no type designator to
+tell them apart.
 
 | kind | Template | Filled in | OWL from |
 |---|---|---|---|
@@ -328,7 +333,7 @@ old ID in the definition's `replaces`; `expand_nodes.py` writes the old IRI as
 because a published class IRI that silently moves is worse than one that is
 formally retired.
 
-Worked example: `examples/strategy_statements.yaml`.
+Worked example (parked extension): `extensions/examples/strategy_statements.yaml`.
 
 ### Refinements: depth and season
 

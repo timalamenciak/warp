@@ -142,9 +142,9 @@ enums:
   AssessmentMethodEnum:
     implements:
     - owl:NamedIndividual
-    description: 'How a verdict was reached. rule_applied: EcoWeaver applying a criteria set to data (a
-      SHACL or SPARQL rule); such a verdict enters as a claim by EcoWeaver like any other, never as an
-      axiom.'
+    description: 'How a verdict was reached. rule_applied: an automated pipeline applying a criteria set
+      to data (a SHACL or SPARQL rule); such a verdict enters as a statement by that pipeline like any
+      other, never as an axiom.'
     permissible_values:
       field_assessment: null
       remote_sensing: null

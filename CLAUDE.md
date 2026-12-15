@@ -1,9 +1,14 @@
 # CLAUDE.md
 
 Working notes for anyone (person or Claude Code session) changing WARP. Read
-this before touching the schema, a script or an example. The design record is
-in `docs/proposals/`: the build guide and its decisions
-(`warp-0.4-dev-guide.md`), the reference for every slot and enum
+this before touching the schema, a script or an example. WARP is an open
+ecological knowledge schema usable across multiple independent knowledge graph
+instances (from private internal organizational stores to public graphs such as
+EcoWeaver, which lives in a separate repository); never add EcoWeaver
+data-submission workflows to this repo. Core WARP focuses on **causal** and
+**interaction** statements. The historical design record is in
+`docs/proposals/` (for advanced users/maintainers): the build guide and its
+decisions (`warp-0.4-dev-guide.md`), the reference for every slot and enum
 (`warp-0.4-reference.html`) and the proposals themselves
 (`warp-proposals-0.4.html`); "0.4" names the proposal round, not a release.
 Critical appraisal (0.8.0) has its own record,
@@ -142,9 +147,10 @@ people with `status: open_question` keep their IDs.
 ### Claimant
 
 There is no `claimant` slot. The claimant is the `contributor` of the
-statement's `EcoContribution` with `role: author`. The EcoWeaver synthesis
-pipeline, as claimant of `SynthesisAssessment`s, is the agent
-`warp:agent/ecoweaver-synthesis` (`agent_kind: synthesis_pipeline`).
+statement's `EcoContribution` with `role: author`. For `SynthesisAssessment`s,
+the claimant is whichever review team or synthesis pipeline (`agent_kind:
+synthesis_pipeline`) produced the assessment (the illustrative examples use
+`warp:agent/ecoweaver-synthesis`).
 
 ### Types of `temporal_extent` and `ecosystem_context`
 

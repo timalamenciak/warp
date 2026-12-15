@@ -1726,7 +1726,7 @@
                             "type": "null"
                         }
                     ],
-                    "description": "Provenance of this record: who annotated it in EcoWeaver and when (role annotator, dateRecordCreated)."
+                    "description": "Provenance of this record: who annotated it and when (role annotator, dateRecordCreated)."
                 },
                 "reportedIn": {
                     "description": "The source documents the statement was reported in, by id.",
@@ -4378,7 +4378,7 @@
                 },
                 "evidence_object": {
                     "$ref": "#/$defs/EvidenceObjectEnum",
-                    "description": "Whether the evidence bears on correlation (difference-making), mechanism (production), or both (Russo-Williamson). EcoWeaver extension to SEPIO; candidate for an upstream contribution."
+                    "description": "Whether the evidence bears on correlation (difference-making), mechanism (production), or both (Russo-Williamson). WARP extension to SEPIO; candidate for an upstream contribution."
                 },
                 "evidence_type": {
                     "$ref": "#/$defs/WarpEvidenceTypeEnum",
@@ -5007,7 +5007,7 @@
                             "type": "null"
                         }
                     ],
-                    "description": "Provenance of this record: who annotated it in EcoWeaver and when (role annotator, dateRecordCreated)."
+                    "description": "Provenance of this record: who annotated it and when (role annotator, dateRecordCreated)."
                 },
                 "reportedIn": {
                     "description": "The source documents the statement was reported in, by id.",
@@ -7433,7 +7433,7 @@
                             "type": "null"
                         }
                     ],
-                    "description": "Provenance of this record: who annotated it in EcoWeaver and when (role annotator, dateRecordCreated)."
+                    "description": "Provenance of this record: who annotated it and when (role annotator, dateRecordCreated)."
                 },
                 "reportedIn": {
                     "description": "The source documents the statement was reported in, by id.",
@@ -10470,7 +10470,7 @@
                             "type": "null"
                         }
                     ],
-                    "description": "Provenance of this record: who annotated it in EcoWeaver and when (role annotator, dateRecordCreated)."
+                    "description": "Provenance of this record: who annotated it and when (role annotator, dateRecordCreated)."
                 },
                 "reportedIn": {
                     "description": "The source documents the statement was reported in, by id.",

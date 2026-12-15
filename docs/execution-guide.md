@@ -1,9 +1,12 @@
 # Working with the existing WARP model
 
-Operational guide to building, merging, validating and exporting WARP datasets.
-WARP succeeds CAMO; the pinned CAMO definitions are an implementation
-dependency, not a dataset migration requirement. No CAMO import script is
-provided.
+Operational guide to building, merging, validating and exporting WARP datasets
+for any ecological knowledge graph instance (whether an organization's private
+internal store or a shared public graph). Core WARP centers on **causal** and
+**interaction** statements; optional parked extensions are built separately
+with `make extensions`. WARP succeeds CAMO; the pinned CAMO definitions are an
+implementation dependency, not a dataset migration requirement. No CAMO import
+script is provided.
 
 ## Build and merge
 
@@ -17,16 +20,18 @@ This runs the Makefile's generators, validation, reports, profiles and tests.
 ROBOT must be installed for the required EL and DL checks; Windows launchers
 with an adjacent JAR are supported. `make all` remains the canonical check.
 
-For a combined dataset, merge **authored** inputs first:
+For a combined core dataset (`causal` + `interaction` + appraisal), merge
+**authored** inputs first and run the three core derivation passes:
 
 ```powershell
 python scripts/merge_statements.py a.yaml b.yaml --id warp:set/combined --out build/combined.yaml
-python scripts/derive_strategies.py build/combined.yaml build/combined.derived.yaml
-python scripts/derive_projects.py build/combined.derived.yaml build/combined.derived.yaml
-python scripts/derive_propositions.py build/combined.derived.yaml build/combined.derived.yaml
+python scripts/derive_propositions.py build/combined.yaml build/combined.derived.yaml
 python scripts/derive_studies.py build/combined.derived.yaml build/combined.derived.yaml
 python scripts/derive_appraisals.py build/combined.derived.yaml build/combined.derived.yaml --schemes vocab/appraisal/ceecat-0.3.yaml
 ```
+
+If you are using the optional parked extension modules (`warp_full.yaml`), run
+`derive_strategies.py` and `derive_projects.py` before `derive_propositions.py`.
 
 Identical repeated records are deduplicated; conflicting IDs or node definitions
 fail with their source locations. Container IDs are replaced by the requested

@@ -8,15 +8,17 @@ changed is in [CHANGELOG.md](CHANGELOG.md). Longer-term work is in
 
 ## 1. Decide
 
-- [ ] Go through [docs/decisions.md](docs/decisions.md): 22 rows, each with a
-      recommendation. Answer "accept all", or name the ones to change. D1 is
-      the only recommendation that changes the schema.
+- [ ] Go through [docs/decisions.md](docs/decisions.md): 7 core rows (shared
+      core, `causal`, and `interaction` — none require schema changes), plus 15
+      rows for proposed/parked extensions. Answer "accept all", or name the ones
+      to change. D1 (in the parked cost extension) is the only recommendation
+      that changes a schema.
 
 ## 2. Review
 
 - [ ] Read [docs/html/basic.html](docs/html/basic.html) as a newcomer. It is the
-      page the public will see. Check the plain-language scope labels,
-      especially "sometimes" for contingent.
+      plain-language entry point to the WARP schema. Check the plain-language
+      scope labels, especially "sometimes" for contingent.
 - [ ] Read the sentences in
       [project/reports/statements.md](project/reports/statements.md), ideally with
       a reviewer. Are the clause order, the past tense for single cases, and the
@@ -39,9 +41,11 @@ Packets are ready in [docs/handoffs.md](docs/handoffs.md). Nothing has been sent
 
 ## 4. Work with people
 
-- [ ] Knowledge holders: private intake, consent, attribution, territories, and
-      the wording on Indigenous knowledge (packet 5). Blocks any community
-      knowledge entering WARP.
+- [ ] Knowledge holders: CARE metadata guidance (consent references, attribution
+      and identity options, naming territories in `place`, wording on Indigenous
+      knowledge in `docs/appraisal.md`, and whether ECO should have an Indigenous
+      knowledge term; packet 5). Individual KG instances govern their own intake
+      and access controls.
 - [ ] Loom: fill the new fields and settle the annotation workflow (packet 6).
 - [ ] Appraisal pilot: two people appraise 10 to 20 restoration papers at
       Level 1, starting with Murphy 2005. This is also the calibration set for

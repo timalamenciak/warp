@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WARP Documentation</title>
-<meta name="description" content="Documentation for WARP (Weaving Assertions, Reasons and Provenance), EcoWeaver's schema for sourced, scoped ecological statements, at three levels of depth.">
+<meta name="description" content="Documentation for WARP (Weaving Assertions, Reasons and Provenance), an open schema for sourced, scoped ecological statements across private and public knowledge graphs.">
 <link rel="stylesheet" href="warp-docs.css">
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
   <a class="brand" href="index.html"><span>WARP</span> docs</a>
   <nav class="levels" aria-label="Documentation level">
-    <a class="l-basic" href="basic.html">Contributor</a>
+    <a class="l-basic" href="basic.html">Basics</a>
     <a class="l-camo" href="camo.html">CAMO annotators</a>
+    <a class="l-nodes" href="nodes.html">Node types</a>
     <a class="l-advanced" href="advanced.html">Advanced</a>
     <a class="l-mechanic" href="mechanic.html">Mechanic</a>
     <a class="l-map" href="schema-map.html">Schema map</a>
@@ -22,47 +23,58 @@
 <div class="single">
 <main>
   <h1>WARP: Weaving Assertions, Reasons and Provenance</h1>
-  <p class="lede">WARP is EcoWeaver's schema for recording <strong>who said what</strong> about an ecological relationship, <strong>how broadly</strong> they meant it, and <strong>what backs it up</strong>. These pages explain it at three depths, plus a bridge for CAMO annotators and an interactive schema map. Pick the one that matches what you want to do.</p>
+  <p class="lede">WARP is an open schema for recording <strong>who said what</strong> about an ecological relationship, <strong>how broadly</strong> they meant it, and <strong>what backs it up</strong>. Any organization, research team, or community can use WARP to build its own ecological knowledge graph — from a private internal knowledge base that is never shared publicly, to a shared public knowledge graph such as EcoWeaver (maintained in its own repository).</p>
+
+  <div class="callout note">
+    <strong class="t">Two core predicate types: causal and interaction</strong>
+    Core WARP centers on two kinds of ecological statement: <strong>causal</strong> statements (how one ecological variable, management action, or stressor affects another) and <strong>interaction</strong> statements (how organisms of one population interact with organisms of another, such as predation, pollination, or parasitism).
+  </div>
 
   <div class="cards">
     <a class="card basic" href="basic.html">
-      <span class="eyebrow basic">Contributor</span>
-      <h3>I want to suggest a statement or a question</h3>
-      <p>You've read a paper, seen something in the field, or hold knowledge about how an ecosystem works, and you want it in EcoWeaver. No schema, no code: what to write in an issue, and why we ask for it.</p>
-      <p class="go">Suggesting a statement →</p>
+      <span class="eyebrow basic">Basics</span>
+      <h3>I want to understand what WARP records</h3>
+      <p>A plain-language introduction to WARP statements, causal and interaction relationships, scope, evidence, open questions, and CARE metadata. No schema or code required.</p>
+      <p class="go">Read the basics →</p>
     </a>
     <a class="card camo" href="camo.html">
       <span class="eyebrow camo">CAMO annotators</span>
       <h3>I annotate with the Causal Mosaic</h3>
-      <p>You know <code>CausalEdge</code> well. What carries over unchanged, what moves (scope, evidence lines, author vs annotator), what's new, and the habits to change, with one edge translated field by field.</p>
+      <p>You know <code>CausalEdge</code> well. What carries over unchanged, what moves (scope, evidence lines, author vs annotator), what's new (including interaction statements), and the habits to change.</p>
       <p class="go">From CAMO to WARP →</p>
+    </a>
+    <a class="card nodes" href="nodes.html">
+      <span class="eyebrow nodes">Node types</span>
+      <h3>What kinds of nodes can statements connect?</h3>
+      <p>A searchable catalog of all 22 DOSDP node templates supported by WARP — showing each human-understandable node name, its ontology variables, and its exact RDF/OWL 2 EL translation.</p>
+      <p class="go">Browse node types →</p>
     </a>
     <a class="card advanced" href="advanced.html">
       <span class="eyebrow advanced">Advanced user</span>
       <h3>I want to understand how WARP models knowledge</h3>
-      <p>Statements, propositions, scope, node templates, core (causal and interaction) and parked extension predicate groups, evidence lines, study appraisal, synthesis assessments and the RDF and OWL output, explained in full. You can write suggestions in WARP's own format, but you won't build the database.</p>
+      <p>Statements, propositions, scope, node templates, core predicate groups (causal and interaction), evidence lines, study appraisal, synthesis assessments, RDF/OWL output, and optional proposed extensions.</p>
       <p class="go">How WARP works →</p>
     </a>
     <a class="card mechanic" href="mechanic.html">
       <span class="eyebrow mechanic">Mechanic</span>
-      <h3>I maintain the schema and build the database</h3>
-      <p>The LinkML profile, vendored upstreams, the predicate-group registry, the derivation rules, node templates to DOSDP and OWL, RDF export and the projection gate, the checks and reports, and the whole build.</p>
+      <h3>I maintain the schema or run a WARP pipeline</h3>
+      <p>The LinkML profile, vendored upstreams, the predicate-group registry, derivation rules, node templates to DOSDP and OWL, RDF export and the projection gate, checks, and building a WARP knowledge graph.</p>
       <p class="go">Schema internals and build →</p>
     </a>
     <a class="card map" href="schema-map.html">
       <span class="eyebrow map">Interactive map</span>
       <h3>I want to explore every class and field visually</h3>
-      <p>An interactive diagram of core WARP's classes, relationships, causal and interaction predicate groups, value lists and open design decisions, read directly from <code>warp.yaml</code> (with pointers to the five parked extension modules).</p>
+      <p>An interactive diagram of core WARP's classes, relationships, causal and interaction predicate groups, value lists and open core decisions, read directly from <code>warp.yaml</code>.</p>
       <p class="go">Explore the schema map →</p>
     </a>
   </div>
 
   <h2>The idea in one paragraph</h2>
-  <p>A <strong>statement</strong> is who said it, plus <em>subject → predicate → object</em>, plus what backs it. People record statements. Statements that say the same thing are grouped automatically into a shared <strong>proposition</strong>. Evidence for and against a proposition is organized into <strong>evidence lines</strong>, and a <strong>synthesis assessment</strong> is itself a statement, made by EcoWeaver, whose evidence is other people's statements.</p>
+  <p>A <strong>statement</strong> is who said it, plus <em>subject → predicate → object</em>, plus what backs it. Annotators record statements in their own knowledge graph instance. Statements that say the same thing are grouped automatically into a shared <strong>proposition</strong>. Evidence for and against a proposition is organized into <strong>evidence lines</strong>, and a <strong>synthesis assessment</strong> is itself a statement, made by a review team or synthesis pipeline, whose evidence is other people's statements.</p>
 
   <div class="callout note">
     <strong class="t">Why "WARP"?</strong>
-    On a loom, the warp is the set of threads held fixed under tension; everything else is woven across it. WARP is that fixed structure for EcoWeaver: statements, propositions, evidence and scope stay the same, while node templates and predicate groups are the weft that changes with each kind of statement.
+    On a loom, the warp is the set of threads held fixed under tension; everything else is woven across it. WARP is that fixed structure for ecological knowledge graphs: statements, propositions, evidence and scope stay the same across instances, while node templates and predicate groups are the weft that changes with each kind of statement.
   </div>
 
   <p class="muted"><small>Describes WARP 0.8.1 (draft), proposition identity rule <code>warp-prop-identity/5</code>. The bloodroot and garlic mustard example used throughout is illustrative: its citation, quotes and numbers are placeholders.</small></p>

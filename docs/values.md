@@ -1,11 +1,11 @@
 # Units, counts, scales, places and dates
 
-How WARP records the values that several predicate groups share: a quantity
-and its unit, a count of things, a value on a source's own scale, the region a
-statement is about, and a date or period. The design decisions are D18 to D20
-in `docs/proposals/warp-0.4-dev-guide.md`; the rules are checked by
-`scripts/check_values.py` (`make check`). How to choose a term in general,
-and what to do when no ontology has one, is in `docs/terminology.md`.
+How WARP records the values that statements share: a quantity and its unit, a
+count of things, a value on a source's own scale, the region a statement is
+about, and a date or period. The rules are checked by `scripts/check_values.py`
+(`make check`); early design notes (D18 to D20) are archived in
+`docs/proposals/warp-0.4-dev-guide.md`. How to choose a term in general, and
+what to do when no ontology has one, is in `docs/terminology.md`.
 
 The rule behind all of it: **every value that names something is an IRI under
 a declared prefix, and nothing invented sits under a real ontology's prefix.**
@@ -91,7 +91,7 @@ Typology functional groups:
 | Says | where | what kind of system |
 | Example | `ISO3166-2:US-FL` (Florida) | `warm_temperate_forests` |
 | Range | an IRI from a place scheme | `EcosystemFunctionalGroupEnum` |
-| In identity keys | tolerance, cost | none |
+| In identity keys | none in core WARP (parked extensions: tolerance, cost) | none |
 
 A statement can be about a municipality, a watershed or a treaty area, which
 says more than a coordinate pair with an unclear radius around it. So `place`
@@ -154,15 +154,15 @@ Every prefix an example uses is declared in `warp.yaml`. WARP's own spaces:
 |---|---|---|
 | `prop:` | `…/warp/prop/` | propositions (same IRIs as `warp:prop/…`) |
 | `stmt:` | `…/warp/statement/` | statements (same as `warp:statement/…`) |
-| `doc:` | `…/warp/doc/` | documents (same as `warp:doc/…`) |
-| `org:`, `person:` | `…/warp/agent/org/`, `…/warp/agent/person/` | agents |
-| `site:` | `…/warp/site/` | sites: OWL individuals |
-| `proj:` | `…/warp/project/` | projects: OWL individuals |
-| `comp:` | `…/warp/component/` | strategy components |
-| `crit:` | `…/warp/criteria/` | criteria sets |
-| `concept:` | `…/warp/concept/` | criteria concepts (local SKOS concepts, `vocab/local/`) |
+| `wdoc:` | `…/warp/doc/` | documents (same as `warp:doc/…`) |
+| `worg:`, `wperson:` | `…/warp/agent/org/`, `…/warp/agent/person/` | agents |
+| `wsite:` | `…/warp/site/` | sites: OWL individuals (parked extension) |
+| `proj:` | `…/warp/project/` | projects: OWL individuals (parked extension) |
+| `wcomp:` | `…/warp/component/` | strategy components (parked extension) |
+| `crit:` | `…/warp/criteria/` | criteria sets (parked extension) |
+| `concept:` | `…/warp/concept/` | local SKOS concepts (`vocab/local/`) |
 | `scale:` | `…/warp/scale/` | source scales and their values |
-| `place:` | `…/warp/place/` | locally minted places (`vocab/local/places.yaml`) |
+| `wplace:` | `…/warp/place/` | locally minted places (`vocab/local/places.yaml`) |
 | `term:` | `…/warp/term/` | local OWL classes no ontology has yet (`vocab/local/`) |
 | `TODO:` | `…/warp/TODO/` | unresolved terms: refused in data |
 
@@ -173,7 +173,8 @@ their own; they use `warp:` paths: `warp:study/<document>/s<n>` (studies),
 questions are SKOS concepts under `<scheme>/criterion/…` and
 `<scheme>/question/…`).
 
-`…` is `https://w3id.org/ecoweaver`. `check_values.py`
-refuses every unresolved placeholder, under `TODO:` or under a real prefix
+`…` is `https://w3id.org/ecoweaver` (WARP's current schema namespace, usable by
+any private or public knowledge graph instance). `check_values.py` refuses
+every unresolved placeholder, under `TODO:` or under a real prefix
 (`ELMO:TODO_planting`, which in Turtle is indistinguishable from a real
 term), and a non-numeric ID under an OBO prefix.

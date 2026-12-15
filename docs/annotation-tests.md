@@ -1,11 +1,11 @@
 # Annotator's tests
 
-One question per predicate group, and one for strategies, that tells you where
-a sentence belongs. When a sentence passes two tests, record two statements and
-link them (the links are named below). Examples are illustrative; the worked
-examples in `examples/` show each in full.
+One question per predicate group that tells you where a sentence belongs. When
+a sentence passes two tests, record two statements and link them. Examples are
+illustrative; the core worked examples in `examples/` show `causal` and
+`interaction` in full.
 
-## Causal or interaction
+## Core WARP: causal or interaction
 
 **Is the source saying that a change in one thing brings a change in
 another, or that organisms of one population act on another?**
@@ -15,7 +15,17 @@ another, or that organisms of one population act on another?**
 - "Deer do not browse garlic mustard" → **interaction** (`eats`, negated),
   subject and object population nodes.
 
-## Recommendation or causal
+---
+
+## Proposed / parked extension groups (advanced)
+
+The tests below apply only when using the optional proposed extension modules
+parked under `src/warp/schema/extensions/` (examples in `extensions/examples/`).
+
+<details>
+<summary>Show annotator tests for proposed extension groups (recommendation, strategies, tolerance, cost, implementation, criteria)</summary>
+
+### Recommendation or causal
 
 **Is the source telling someone what to do, or describing what happens?**
 
@@ -28,18 +38,18 @@ When a sentence does both, record both; the guidance cites the causal
 proposition through `justified_by`. Predictions are never derived from guidance
 automatically.
 
-## Strategy or part
+### Strategy or part
 
 **Does the source report this for the actions together, or for each one?**
 
-- "Recontouring and seeding the site cost $48,000" → about the **strategy**:
+- "Recontouring and seeding the site cost \$48,000" → about the **strategy**:
   the subject is the strategy node.
-- "Seeding added $9,000" → about **one part**: the subject is the seeding
+- "Seeding added \$9,000" → about **one part**: the subject is the seeding
   action node.
 
 Never divide a strategy-level figure among its parts.
 
-## Tolerance or causal
+### Tolerance or causal
 
 **Is the source saying under what conditions the organism can live, or what
 changes what?**
@@ -51,7 +61,7 @@ A tolerance explained by a mechanism links to the causal proposition through
 `explained_by`. `tolerates` and `intolerant_of` are recorded as stated, never
 derived from each other.
 
-## Cost or causal
+### Cost or causal
 
 **Is the source saying what an action took, or what it did?**
 
@@ -63,7 +73,7 @@ The cost statement points at the causal statements through
 `outcome_reported`. The aim goes on the source's study result
 (`stated_goal`), never on the cost.
 
-## Implementation or recommendation
+### Implementation or recommendation
 
 **Does the source say this was done, or that it should be done?**
 
@@ -74,7 +84,7 @@ The cost statement points at the causal statements through
 Scheduled work is an implementation statement with `status: planned` only if
 it is committed to a specific site.
 
-## Criteria
+### Criteria
 
 **Is someone applying a named, versioned definition to a site or project?**
 
@@ -87,3 +97,5 @@ it is committed to a specific site.
 A criteria statement always names its criteria set and the period assessed.
 A verdict about restoration work is about the project (`proj:`), not about the
 site or a record of the work.
+
+</details>

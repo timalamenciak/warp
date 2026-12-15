@@ -14,7 +14,7 @@ ecology and environmental evidence domain, with WARP's annotations as the
 worked use case. `StudyDesignEnum` and `WarpEvidenceTypeEnum` then gain
 `meaning:` IRIs.
 
-Before sending: agree terms 1 to 11 with EcoWeaver colleagues. **Term 12 must
+Before sending: agree terms 1 to 11 with WARP collaborators. **Term 12 must
 not be sent without knowledge holders** (packet 5).
 
 ### Draft terms
@@ -102,20 +102,25 @@ defaults, so they do not.
 
 ## 5. Knowledge holders
 
-Nothing is drafted on their behalf. To agree with them, in one process:
+Nothing is drafted on their behalf. WARP is a schema rather than a hosted
+intake service — each knowledge graph instance (private/internal or public)
+governs its own consent and data-sovereignty workflow. To agree with knowledge
+holders on the schema-level conventions, in one process:
 
-- the private route for offering community knowledge, who answers it, and how
-  consent is captured;
-- who decides between an ORCID, a pseudonym and no public identity;
-- who authorizes the use of restricted records in totals
-  (`authorization_reference` in a Target 2 policy);
+- whether `CareMetadata` fields (`knowledge_holders`, `community`,
+  `consent_reference`, `access_level`, `local_contexts_labels`, `protocols`)
+  capture what communities need when using WARP internally or publicly;
+- guidance on choosing between an ORCID, a pseudonym and no public identity;
+- who authorizes the use of restricted records in aggregate totals
+  (`authorization_reference` in a Target 2 output policy);
 - how a territory is named in `place`, and when a broader place is used;
 - the wording on Indigenous knowledge in `docs/appraisal.md`, section 5;
 - whether ECO should have an Indigenous knowledge term at all.
 
-Until then no private intake exists and the docs say so, no risk-of-bias
-scheme applies to Indigenous knowledge, and restricted records are left out of
-exports by default.
+Until then, no risk-of-bias scheme applies to Indigenous knowledge,
+`check_statements.py` requires `care` metadata on statements authored by
+Indigenous knowledge holders or community members, and exports leave restricted
+records out by default.
 
 ## 6. Loom
 

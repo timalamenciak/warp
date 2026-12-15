@@ -1,9 +1,10 @@
 # WARP in RDF and OWL
 
 WARP's output is RDF, and OWL wherever the content allows it. This file is the
-contract: which files are produced, what each one may be read as, and the rules
-every predicate group follows so that the seventh group is no harder to add
-than the third.
+contract for any knowledge graph built on WARP: which files are produced, what
+each one may be read as, and the rules every predicate group follows — starting
+with core WARP's two groups (**causal** and **interaction**) and extending
+consistently to any optional group.
 
 It exists because the content does not all belong in the same place. A node
 template produces a class definition a reasoner can use. A statement that
@@ -12,10 +13,11 @@ with a range nobody else agrees with, is not a class axiom in any logic — and
 asserting it as one would state something stronger than the source did. So
 WARP has two layers, and the rules below are mostly about keeping them apart.
 
-> **Status.** Every predicate group follows this contract; each has its row
-> in the register in section 8. The "state of play" table in section 9 says
-> what exists. The design decisions behind it (D11 to D20) are in
-> `docs/proposals/warp-0.4-dev-guide.md`.
+> **Status.** Core WARP (`warp.yaml`) ships **causal** and **interaction**;
+> optional proposed extension groups parked under `src/warp/schema/extensions/`
+> follow the same contract (both are recorded in section 8). The "state of play"
+> table in section 9 says what exists. For advanced users, historical design
+> decisions (D11 to D20) are archived in `docs/proposals/warp-0.4-dev-guide.md`.
 >
 > **Terminology.** The design proposals write `Claim` and `ClaimSet` where the
 > code writes `Statement` and `StatementSet`. This file follows the code.
@@ -407,6 +409,18 @@ section and record the answers in the register below.
 
 ### The register
 
+#### Core predicate groups (`warp.yaml`)
+
+| Group | Predicates | Subject → object kinds | Polarity | Projects |
+|---|---|---|---|---|
+| **causal** | WARP `WarpCausalPredicateEnum` (`warp:causes`, `warp:increases`, `warp:decreases`, `warp:inhibits`, …) | class → class | `negated`: no triple | Existential subsumption, through the gate (`inhibits` excluded from existential projection) |
+| **interaction** | RO (`RO:0002470`, `RO:0002455`, `RO:0002444`, `RO:0002437`), reused | class → class | `negated`: no triple | Existential subsumption, through the gate |
+
+#### Proposed / parked extension groups (`src/warp/schema/extensions/`, advanced)
+
+<details>
+<summary>Show RDF/OWL register for parked extension groups and management strategies</summary>
+
 Management strategies are nodes, not a group, but they follow the same
 rules: the canonical strategy node is an OWL class (`rdfs:subClassOf` planned
 process and `has part some` per required part, never `owl:equivalentClass`),
@@ -415,8 +429,6 @@ the annotation properties `warp:action` and `warp:component_of`.
 
 | Group | Predicates | Subject → object kinds | Polarity | Projects |
 |---|---|---|---|---|
-| causal | WARP `WarpCausalPredicateEnum` (`warp:causes`, `warp:increases`, `warp:decreases`, `warp:inhibits`, …) | class → class | `negated`: no triple | Existential subsumption, through the gate (`inhibits` excluded from existential projection) |
-| interaction | RO (`RO:0002470`, …), reused | class → class | `negated`: no triple | Existential subsumption, through the gate |
 | recommendation | `suggested_to` (abstract) + `recommended_to_achieve`, `advised_against_for`, `suggested_for_consideration` | class → class | `guidance`; each `GuidanceEnum` value names its sub-property (`warp_subproperty`), and each sub-property its value (`warp:selected_by`) | **Nothing**, at any scope: deontic. The causal proposition a recommendation cites may project on its own if it passes the gate |
 | tolerance | `tolerates`, `prefers`, `intolerant_of`; `RO:0002303` reused | class → class; object kind varies by predicate (`check_tolerance.py`) | none | `has_habitat` only, through the gate. Ranges, optima, class values and curves never: measurements across populations, not class axioms |
 | cost | `incurs_cost` (abstract) + `incurs_total_cost`, `incurs_labour_cost`, `incurs_capital_equipment_cost`, `incurs_consumables_cost`, `incurs_overhead_cost`; `costs_relative_to` | class → amount individual (`<statement>/predicate_qualifiers/amount`, or the first effort quantity for an effort-only costing), or class → class; checked by `check_cost.py` | the object category; each `CostCategoryEnum` value names its sub-property | **Nothing** |
@@ -446,6 +458,8 @@ its subclasses. The part relation is declared transitive and used only inside
 `some`, never in a cardinality restriction, which keeps the output in EL and
 makes the derivation's one-level flattening agree with the OWL.
 
+</details>
+
 ## 9. Checks, and the state of play
 
 `make validate` runs `check_owl.py` over every generated file, merged:
@@ -470,7 +484,7 @@ robot merge warp.owl.ttl warp-relations.ttl             | validate-profile --pro
 |---|---|
 | `nodes.ttl`, node classes in EL, with an ontology header | Built (`expand_nodes.py`) |
 | `warp.owl.ttl` | Built: `gen-owl`, then `clean_owl.py` (§9.1) |
-| `warp-relations.ttl` | Hand-maintained: the annotation properties, and every predicate WARP mints for the causal, recommendation, tolerance, cost, implementation and criteria groups. Interaction reuses RO |
+| `warp-relations.ttl` | Hand-maintained: the annotation properties and core causal predicates WARP mints (interaction reuses RO). Parked extension predicates live in `src/warp/owl/extensions/warp-relations-extensions.ttl` |
 | `statements.ttl` | Built (`export_rdf.py`) |
 | `axioms.ttl` | Built (`project_owl.py`); empty of axioms on the examples, by design |
 | `scales.ttl` | Built (`gen_vocab.py`) |

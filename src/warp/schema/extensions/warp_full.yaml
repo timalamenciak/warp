@@ -2,7 +2,7 @@
 
 id: https://w3id.org/ecoweaver/warp/extensions/warp_full
 name: warp_full
-title: EcoWeaver WARP Profile (Core + All Parked Extensions)
+title: WARP Profile (Core + All Parked Extensions)
 description: Full WARP composition importing core warp.yaml (causal + interaction) plus all temporarily
   parked extension modules (strategies, recommendation, tolerance, cost, implementation, criteria).
 version: 0.8.1

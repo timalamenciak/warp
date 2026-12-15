@@ -1,4 +1,4 @@
-# EcoWeaver node templates.
+# WARP node templates.
 #
 # Each template is a fillable shape for CAMO nodes. Validate with:
 #   linkml-validate -s src/warp/schema/warp_templates.yaml \
