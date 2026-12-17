@@ -179,10 +179,10 @@ pip install pytest                 <span class="c"># for make test</span></pre>
     </table></div>
     <p>Makefile variables: <code>PY</code> (default <code>python</code>), <code>DOSDP_TOOLS</code>, <code>ROBOT</code>, <code>STATEMENTS</code> and <code>ASSESSMENTS</code> (the core file lists every target works over).</p>
     <p>Expected core derivation report for the bloodroot set:</p>
-<pre>causal: 2 proposition(s) under warp-prop-identity/5
+<pre>causal: 2 proposition(s) under warp-prop-identity/6
   warp:prop/6a8b39e1c03f  [asserted]  In a particular case, planting of Sanguinaria canadensis decreases ...
   warp:prop/question-bloodroot-garlic-mustard  [asserted]  Typically, planting of ...
-interaction: 1 proposition(s) under warp-prop-identity/5
+interaction: 1 proposition(s) under warp-prop-identity/6
   warp:prop/6ac6fc0d7703  [asserted]  Typically, it is not the case that Odocoileus virginianus population eats ...</pre>
   </section>
 
@@ -284,7 +284,7 @@ default_range: string</pre>
         <tr><td><code>SynthesisAssessment</code></td><td><code>EcoStatement</code></td><td class="wrap">Proposition Assessment Mode: <code>proposition</code>, <code>direction</code> required; <code>strength</code> → CAMO <code>CertaintyGradeEnum</code>, required. Adds <code>evidence_balance</code>. Not a registered group.</td></tr>
         <tr><td><code>CareMetadata</code></td><td>(new)</td><td class="wrap"><code>knowledge_holders</code> (→ <code>EcoAgent</code>, by reference), <code>community</code>, <code>consent_reference</code>, <code>access_level</code> (required), <code>local_contexts_labels</code> (uri), <code>protocols</code>.</td></tr>
         <tr><td><code>EcoProposition</code> (abstract)</td><td>SEPIO <code>Proposition</code></td><td class="wrap"><code>scope</code> required; adds <code>status</code> (required), <code>raised_as_question</code>, <code>identity_key</code>, <code>identity_rule_version</code>, <code>derived_from_statements</code> (by reference). <code>negated</code> comes from SEPIO.</td></tr>
-        <tr><td><code>CausalProposition</code>, <code>InteractionProposition</code></td><td><code>EcoProposition</code></td><td class="wrap">subject/predicate/object constrained as for their statements.</td></tr>
+        <tr><td><code>CausalProposition</code>, <code>InteractionProposition</code></td><td><code>EcoProposition</code></td><td class="wrap">subject/predicate/object constrained as for their statements; <code>CausalProposition</code> also carries optional canonical <code>dose</code> and <code>dose_level</code>.</td></tr>
         <tr><td><code>NodeDefinition</code>, <code>TemplateFiller</code></td><td>(new)</td><td class="wrap"><code>node</code> (identifier, → <code>CausalNode</code>), <code>template</code>, <code>fillers</code> (<code>var</code>, <code>value</code>, optional <code>label</code>); optional refinements <code>depth</code>, <code>season</code>.</td></tr>
         <tr><td><code>QuantityRange</code>, <code>Period</code></td><td>(new)</td><td class="wrap">Core value types (intervals with CURIE units; ISO 8601 calendar periods). Additional value types (<code>Quantity</code>, <code>ScaledValue</code>, <code>CurvePoint</code>, <code>Count</code>) live in <code>warp_values.yaml</code>.</td></tr>
         <tr><td><code>EcoEvidenceLine</code></td><td>SEPIO <code>EvidenceLine</code></td><td class="wrap"><code>targetProposition</code> → <code>EcoProposition</code> by reference; <code>directionOfEvidenceProvided</code> required enum; <code>strengthOfEvidenceProvided</code> enum; <code>contributions</code>. Adds <code>evidence_type</code> (required), <code>evidence_object</code>, <code>evidence_item_refs</code> (uriorcurie, multivalued), <code>appraisal_refs</code>.</td></tr>
@@ -319,12 +319,14 @@ default_range: string</pre>
     warp_group: causal                          <span class="c"># part of the identity key</span>
     warp_statements_slot: causal_statements     <span class="c"># StatementSet list of statements</span>
     warp_propositions_slot: causal_propositions <span class="c"># StatementSet list of propositions</span>
-    warp_proposition_class: CausalProposition   <span class="c"># written as `type` on derived propositions</span></pre>
-    <p>Four optional annotations:</p>
+    warp_proposition_class: CausalProposition   <span class="c"># written as `type` on derived propositions</span>
+    warp_identity_conditions: dose dose_level   <span class="c"># optional conditions added only when present</span></pre>
+    <p>Five optional annotations:</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Annotation</th><th>Meaning</th></tr></thead>
       <tbody>
-        <tr><td><code>warp_identity_extras</code></td><td>Space-separated slot paths, in order, added to the identity key. Dotted paths reach into inlined objects: <code>predicate_qualifiers.guidance</code>.</td></tr>
+        <tr><td><code>warp_identity_extras</code></td><td>Space-separated slot paths, in order, always added to the identity key (missing values write <code>null</code>). Dotted paths reach into inlined objects: <code>predicate_qualifiers.guidance</code>.</td></tr>
+        <tr><td><code>warp_identity_conditions</code></td><td>Space-separated optional slot paths, in order, added to the identity key only when present (never writing <code>null</code> when absent), e.g. <code>dose dose_level</code> on <code>CausalStatement</code>.</td></tr>
         <tr><td><code>warp_identity_rule</code></td><td>A rule name recorded instead of the shared one (criteria: <code>warp-criteria-identity/1</code>).</td></tr>
         <tr><td><code>warp_derived_by</code></td><td>The script that derives the group, if not <code>derive_propositions.py</code> (implementation: <code>derive_projects.py</code>).</td></tr>
         <tr><td><code>warp_requires_lists</code></td><td>Space-separated extra <code>StatementSet</code> lists (such as <code>site_definitions</code> or <code>criteria_sets</code>) kept whenever a profile includes this group.</td></tr>
@@ -345,7 +347,7 @@ default_range: string</pre>
     <h2>Derivation algorithm</h2>
     <p>Core <code>make derive</code> runs three scripts per set, each <code>IN OUT</code> (parked extensions add <code>derive_strategies.py</code>, <code>derive_projects.py</code>, and <code>transfer_costs.py</code> in <code>make extensions</code>):</p>
     <ol>
-      <li><code>derive_propositions.py</code> (<code>warp-prop-identity/5</code>): propositions for every registered group not derived by another script (<code>causal</code> and <code>interaction</code> in core WARP). Below.</li>
+      <li><code>derive_propositions.py</code> (<code>warp-prop-identity/6</code>): propositions for every registered group not derived by another script (<code>causal</code> and <code>interaction</code> in core WARP). Below.</li>
       <li><code>derive_studies.py</code> (<code>warp-study-design/1</code>, <code>warp-study-identity/1</code>): each study's design from three facts; canonical studies from <code>same_study</code> links (the group formed first keeps its id; <code>canonical_study</code>, <code>merged_studies</code>).</li>
       <li><code>derive_appraisals.py --schemes</code> (<code>warp-design-prefill/1</code>, <code>warp-ceecat-0.3/1</code>, <code>warp-appraisal-overall/1</code>): <code>proposed_rating</code>, <code>proposed_by</code> and <code>proposal_basis</code> beside each rating, from Level 2 answers or else the design facts; <code>suggested_overall</code> for the study and each finding. Never changes a rating. Rules in <code>appraisal_lib.py</code>.</li>
     </ol>
@@ -354,8 +356,10 @@ default_range: string</pre>
                          "negated" if negated else "affirmed", scope])
 identity_key += "".join("|" + path + "=" + canonical_json(value)   <span class="c"># each warp_identity_extras path, in order</span>
                         for path in extras)
+identity_key += "".join("|" + path + "=" + canonical_json(cval)    <span class="c"># each present warp_identity_conditions path</span>
+                        for path in conditions if cval is not None)
 proposition_id = "warp:prop/" + sha1(identity_key).hexdigest()[:12]</pre>
-    <p>Extras are canonical JSON (sorted object keys; lists sorted unless <code>list_elements_ordered</code>). A missing extra is <code>null</code>: the statement still groups with others missing it, and the report counts it. The rule version is recorded on the proposition and is <strong>not hashed</strong>, so a group with no extras (causal, interaction) has the six-field key alone.</p>
+    <p>Extras are canonical JSON (sorted object keys; lists sorted unless <code>list_elements_ordered</code>). A missing extra is <code>null</code>: the statement still groups with others missing it, and the report counts it. Conditions (<code>warp_identity_conditions</code>, e.g. <code>dose dose_level</code> on <code>CausalStatement</code>) enter the key only when present, so statements without a dose keep the unchanged six-field key and stable IDs. <code>QuantityValue</code> conditions are canonicalized before hashing and proposition storage (drop <code>verbatim</code>, numbers as floats, equal min/max collapsed to <code>numeric_value</code>, NFKC + collapsed whitespace, open bounds/<code>unit</code>/<code>unit_text</code>/<code>counted_entity</code> preserved, <code>0</code> treated as a real value, no unit conversion or range merging). A causal proposition without a dose is the general one; dose-specific statements can support it as evidence in a synthesis assessment, as single-site statements support a prototypical proposition. The rule version is recorded on the proposition and is <strong>not hashed</strong>.</p>
     <p>Subject and object are compared as raw node id strings: no normalization, no reasoning. Two different node ids for the same OWL class are different propositions. Keep node ids canonical.</p>
     <h3>Per group</h3>
     <ol>
@@ -377,7 +381,7 @@ text = prefix + lowercase_first_char(text)  + "."</pre>
     <p>Node <code>name</code>s are inserted verbatim, so a capitalized node name mid-sentence stays capitalized ("…prevents Population growth rate of…"). Names come from the set's own <code>nodes</code>, then from the sets given with <code>--names</code>; a value that is not a CURIE (an enum value such as <code>degraded_area</code>) reads with spaces for underscores.</p>
     <h3>Output and guarantees</h3>
     <ul>
-      <li>Writes <code># GENERATED by scripts/derive_strategies.py, derive_propositions.py and derive_projects.py (warp-prop-identity/5). Do not edit derived records by hand.</code> then <code>yaml.safe_dump</code>. <strong>Comments in the input are not preserved.</strong></li>
+      <li>Writes <code># GENERATED by scripts/derive_strategies.py, derive_propositions.py and derive_projects.py (warp-prop-identity/6). Do not edit derived records by hand.</code> then <code>yaml.safe_dump</code>. <strong>Comments in the input are not preserved.</strong></li>
       <li>Report to stdout: per group, each proposition id, status, text and source statements. Skipped statements to stderr. Exit status is 0 even when statements are skipped.</li>
       <li><strong>Idempotent</strong>: running on its own output gives the same result. <code>tests/test_derived_ids.py</code> fails if any committed derived file differs from a fresh derivation.</li>
     </ul>
@@ -554,8 +558,8 @@ make validate check lint gen</pre>
     <ul class="checklist">
       <li>Predicate enum, each value with a <code>meaning</code> (checked in OLS) and a <code>rosetta_template</code> annotation</li>
       <li>Qualifier class, avoiding SEPIO slot names (<code>direction</code>, <code>strength</code>, <code>score</code>, <code>subject</code>, <code>predicate</code>, <code>object</code>, <code>qualifier</code>)</li>
-      <li>Statement class: <code>is_a: EcoStatement</code>, own <code>class_uri</code>, the four <code>warp_*</code> annotations (plus <code>warp_identity_extras</code> if anything beyond the six shared fields decides identity), subject/predicate/object constrained and required, <code>negated</code> with <code>ifabsent: "false"</code></li>
-      <li>Proposition class: <code>is_a: EcoProposition</code>, same constraints, carrying the identity extras</li>
+      <li>Statement class: <code>is_a: EcoStatement</code>, own <code>class_uri</code>, the four <code>warp_*</code> annotations (plus <code>warp_identity_extras</code> or <code>warp_identity_conditions</code> if anything beyond the six shared fields decides identity), subject/predicate/object constrained and required, <code>negated</code> with <code>ifabsent: "false"</code></li>
+      <li>Proposition class: <code>is_a: EcoProposition</code>, same constraints, carrying any identity extras or conditions</li>
       <li>Two <code>StatementSet</code> lists, named exactly as in the annotations, <code>inlined_as_list</code></li>
       <li>Node templates for the subjects and objects</li>
       <li>RDF and OWL: predicates WARP mints declared in <code>warp-relations.ttl</code>; polarity in <code>export_rdf.py</code>'s <code>RELATIONS</code>; projection, or an explicit "none", in <code>project_owl.py</code>; the five questions in <code>docs/rdf-owl.md</code> §8 answered and the register updated</li>

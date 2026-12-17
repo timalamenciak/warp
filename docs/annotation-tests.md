@@ -15,6 +15,10 @@ another, or that organisms of one population act on another?**
 - "Deer do not browse garlic mustard" → **interaction** (`eats`, negated),
   subject and object population nodes.
 
+For recurring edge cases inside the causal group (node granularity, controls vs.
+subjects, within-experiment covariate regressions, dose/time/site vs. moderation,
+and null vs. non-significant tests), see the [Hard-Cases Decision Guide](hard-cases-decision-guide.md).
+
 ---
 
 ## Proposed / parked extension groups (advanced)

@@ -123,7 +123,10 @@ node:tidal_restoration_of_marsh warp:decreases
     node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage .
 ```
 
-so the relation layer reads correctly with no qualifiers. Its subject is a
+so the relation layer reads correctly with no qualifiers — noting that relation
+triples omit `dose` and `dose_level` (as they omit scope and context), so
+dose-aware queries must read the statement or proposition records (`camo:dose`,
+`camo:dose_level`). Its subject is a
 node class: read as OWL, that would pun the class as an individual. That is
 why `statements.ttl` is RDF for SPARQL and is never merged into the logical
 layer, and why `check_owl.py` takes kinds from usage only in the OWL files.
@@ -379,7 +382,7 @@ Never `owl:equivalentClass`, and never a plain triple between two class IRIs.
 | `axioms.ttl` | That WARP holds this of every instance, on the evidence as currently assessed. Each axiom names the proposition it came from. | That it is settled. An assessment can change and the axiom goes with it. |
 | `sites.ttl`, `projects.ttl` | That this piece of ground exists, is of these ecosystem types, is in this jurisdiction; that this project occurred, instantiating this strategy, at this site, over this period. | Anything about geometry — it is never exported. Anything about whether the project worked; that is a criteria claim. |
 | `appraisal_schemes.ttl` | An appraisal tool's criteria and questions, with their wording, as SKOS. | Anything about a study: ratings are in `statements.ttl`. |
-| `statements.ttl` | That someone said this, with this scope and hedging, on this evidence, under this CARE metadata. Relation triples read correctly on their own, including polarity. | **That anything in it is true.** Propositions are groupings, not findings; the relation triples are what a claimant asserted. |
+| `statements.ttl` | That someone said this, with this scope and hedging, on this evidence, under this CARE metadata. Relation triples read correctly on their own, including polarity (but they omit `dose` and `dose_level`, so dose queries must use the statement or proposition records). | **That anything in it is true.** Propositions are groupings, not findings; the relation triples are what a claimant asserted. |
 | `warp.owl.ttl` | The shape of the records: classes, slots, ranges, enum values and their definitions. | Anything about the world. `owl:minCardinality` here is LinkML's `required`, not a constraint a reasoner should act on. |
 | `warp-relations.ttl` | What each WARP predicate means, and how they nest. | Domains and ranges that are not written down; most are deliberately absent. |
 

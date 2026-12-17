@@ -142,12 +142,13 @@ so no script needs editing.
 `CausalNode` is CAMO's node record. It is the annotation record for every
 group's nodes; what kind of thing a node is comes from its node template.
 
-Four more annotations are optional:
+Five more annotations are optional:
 
 | Annotation | Value | Use |
 |---|---|---|
-| `warp_identity_extras` | space-separated slot paths, in order | Fields added to this group's proposition identity key (see "Identity" below). Dotted paths reach into inlined objects: `predicate_qualifiers.guidance`. |
-| `warp_identity_rule` | a rule name | Recorded on the group's propositions instead of the shared `warp-prop-identity/5`, when the group's identity is its own rule (the criteria group uses `warp-criteria-identity/1`). |
+| `warp_identity_extras` | space-separated slot paths, in order | Fields always added to this group's proposition identity key (see "Identity" below); missing values write `null`. Dotted paths reach into inlined objects: `predicate_qualifiers.guidance`. |
+| `warp_identity_conditions` | space-separated slot paths, in order | Optional condition fields added to this group's proposition identity key only when present (never writing `null` when absent), e.g. `dose dose_level` on `CausalStatement`. Values are canonicalized before hashing and stored in canonical form on the proposition. |
+| `warp_identity_rule` | a rule name | Recorded on the group's propositions instead of the shared `warp-prop-identity/6`, when the group's identity is its own rule (the criteria group uses `warp-criteria-identity/1`). |
 | `warp_derived_by` | a script file name | The script that derives this group's propositions, when it is not `derive_propositions.py` (the implementation group's projects come from `derive_projects.py`). `derive_propositions.py` then leaves the group alone; the checks still cover it. |
 | `warp_requires_lists` | space-separated `StatementSet` list names | Extra `StatementSet` lists (such as `site_definitions` or `criteria_sets`) that `subset_schema.py` must keep whenever a profile includes this group. |
 
@@ -218,8 +219,8 @@ make all         # derives propositions for every group, validates, generates
 `derive_propositions.py` reports each group it found:
 
 ```
-causal: 2 proposition(s) under warp-prop-identity/5
-interaction: 1 proposition(s) under warp-prop-identity/5
+causal: 2 proposition(s) under warp-prop-identity/6
+interaction: 1 proposition(s) under warp-prop-identity/6
 ```
 
 If your group is missing, the registry annotations are incomplete or the
@@ -234,41 +235,61 @@ Then:
 
 ## Identity: what makes two statements the same proposition
 
-All groups share identity rule `warp-prop-identity/5`: two statements share a
+All groups share identity rule `warp-prop-identity/6`: two statements share a
 proposition when **group, subject, predicate, object, negated and scope**
-match, **plus the group's identity extras**, in the order the group declares
-them. Predicate qualifiers not named as extras do not count, so disagreements
-about, say, reversibility show up as variation across statements of one
+match, **plus the group's identity extras** (`warp_identity_extras`) and any
+present **optional identity conditions** (`warp_identity_conditions`), in the
+order the group declares them. Predicate qualifiers and statement conditions
+not named in either annotation do not count, so disagreements about, say,
+reversibility or comparator show up as variation across statements of one
 proposition rather than as separate propositions.
 
-| Group | Tier | Identity extras |
+| Group | Tier | Identity extras / conditions |
 |---|---|---|
-| **causal** | Core (`warp.yaml`) | none |
+| **causal** | Core (`warp.yaml`) | optional conditions: `dose`, `dose_level` (omitted from key when absent) |
 | **interaction** | Core (`warp.yaml`) | none |
-| recommendation | Parked extension | `predicate_qualifiers.guidance` |
-| tolerance | Parked extension | `place` |
-| cost | Parked extension | `place`, `predicate_qualifiers.phase`, `predicate_qualifiers.reporting_level` |
+| recommendation | Parked extension | extras: `predicate_qualifiers.guidance` |
+| tolerance | Parked extension | extras: `place` |
+| cost | Parked extension | extras: `place`, `predicate_qualifiers.phase`, `predicate_qualifiers.reporting_level` |
 | implementation | Parked extension | its own rule, `warp-impl-identity/1` (`derive_projects.py`) |
-| criteria | Parked extension | `predicate_qualifiers.criteria_set`, `predicate_qualifiers.assessed_period` (rule name `warp-criteria-identity/1`) |
+| criteria | Parked extension | extras: `predicate_qualifiers.criteria_set`, `predicate_qualifiers.assessed_period` (rule name `warp-criteria-identity/1`) |
 
 (A new group adds its own row; the register in [rdf-owl.md](rdf-owl.md) lists
 every group.)
 
 How the key is built (`scripts/derive_propositions.py`):
 
-- The six shared fields are joined with `|`. A group with **no extras** has
-  just these six in its key. The ID is a hash of the key; the rule version is
-  recorded on the proposition, never hashed, so a new rule version that
-  leaves a group's key unchanged leaves its IDs unchanged.
-- Each extra is appended as `path=<canonical JSON>`. Objects are written with
-  sorted keys and lists sorted, unless the slot is `list_elements_ordered`, so
-  the same content always gives the same key.
+- The six shared fields are joined with `|`. A group with **no extras and no
+  present conditions** has just these six in its key. The ID is a hash of the
+  key; the rule version is recorded on the proposition, never hashed, so a new
+  rule version that leaves a group's key unchanged leaves its IDs unchanged.
+- Each extra (`warp_identity_extras`) is appended as `path=<canonical JSON>`.
+  Objects are written with sorted keys and lists sorted, unless the slot is
+  `list_elements_ordered`, so the same content always gives the same key.
 - A **missing extra** is the JSON `null`. The statement still groups with
   others whose value is missing too, and the derivation report counts it
   under "grouped with missing key fields". The null lives only inside the key
   string; it is never written to a slot or exported.
+- Each optional condition (`warp_identity_conditions`) is appended as
+  `path=<canonical JSON>` **only when present**; when absent it is left out of
+  the key altogether, so statements without a dose keep the exact six-field key.
+  `QuantityValue` conditions (such as `dose`) are canonicalized before hashing
+  and stored in canonical form on the proposition (`verbatim` dropped, numbers
+  normalized to floats, equal `minimum_value`/`maximum_value` collapsed to
+  `numeric_value`, text NFKC-normalized with collapsed whitespace, open bounds
+  kept open, `unit`/`unit_text`/`counted_entity` preserved without unit
+  conversion or range merging, and `0` kept as a real value). Open questions may
+  carry a dose and match statements on it.
 - A missing or `unclear` **scope** still blocks grouping: the statement is
   left ungrouped and reported.
+
+**General vs dose-specific causal propositions.** A causal proposition without a
+dose is the general proposition. When a study reports that 5–20 ramets/m2
+decreases rosettes while 1–3 ramets/m2 does not, the two findings derive
+distinct dose-specific propositions instead of appearing to contradict each
+other. Dose-specific statements can still support the general (undosed)
+proposition as evidence in a `SynthesisAssessment`, just as single-site
+(`assertional`) statements already support a `prototypical` proposition.
 
 Adding an extra to an existing group changes that group's keys and therefore
 its proposition IDs. Do it in its own commit, say which IDs moved in
@@ -290,7 +311,7 @@ set together with its derived file and with anything that cites it.
 
 - [ ] Predicate enum with `meaning` and `rosetta_template` for every value
 - [ ] Qualifier class, no slot names that collide with SEPIO
-- [ ] Statement class: `is_a: EcoStatement`, four registry annotations (plus `warp_identity_extras` if the group's identity needs more than the shared fields), subject / predicate / object constrained
+- [ ] Statement class: `is_a: EcoStatement`, four registry annotations (plus `warp_identity_extras` or `warp_identity_conditions` if the group's identity needs more than the shared fields), subject / predicate / object constrained
 - [ ] Proposition class: `is_a: EcoProposition`, same constraints
 - [ ] Two StatementSet lists, named as in the annotations
 - [ ] Node templates exist for the subjects and objects
@@ -310,8 +331,12 @@ to another. `CausalStatement`, predicates in WARP's `WarpCausalPredicateEnum`
 (`causes`, `increases`, `decreases`, `contributes_to`, `enables`, `inhibits`,
 `disrupts`, `regulates`, `mediates`, `moderates`, `associated_with`,
 `correlated_with`, `precedes`), qualified by CAMO's philosophical accounts and
-causal features in `CausalPredicateQualifiers`. No extra identity fields beyond
-the six shared fields. Examples: `examples/bloodroot_statements.yaml`,
+causal features in `CausalPredicateQualifiers`. Optional identity conditions
+`dose` and `dose_level` (`warp_identity_conditions: dose dose_level`) enter the
+identity key only when present: statements without a dose keep the six-field key
+and derive the general proposition, while dose-specific statements derive
+dose-specific propositions (and can still support the general proposition as
+evidence in a synthesis assessment). Examples: `examples/bloodroot_statements.yaml`,
 `examples/kramer1995_statements.yaml`.
 
 ### interaction

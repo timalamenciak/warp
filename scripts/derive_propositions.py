@@ -19,6 +19,13 @@ and optionally:
     warp_identity_extras     space-separated, ordered slot paths added to the
                              key, e.g. "predicate_qualifiers.guidance" or
                              "place". Dotted paths reach into inlined objects.
+                             Missing values write `null` into the key.
+    warp_identity_conditions space-separated, ordered optional slot paths added
+                             to the key only when present (never writing `null`
+                             when absent), e.g. "dose dose_level" on
+                             CausalStatement. Values are canonicalized before
+                             hashing and stored in canonical form on the
+                             proposition.
     warp_identity_rule       the rule name recorded on the group's propositions,
                              overriding the shared RULE_VERSION (e.g.
                              warp-criteria-identity/1)
@@ -28,24 +35,26 @@ and optionally:
 
 Proposition text is rendered from the `rosetta_template` annotation on each
 value of the group's predicate enum. Templates may also use an identity extra
-by the last segment of its path ({guidance}). Subjects and objects read by
-their node's name, looked up in this set's `nodes` and then in the sets given
-with --names (other derived files: a cost statement names a canonical
-strategy whose node is in another file). A value that is not a CURIE (an
-enum value such as degraded_area, a cost category) reads with spaces for
+by the last segment of its path ({guidance}), and present identity conditions
+(such as dose and dose_level) are appended in canonical wording. Subjects and
+objects read by their node's name, looked up in this set's `nodes` and then in
+the sets given with --names (other derived files: a cost statement names a
+canonical strategy whose node is in another file). A value that is not a CURIE
+(an enum value such as degraded_area, a cost category) reads with spaces for
 underscores. Text is not part of identity: changing it moves no ID.
 
-Identity rule warp-prop-identity/5
+Identity rule warp-prop-identity/6
 ----------------------------------
 Two statements share a proposition when these match exactly:
 
     group, subject node, predicate, object node, negated, scope,
-    then the group's identity extras, in declaration order
+    then the group's identity extras, in declaration order,
+    then any present identity conditions, in declaration order
 
-A group with no extras has just the six shared fields in its key.
-Proposition IDs hash the key alone (the rule version is recorded, not
-hashed), so a new rule version that leaves a group's key unchanged leaves its
-IDs unchanged (decision D4).
+A group with no extras and no present conditions has just the six shared fields
+in its key. Proposition IDs hash the key alone (the rule version is recorded,
+not hashed), so a new rule version that leaves a group's key unchanged leaves
+its IDs unchanged (decision D4).
 
 Extras are written into the key as `path=<canonical JSON>`. Structured values
 are canonicalized (objects with sorted keys; lists sorted unless the slot is
@@ -55,10 +64,20 @@ whose value is also missing, and is counted in the report as "grouped with
 missing key fields". The null lives only inside the key string: it is never
 written to a slot and never exported (decision D14).
 
+Conditions (`warp_identity_conditions`) enter the key as `path=<canonical JSON>`
+only when present; missing conditions are omitted so statements without them
+keep the six-field key unchanged. QuantityValue conditions (such as `dose`)
+are canonicalized before hashing and before storing on the proposition:
+`verbatim` is dropped, numbers become floats (with equal min/max collapsed to
+`numeric_value`, and 0 preserved as a real value), text is NFKC-normalized
+with collapsed whitespace, open bounds stay open, and `unit`, `unit_text` and
+`counted_entity` are preserved without unit conversion or range merging.
+
 Everything else (hedging, predicate qualifiers not in the key, comparator,
-context, evidence) stays on the statement and is aggregated later, not used
-for identity. Statements whose scope is missing or "unclear" are not grouped
-and are reported, because scope is part of what a proposition says.
+context, temporal_extent, evidence) stays on the statement and is aggregated
+later, not used for identity. Statements whose scope is missing or "unclear"
+are not grouped and are reported, because scope is part of what a proposition
+says.
 
 A non-negated key says "affirmed", not "asserted", so it cannot be confused
 with the proposition status `asserted`.
@@ -80,12 +99,13 @@ import copy
 import hashlib
 import json
 import sys
+import unicodedata
 from pathlib import Path
 
 import yaml
 from linkml_runtime.utils.schemaview import SchemaView
 
-RULE_VERSION = "warp-prop-identity/5"
+RULE_VERSION = "warp-prop-identity/6"
 UNGROUPABLE_SCOPES = {None, "", "unclear"}
 THIS_SCRIPT = "derive_propositions.py"
 
@@ -143,13 +163,17 @@ def load_groups(schema_path, all_groups=False):
             if template:
                 templates[value] = template
         extras = (annotation(cls, "warp_identity_extras") or "").split()
+        conditions = (annotation(cls, "warp_identity_conditions") or "").split()
         ordered = {}
-        for path in extras:
-            try:
-                slot = resolve_path(sv, cname, path)
-            except Exception as err:   # noqa: BLE001 - report which path is wrong
-                raise SystemExit(f"{cname}: identity extra {path!r} is not a slot path ({err})")
-            ordered[path] = bool(slot.list_elements_ordered)
+        ranges = {}
+        for kind_label, paths in (("extra", extras), ("condition", conditions)):
+            for path in paths:
+                try:
+                    slot = resolve_path(sv, cname, path)
+                except Exception as err:   # noqa: BLE001 - report which path is wrong
+                    raise SystemExit(f"{cname}: identity {kind_label} {path!r} is not a slot path ({err})")
+                ordered[path] = bool(slot.list_elements_ordered)
+                ranges[path] = slot.range
         derived_by = annotation(cls, "warp_derived_by") or THIS_SCRIPT
         if derived_by != THIS_SCRIPT and not all_groups:
             continue
@@ -161,7 +185,9 @@ def load_groups(schema_path, all_groups=False):
             "proposition_class": annotation(cls, "warp_proposition_class"),
             "templates": templates,
             "extras": extras,
+            "conditions": conditions,
             "ordered": ordered,
+            "ranges": ranges,
             "rule": annotation(cls, "warp_identity_rule") or RULE_VERSION,
             "derived_by": derived_by,
         })
@@ -186,6 +212,117 @@ def set_path(record, path, value):
     for seg in segs[:-1]:
         node = node.setdefault(seg, {})
     node[segs[-1]] = copy.deepcopy(value)
+
+
+def _to_float(value):
+    f = float(value)
+    return 0.0 if f == 0 else f
+
+
+def _norm_text(value):
+    if not isinstance(value, str):
+        return value
+    return " ".join(unicodedata.normalize("NFKC", value).split())
+
+
+def _norm_counted_entity(entity):
+    if not isinstance(entity, dict):
+        return _norm_text(entity) if isinstance(entity, str) else entity
+    out = {}
+    for k, v in entity.items():
+        if v is None:
+            continue
+        if isinstance(v, str):
+            v = _norm_text(v)
+            if v == "":
+                continue
+        elif isinstance(v, dict):
+            v = _norm_counted_entity(v)
+            if not v:
+                continue
+        out[k] = v
+    return out or None
+
+
+def canonicalize_quantity(value):
+    """Canonical form of a CAMO QuantityValue for hashing and proposition storage.
+
+    Drops `verbatim`, converts numeric fields to float (preserving 0 as a real
+    value and collapsing equal min/max to `numeric_value`), applies NFKC and
+    whitespace collapsing to text, keeps open bounds open, and preserves
+    `unit`, `unit_text` and `counted_entity` without converting units or
+    merging overlapping ranges.
+    """
+    if not isinstance(value, dict):
+        return value
+    out = {}
+    num = value.get("numeric_value")
+    lo = value.get("minimum_value")
+    hi = value.get("maximum_value")
+
+    if num is not None:
+        num = _to_float(num)
+    if lo is not None:
+        lo = _to_float(lo)
+    if hi is not None:
+        hi = _to_float(hi)
+
+    if lo is not None and hi is not None and lo == hi:
+        if num is None:
+            num = lo
+        lo = None
+        hi = None
+
+    if num is not None:
+        out["numeric_value"] = num
+    if lo is not None:
+        out["minimum_value"] = lo
+    if hi is not None:
+        out["maximum_value"] = hi
+
+    unit = value.get("unit")
+    if isinstance(unit, str):
+        unit = _norm_text(unit)
+        if unit:
+            out["unit"] = unit
+
+    unit_text = value.get("unit_text")
+    if isinstance(unit_text, str):
+        unit_text = _norm_text(unit_text)
+        if unit_text:
+            out["unit_text"] = unit_text
+
+    counted = value.get("counted_entity")
+    if counted is not None:
+        norm_ce = _norm_counted_entity(counted)
+        if norm_ce not in (None, "", {}):
+            out["counted_entity"] = norm_ce
+
+    for k, v in value.items():
+        if k in ("numeric_value", "minimum_value", "maximum_value",
+                 "unit", "unit_text", "counted_entity", "verbatim"):
+            continue
+        if v is None:
+            continue
+        if isinstance(v, str):
+            v = _norm_text(v)
+            if not v:
+                continue
+        out[k] = v
+
+    return out or None
+
+
+def canonicalize_condition(value, slot_range=None):
+    """Canonical form of an optional identity condition, or None if absent."""
+    if value in (None, "", [], {}):
+        return None
+    if slot_range == "QuantityValue" and isinstance(value, dict):
+        return canonicalize_quantity(value)
+    if isinstance(value, str):
+        text = _norm_text(value)
+        return text or None
+    return value
 
 
 def _normalize(value, ordered):
@@ -219,6 +356,12 @@ def identity_key(g, record, negated, scope):
         if text == "null":
             missing.append(path)
         parts.append(f"{path}={text}")
+    ranges = g.get("ranges", {})
+    for path in g.get("conditions", []):
+        value = canonicalize_condition(get_path(record, path), ranges.get(path))
+        text = canonical(value, g.get("ordered", {}).get(path, False))
+        if text != "null":
+            parts.append(f"{path}={text}")
     return "|".join(parts), missing
 
 
@@ -255,13 +398,98 @@ class _Blank(dict):
         return "{" + key + "}"
 
 
-def render(templates, node_names, subject, predicate, obj, negated, scope, extras=None):
+def _fmt_num(value):
+    f = _to_float(value)
+    return str(int(f)) if f.is_integer() else str(f)
+
+
+def _format_counted_entity(ce):
+    if not isinstance(ce, dict):
+        return str(ce)
+    parts = []
+    if ce.get("entity_term"):
+        parts.append(str(ce["entity_term"]))
+    stage = ce.get("life_stage_term") or (
+        ce["life_stage"].replace("_", " ") if ce.get("life_stage") else None
+    )
+    if stage:
+        parts.append(f"({stage})")
+    return " ".join(parts)
+
+
+def format_quantity(q):
+    """Plain-language rendering of a canonical QuantityValue."""
+    num = q.get("numeric_value")
+    lo = q.get("minimum_value")
+    hi = q.get("maximum_value")
+    if lo is not None and hi is not None:
+        span = f"{_fmt_num(lo)} to {_fmt_num(hi)}"
+    elif lo is not None:
+        span = f"at least {_fmt_num(lo)}"
+    elif hi is not None:
+        span = f"at most {_fmt_num(hi)}"
+    else:
+        span = None
+    if num is not None and span is not None:
+        amount = f"{_fmt_num(num)} ({span})"
+    elif num is not None:
+        amount = _fmt_num(num)
+    elif span is not None:
+        amount = span
+    else:
+        amount = ""
+    parts = [p for p in (amount, q.get("unit"), q.get("unit_text")) if p]
+    text = " ".join(parts)
+    if q.get("counted_entity"):
+        ce = _format_counted_entity(q["counted_entity"])
+        if ce:
+            text = f"{text} of {ce}" if text else ce
+    return text
+
+
+def format_conditions(conditions, ranges=None):
+    """Render present identity conditions as a trailing clause for propositionText."""
+    if not conditions:
+        return ""
+    ranges = ranges or {}
+    dose_text = None
+    level_text = None
+    others = []
+    for path, value in conditions.items():
+        if value in (None, "", [], {}):
+            continue
+        rng = ranges.get(path)
+        tail = path.split(".")[-1]
+        if (rng == "QuantityValue" or (rng is None and tail == "dose")) and isinstance(value, dict):
+            dose_text = format_quantity(value)
+        elif (rng == "DoseLevelEnum" or (rng is None and tail == "dose_level")) and isinstance(value, str):
+            level_text = "unspecified" if value == "not_specified" else value.replace("_", " ")
+        else:
+            label = tail.replace("_", " ")
+            rendered = value.replace("_", " ") if isinstance(value, str) else canonical(value)
+            others.append(f"with {label} {rendered}")
+    clauses = []
+    if dose_text and level_text:
+        clauses.append(f"at a dose of {dose_text} ({level_text} driver level)")
+    elif dose_text:
+        clauses.append(f"at a dose of {dose_text}")
+    elif level_text:
+        clauses.append(f"at {level_text} driver level")
+    clauses.extend(others)
+    return " ".join(clauses)
+
+
+def render(templates, node_names, subject, predicate, obj, negated, scope,
+           extras=None, conditions=None, ranges=None):
     template = templates.get(predicate, "{subject} " + predicate.replace("_", " ") + " {object}")
     fields = _Blank(subject=in_sentence(word(subject, node_names)), object=in_sentence(word(obj, node_names)))
     for path, value in (extras or {}).items():
         if isinstance(value, str):
             fields[path.split(".")[-1]] = value.replace("_", " ")
     text = template.format_map(fields)
+    cond_text = format_conditions(conditions, ranges)
+    if cond_text:
+        text = f"{text} {cond_text}"
     if negated:
         text = "it is not the case that " + text
     prefix = SCOPE_PREFIX.get(scope, "")
@@ -298,6 +526,10 @@ def derive_group(statement_set, g, node_names):
                       "derivation rebuilds asserted propositions from statements and will discard it", file=sys.stderr)
             continue
         key, _ = identity_key(g, p, p.get("negated", False), p["scope"])
+        for path in g.get("conditions", []):
+            cval = canonicalize_condition(get_path(p, path), g.get("ranges", {}).get(path))
+            if cval not in (None, "", [], {}):
+                set_path(p, path, cval)
         p["identity_key"] = key
         p["identity_rule_version"] = rule
         p["derived_from_statements"] = []
@@ -317,8 +549,13 @@ def derive_group(statement_set, g, node_names):
         if missing:
             incomplete.append(statement["id"])
         extras = {path: get_path(statement, path) for path in g.get("extras", [])}
+        conditions = {}
+        for path in g.get("conditions", []):
+            cval = canonicalize_condition(get_path(statement, path), g.get("ranges", {}).get(path))
+            if cval not in (None, "", [], {}):
+                conditions[path] = cval
         rendered = render(g["templates"], node_names, statement["subject"], statement["predicate"],
-                          statement["object"], negated, scope, extras)
+                          statement["object"], negated, scope, extras, conditions, g.get("ranges"))
         prop = by_key.get(key)
         if prop is None:
             prop = {
@@ -333,6 +570,8 @@ def derive_group(statement_set, g, node_names):
             for path, value in extras.items():
                 if value not in (None, "", [], {}):
                     set_path(prop, path, value)
+            for path, value in conditions.items():
+                set_path(prop, path, value)
             prop["propositionText"] = rendered
             prop["derived_from_statements"] = []
             by_key[key] = prop
