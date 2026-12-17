@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 import yaml
 import warp_schema as ws
-from derive_propositions import load_groups, identity_key
+from derive_propositions import canonicalize_condition, load_groups, identity_key
 from statement_io import conflicting_ids, id_records
 from check_appraisals import Index
 
@@ -151,10 +151,19 @@ def export(sets, kind, policy, schema=ws.DEFAULT_SCHEMA):
         cells = {}
         result_ids = {r["id"] for d in sets for r in d.get("study_results") or []}
         for group, s, lines in usable:
-            key, _ = identity_key(by_group[group], s, s.get("negated", False), s.get("scope") or "unclear")
+            g = by_group[group]
+            key, _ = identity_key(g, s, s.get("negated", False), s.get("scope") or "unclear")
             if s.get("scope") in (None, "unclear"):
                 key += "|ungrouped=" + s["id"]
-            cell = cells.setdefault(key, {"group": group, "subject": s.get("subject"), "predicate": s.get("predicate"), "object": s.get("object"), "scope": s.get("scope"), "place": s.get("place"), "negated": s.get("negated", False), "statements": set(), "units": set(), "evidence_types": set(), "unresolved_provenance": []})
+            dose = canonicalize_condition(s.get("dose"), g.get("ranges", {}).get("dose", "QuantityValue"))
+            dose_level = canonicalize_condition(s.get("dose_level"), g.get("ranges", {}).get("dose_level"))
+            cell = cells.setdefault(key, {
+                "group": group, "subject": s.get("subject"), "predicate": s.get("predicate"),
+                "object": s.get("object"), "scope": s.get("scope"), "place": s.get("place"),
+                "dose": dose, "dose_level": dose_level,
+                "negated": s.get("negated", False), "statements": set(), "units": set(),
+                "evidence_types": set(), "unresolved_provenance": [],
+            })
             refs = {r for line in lines for r in line.get("evidence_item_refs") or []}
             if unit == "statements":
                 counted = {s["id"]}

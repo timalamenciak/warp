@@ -109,7 +109,8 @@ annotations, read by `load_groups()` in `scripts/derive_propositions.py`:
 | `warp_statements_slot` | `StatementSet` list holding the group's statements |
 | `warp_propositions_slot` | `StatementSet` list holding its propositions |
 | `warp_proposition_class` | the group's proposition class |
-| `warp_identity_extras` | optional: ordered slot paths added to the identity key |
+| `warp_identity_extras` | optional: ordered slot paths added to the identity key (missing values write `null`) |
+| `warp_identity_conditions` | optional: ordered slot paths added to the identity key only when present (never writing `null`) |
 | `warp_identity_rule` | optional: rule name recorded instead of the shared one |
 | `warp_derived_by` | optional: the script that derives the group, if not `derive_propositions.py` |
 
@@ -119,17 +120,30 @@ proposition text.
 
 ### Proposition identity and IDs
 
-Rule `warp-prop-identity/5` (constant `RULE_VERSION`).
+Rule `warp-prop-identity/6` (constant `RULE_VERSION`).
 The key is `"|".join([group, subject, predicate, object,
 "negated"|"affirmed", scope])`, followed by `path=<canonical JSON>` for each
-of the group's `warp_identity_extras` (missing extras are `null`). Causal and
-interaction declare no extras, so their keys are the six shared fields.
+of the group's `warp_identity_extras` (missing extras are `null`), followed by
+`path=<canonical JSON>` for each present `warp_identity_conditions` slot
+(missing conditions are omitted). `CausalStatement` declares
+`warp_identity_conditions: dose dose_level` and no extras; `InteractionStatement`
+declares neither. Thus causal statements without a dose keep the exact six-field
+key and unchanged IDs, while dosed statements split by canonicalized `dose`
+(`verbatim` dropped, numbers as floats, equal min/max collapsed to
+`numeric_value`, NFKC + collapsed whitespace, open bounds/units/counted entity
+preserved, `0` kept as a real value, no unit conversion or range merging) and
+`dose_level`, stored in canonical form on `CausalProposition` and included in
+`propositionText`. A causal proposition without a dose is the general one;
+dose-specific statements can support it as evidence in a synthesis assessment,
+just as single-site (`assertional`) statements already support a `prototypical`
+proposition.
 The proposition ID is `"warp:prop/" + sha1(key)[:12]`. **The rule version is
 not part of the hash** (it is recorded on the proposition as
 `identity_rule_version`), so a rule change that leaves a group's key string
 unchanged leaves its IDs unchanged (D4, Q11). Statements whose scope is
 missing or `unclear` are not grouped and are reported. Propositions written by
-people with `status: open_question` keep their IDs.
+people with `status: open_question` keep their IDs and may carry a dose to
+match dosed statements.
 
 ### Slots on CausalStatement
 
@@ -327,4 +341,4 @@ these translations:
 - Units such as `UO:hectare`, `ha`, `protected_area` → verified CURIEs,
   and counts as `Count` (R20).
 - The guide calls the per-group extras rule v3; in the code it is
-  `warp-prop-identity/5`.
+  `warp-prop-identity/6`.

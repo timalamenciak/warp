@@ -24,7 +24,7 @@ Core Information Model, reuses the
 [Causal Mosaic Schema (CAMO)](https://github.com/timalamenciak/causalmosaic) for
 causal statements, and models biotic interactions after [Global Biotic Interactions (GloBI)](https://github.com/globalbioticinteractions/globalbioticinteractions).
 
-Status: draft 0.8.1. **Core WARP** (`warp.yaml`, 34 classes, 22 enums) focuses on **two core predicate types**:
+Status: draft 0.8.1. **Core WARP** (`warp.yaml`, 37 classes, 22 enums) focuses on **two core predicate types**:
 
 - **Causal (`CausalStatement`)**: how one ecological variable, management
   action, or stressor changes or influences another (`causes`, `increases`,
@@ -94,6 +94,10 @@ The bloodroot set in detail:
 - [Statements in plain language](docs/rosetta.md): each statement type as one
   English sentence with everything it records, for review, and how each slot
   is given its words (Rosetta Statements).
+- [Hard-Cases Decision Guide](docs/hard-cases-decision-guide.md): one-page
+  reference resolving node granularity, controls vs. subjects, contrasts vs.
+  covariate correlations, dose/time/site vs. moderation, and null vs.
+  non-significant findings.
 
 ## Architecture highlights
 
@@ -154,7 +158,7 @@ not projected.
 
 ## Profiles
 
-Core WARP (`warp.yaml`, 34 classes, 22 enums) contains the
+Core WARP (`warp.yaml`, 37 classes, 22 enums) contains the
 shared core, critical appraisal, and the `causal` and `interaction` predicate
 groups. A project that only records causal statements can use the generated
 `causal` profile in `project/profiles/` (`config/profiles.yaml`,
@@ -162,7 +166,7 @@ groups. A project that only records causal statements can use the generated
 
 | File | Holds |
 |---|---|
-| `warp_causal.yaml` | The core schema restricted to the shared core and the causal group (31 of 34 classes) |
+| `warp_causal.yaml` | The core schema restricted to the shared core and the causal group (34 of 37 classes) |
 | `warp-relations_causal.ttl` | `warp-relations.ttl` without the predicates of the groups left out |
 
 A profile keeps the shared core (statements, propositions, evidence lines,

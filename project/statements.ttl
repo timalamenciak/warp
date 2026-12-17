@@ -1264,12 +1264,12 @@ warp:date_upper_bound a owl:AnnotationProperty ;
         "Unpredictable" ;
     warp:short_text "Predicted size and direction of statistical bias" .
 
-<https://w3id.org/ecoweaver/warp/statement/kramer1995-c1/comparator/0> a causal_mosaic:ComparatorAnnotation ;
+<https://w3id.org/ecoweaver/warp/statement/kramer1995-c1/comparator/0> a warp:WarpComparatorAnnotation ;
     causal_mosaic:comparator_description "Same site and monitoring stations in 1991, before tidal enhancement." ;
     causal_mosaic:comparator_type <https://w3id.org/ecoweaver/warp/ComparatorTypeEnum#pre_treatment_baseline> ;
     causal_mosaic:status <https://w3id.org/ecoweaver/warp/FeatureAssertionEnum#explicitly_asserted> .
 
-<https://w3id.org/ecoweaver/warp/statement/kramer1995-c1/comparator/1> a causal_mosaic:ComparatorAnnotation ;
+<https://w3id.org/ecoweaver/warp/statement/kramer1995-c1/comparator/1> a warp:WarpComparatorAnnotation ;
     causal_mosaic:comparator_description "Surrounding marshlands (2.1 and 3.8 larvae/dip in 1991 and 1992), used to rule out a regional decline." ;
     causal_mosaic:comparator_type <https://w3id.org/ecoweaver/warp/ComparatorTypeEnum#spatial_or_temporal_control> ;
     causal_mosaic:status <https://w3id.org/ecoweaver/warp/FeatureAssertionEnum#explicitly_asserted> .
@@ -1296,7 +1296,7 @@ warp:date_upper_bound a owl:AnnotationProperty ;
     causal_mosaic:quantitative_value "approximately 98.7% reduction in seasonal mean 4th-instar larvae per dip (3.6 to 0.05)" ;
     causal_mosaic:status <https://w3id.org/ecoweaver/warp/FeatureAssertionEnum#explicitly_asserted> .
 
-<https://w3id.org/ecoweaver/warp/statement/kramer1995-c1/predicate_qualifiers/mediation> a causal_mosaic:MediationAnnotation ;
+<https://w3id.org/ecoweaver/warp/statement/kramer1995-c1/predicate_qualifiers/mediation> a warp:WarpMediationAnnotation ;
     causal_mosaic:pathway_description "Discussion offers, hedged: less standing water, more predator circulation, or disrupted conditioning of eggs." ;
     causal_mosaic:status <https://w3id.org/ecoweaver/warp/FeatureAssertionEnum#implicitly_assumed> .
 
@@ -1312,7 +1312,7 @@ warp:date_upper_bound a owl:AnnotationProperty ;
     causal_mosaic:duration_text "One mosquito season (May-October 1992) after the 6-week project ended in late 1991." ;
     causal_mosaic:observation_grain "Five 400 ml dips per inundated monitoring station after each high tide cycle" .
 
-<https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/comparator/0> a causal_mosaic:ComparatorAnnotation ;
+<https://w3id.org/ecoweaver/warp/statement/murphy2005-c1/comparator/0> a warp:WarpComparatorAnnotation ;
     causal_mosaic:comparator_type <https://w3id.org/ecoweaver/warp/ComparatorTypeEnum#untreated_control> ;
     causal_mosaic:status <https://w3id.org/ecoweaver/warp/FeatureAssertionEnum#explicitly_asserted> .
 
@@ -1333,7 +1333,7 @@ warp:date_upper_bound a owl:AnnotationProperty ;
     warp:consent_reference "TODO: consent record" ;
     warp:knowledge_holders <https://w3id.org/ecoweaver/warp/agent/practitioner-1> .
 
-<https://w3id.org/ecoweaver/warp/statement/notebook-c1/comparator/0> a causal_mosaic:ComparatorAnnotation ;
+<https://w3id.org/ecoweaver/warp/statement/notebook-c1/comparator/0> a warp:WarpComparatorAnnotation ;
     causal_mosaic:comparator_type <https://w3id.org/ecoweaver/warp/ComparatorTypeEnum#pre_treatment_baseline> ;
     causal_mosaic:status <https://w3id.org/ecoweaver/warp/FeatureAssertionEnum#implicitly_assumed> .
 
@@ -1395,7 +1395,7 @@ wdoc:kramer1995 a warp:EcoDocument ;
 prop:6a8b39e1c03f a warp:CausalProposition ;
     warp:derived_from_statements stmt:notebook-c1 ;
     warp:identity_key "causal|node:planting_of_sanguinaria_canadensis|decreases|node:rate_of_population_growth_of_alliaria_petiolata|affirmed|assertional" ;
-    warp:identity_rule_version "warp-prop-identity/5" ;
+    warp:identity_rule_version "warp-prop-identity/6" ;
     warp:negated false ;
     warp:object node:rate_of_population_growth_of_alliaria_petiolata ;
     warp:predicate warp:decreases ;
@@ -1407,7 +1407,7 @@ prop:6a8b39e1c03f a warp:CausalProposition ;
 prop:6ac6fc0d7703 a warp:InteractionProposition ;
     warp:derived_from_statements stmt:notebook-i1 ;
     warp:identity_key "interaction|node:population_of_odocoileus_virginianus|eats|node:population_of_alliaria_petiolata|negated|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/5" ;
+    warp:identity_rule_version "warp-prop-identity/6" ;
     warp:negated true ;
     warp:object node:population_of_alliaria_petiolata ;
     warp:predicate RO:0002470 ;
@@ -1418,7 +1418,7 @@ prop:6ac6fc0d7703 a warp:InteractionProposition ;
 
 prop:question-tidal-restoration-aedes-dorsalis a warp:CausalProposition ;
     warp:identity_key "causal|node:tidal_restoration_of_marsh|decreases|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/5" ;
+    warp:identity_rule_version "warp-prop-identity/6" ;
     warp:object node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
     warp:predicate warp:decreases ;
     warp:propositionText "Does restoring tidal action to a marsh typically reduce Aedes dorsalis larval density?" ;
@@ -1502,7 +1502,7 @@ node:tidal_restoration_of_marsh warp:decreases node:volumetric_density_of_ochler
 prop:3c7266b4622e a warp:CausalProposition ;
     warp:derived_from_statements stmt:kramer1995-c1 ;
     warp:identity_key "causal|node:tidal_restoration_of_marsh|decreases|node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage|affirmed|assertional" ;
-    warp:identity_rule_version "warp-prop-identity/5" ;
+    warp:identity_rule_version "warp-prop-identity/6" ;
     warp:negated false ;
     warp:object node:volumetric_density_of_ochlerotatus_dorsalis_population_at_larval_stage ;
     warp:predicate warp:decreases ;
@@ -1571,7 +1571,7 @@ prop:question-bloodroot-garlic-mustard a warp:CausalProposition ;
     warp:derived_from_statements stmt:murphy2005-c1 ;
     warp:description "Raised as an open question: Does planting bloodroot typically suppress garlic mustard population growth?" ;
     warp:identity_key "causal|node:planting_of_sanguinaria_canadensis|decreases|node:rate_of_population_growth_of_alliaria_petiolata|affirmed|prototypical" ;
-    warp:identity_rule_version "warp-prop-identity/5" ;
+    warp:identity_rule_version "warp-prop-identity/6" ;
     warp:object node:rate_of_population_growth_of_alliaria_petiolata ;
     warp:predicate warp:decreases ;
     warp:propositionText "Typically, planting of Sanguinaria canadensis decreases population growth rate of Alliaria petiolata." ;

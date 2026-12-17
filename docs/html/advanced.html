@@ -183,7 +183,7 @@
         <tr><td><code>causal_language</code></td><td>Statement-level hedging, from CAMO (adapted from Yu et al. 2019): <code>direct_causal</code>, <code>uncertain_causal</code>, <code>associational</code>, <code>no_relationship</code>. Captures the text's commitment, not the strength of the evidence.</td></tr>
         <tr><td><code>predicate_qualifiers</code></td><td>What kind of causal relation is asserted (<a href="#qualifiers">below</a>).</td></tr>
         <tr><td><code>comparator</code></td><td>What the effect was assessed relative to, one entry per comparison arm: <code>untreated_control</code>, <code>reference_undisturbed</code>, <code>pre_treatment_baseline</code>, <code>alternative_treatment</code>, <code>alternative_dose_level</code>, <code>passive_management_arm</code>, <code>spatial_or_temporal_control</code>, <code>not_reported</code>, <code>not_applicable</code>.</td></tr>
-        <tr><td><code>dose</code>, <code>dose_level</code></td><td>Quantitative dose (<code>QuantityValue</code>) or qualitative level of the driver/cause; statement conditions outside proposition identity.</td></tr>
+        <tr><td><code>dose</code>, <code>dose_level</code></td><td>Quantitative dose (<code>QuantityValue</code>) or qualitative level of the driver/cause; optional proposition-identity conditions when present (stored in canonical form without verbatim wording on <code>CausalProposition</code>).</td></tr>
         <tr><td><code>camo_edge_id</code></td><td>Historical CAMO edge identifier, if applicable.</td></tr>
       </tbody>
     </table></div>
@@ -249,11 +249,12 @@
 
   <section id="identity">
     <h2>Propositions and identity</h2>
-    <p>Nobody writes derived propositions by hand (only open questions). A script groups statements under identity rule <strong><code>warp-prop-identity/5</code></strong>:</p>
+    <p>Nobody writes derived propositions by hand (only open questions). A script groups statements under identity rule <strong><code>warp-prop-identity/6</code></strong>:</p>
     <div class="callout note">
-      For core WARP (<strong>causal</strong> and <strong>interaction</strong>), two statements share a proposition when six fields match exactly: <strong>group, subject node, predicate, object node, negated, and scope</strong>.
+      For core WARP (<strong>causal</strong> and <strong>interaction</strong>), two statements share a proposition when six fields match exactly: <strong>group, subject node, predicate, object node, negated, and scope</strong> — plus, on causal statements, canonicalized <strong><code>dose</code></strong> and <strong><code>dose_level</code></strong> whenever present.
     </div>
-    <p>Everything else stays on the statement and is compared across statements rather than splitting propositions: hedging, causal features, comparator, context, place, dose, and evidence. (Optional extension groups can declare additional group-specific identity fields; see <a href="#extensions">below</a>.)</p>
+    <p>A condition enters the key only when present: causal statements without a dose keep the unchanged six-field key. Everything else stays on the statement and is compared across statements rather than splitting propositions: hedging, causal features, comparator, context, temporal extent, place, and evidence. (Optional extension groups can declare additional group-specific identity fields; see <a href="#extensions">below</a>.)</p>
+    <p><strong>General vs dose-specific propositions:</strong> a causal proposition without a dose is the general proposition. Dose-specific findings (for example, 5–20 ramets/m2 decreasing rosettes while 1–3 ramets/m2 does not) derive distinct dose-specific propositions rather than appearing to contradict each other, and dose-specific statements can still support the general proposition as evidence in a <code>SynthesisAssessment</code> — just as single-site (<code>assertional</code>) statements already support a <code>prototypical</code> proposition.</p>
     <h3>Same or different?</h3>
     <div class="table-wrap"><table>
       <thead><tr><th>Statement A</th><th>Statement B</th><th>Same proposition?</th></tr></thead>
@@ -261,6 +262,8 @@
         <tr><td>Planting bloodroot <em>decreases</em> GM growth rate, typical (paper 1, "reduces")</td><td>Same, typical (paper 2, "may reduce")</td><td><strong>Yes.</strong> Hedging differs, but it's not identity.</td></tr>
         <tr><td>…typical</td><td>…one plot (assertional)</td><td><strong>No.</strong> Scope differs.</td></tr>
         <tr><td>…decreases…</td><td>…does <em>not</em> decrease… (negated)</td><td><strong>No.</strong> They are opposite propositions; a synthesis weighs both.</td></tr>
+        <tr><td>…decreases rosettes at 5–20 ramets/m²</td><td>…does <em>not</em> decrease rosettes at 1–3 ramets/m2</td><td><strong>No.</strong> Both polarity and dose differ, and each proposition carries its dose.</td></tr>
+        <tr><td>…at 5 ramets/m² ("5 ramets/m²")</td><td>…at 5.0 ramets/m2 ("five ramets per sq m")</td><td><strong>Yes.</strong> Equivalent canonical dose (verbatim wording dropped, numbers as floats, NFKC text).</td></tr>
         <tr><td>…in temperate deciduous forest</td><td>…in oldfields</td><td><strong>Yes.</strong> Context isn't part of a causal proposition's identity.</td></tr>
         <tr><td>Causal: deer <em>decreases</em> X</td><td>Interaction: deer <em>eats</em> X</td><td><strong>No.</strong> Different group and predicate.</td></tr>
       </tbody>
@@ -277,9 +280,9 @@
   derived_from_statements: [warp:statement/notebook-c1]
   status: asserted
   identity_key: causal|node:planting_of_...|decreases|node:rate_of_...|affirmed|assertional
-  identity_rule_version: warp-prop-identity/5</pre>
+  identity_rule_version: warp-prop-identity/6</pre>
     <h3>Open questions</h3>
-    <p>A proposition written by people with <code>status: open_question</code> represents a question nobody has answered: an empty cell in an evidence gap map, or a practitioner's management question. It keeps its chosen id. When a statement matches, it becomes <code>asserted</code>, its text is replaced by the rendered fact, and the original question is kept in <code>description</code>. If those statements go away, it reverts to <code>open_question</code>. It's never deleted by re-derivation.</p>
+    <p>A proposition written by people with <code>status: open_question</code> represents a question nobody has answered: an empty cell in an evidence gap map, or a practitioner's management question. It keeps its chosen id (and may carry a <code>dose</code> or <code>dose_level</code> to match dosed statements). When a statement matches, it becomes <code>asserted</code>, its text is replaced by the rendered fact, and the original question is kept in <code>description</code>. If those statements go away, it reverts to <code>open_question</code>. It's never deleted by re-derivation.</p>
     <h3>Versioned rules</h3>
     <p>The identity rule is a modelling decision, so it is versioned, and every proposition records the rule version that made it. A proposition id is a hash of the identity key alone, not of the rule version: a new version changes a group's ids only if it changes that group's key, and open-question ids never change.</p>
   </section>

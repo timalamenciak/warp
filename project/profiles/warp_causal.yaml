@@ -812,6 +812,7 @@ classes:
       warp_statements_slot: causal_statements
       warp_propositions_slot: causal_propositions
       warp_proposition_class: CausalProposition
+      warp_identity_conditions: dose dose_level
     slot_usage:
       subject:
         range: CausalNode
@@ -837,67 +838,145 @@ classes:
         inlined: true
       comparator:
         description: What the effect was assessed relative to.
-        range: ComparatorAnnotation
+        range: WarpComparatorAnnotation
         multivalued: true
         inlined_as_list: true
       dose:
         description: The reported level or range of the subject intervention or driver, using CAMO's quantity
-          type. A condition of this statement, not a node definition or part of proposition identity.
+          type. Part of proposition identity when present (canonicalized without verbatim wording), not
+          a node definition. A proposition without a dose is the general one; dose-specific statements
+          can support it as evidence in a synthesis assessment.
         range: QuantityValue
         inlined: true
         slot_uri: camo:dose
       dose_level:
         description: The subject driver's reported ordinal level. Use alone for a named level without
-          a number, or with dose when the source supplies both. A condition of this statement, not part
-          of proposition identity.
+          a number, or with dose when the source supplies both. Part of proposition identity when present.
         range: DoseLevelEnum
         slot_uri: camo:dose_level
       camo_edge_id:
         description: Identifier of the CAMO CausalEdge this statement was migrated or projected from.
   CausalPredicateQualifiers:
-    description: 'The predicate layer of a causal statement: the philosophical account invoked and the
-      causal features of the asserted relation. A simple predicate (warp:decreases) plus these qualifiers,
-      following the Biolink pattern, because an RDF predicate is a single IRI. Fields mirror CAMO CausalEdge
-      Layers 2-3; ''direction'' and ''strength'' are renamed to avoid colliding with SEPIO''s evidential
-      direction and strength.'
+    description: 'The predicate layer of a causal statement: core empirical qualifiers (effect_strength,
+      causal_direction, mediation, moderation) plus optional explicit-only features (temporal_ordering,
+      stability, reversibility, philosophical_accounts). A simple predicate (warp:decreases) plus these
+      qualifiers follows the Biolink pattern, because an RDF predicate is a single IRI. Seven low-variance
+      CAMO Layer 2-3 slots (necessity, sufficiency, specificity, determinism, proximate_distal, contributing_sole,
+      proportionality) are retained for compatibility but marked loom_role: hidden so authoring tools
+      and LLM fit digests omit them by default. ''direction'' and ''strength'' are renamed to avoid colliding
+      with SEPIO''s evidential direction and strength.'
     attributes:
+      effect_strength:
+        description: CAMO 'strength' (renamed). Quantitative/qualitative effect size, statistical significance,
+          p-value, analysis method and dose-response.
+        range: StrengthAnnotation
+        inlined: true
+      causal_direction:
+        description: CAMO 'direction' (renamed). Whether causal direction is asserted, uncertain or bidirectional,
+          and what establishes it.
+        range: DirectionAnnotation
+        inlined: true
+      mediation:
+        description: Intermediate mechanism/pathway nodes between subject and object; mediator_node_ids
+          must reference CausalNode records in the statement set.
+        range: WarpMediationAnnotation
+        inlined: true
+      moderation:
+        description: Third-variable effect modification (not treatment dose or observation time); moderator_node_ids
+          must reference CausalNode records in the statement set.
+        range: WarpModerationAnnotation
+        inlined: true
+      temporal_ordering:
+        description: Whether temporal precedence of subject before object is addressed. Omit unless explicitly
+          discussed by the source.
+        range: FeatureAssertionEnum
+      stability:
+        description: Whether the effect persists or fades over time/conditions. Omit unless explicitly
+          discussed by the source (e.g., transient treatment effects that disappear in later years).
+        range: FeatureAssertionEnum
+      reversibility:
+        description: Whether removing the cause reverses the effect (including hysteresis). Omit unless
+          explicitly discussed by the source.
+        range: ReversibilityEnum
       philosophical_accounts:
+        description: Philosophical account(s) of causation invoked (Illari & Russo). Omit unless explicitly
+          needed; authoring tools may leave empty or derive defaults from study design and mechanism.
         range: PhilosophicalAccountEnum
         multivalued: true
       necessity:
+        description: Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance
+          in empirical ecological literature).
         range: FeatureAssertionEnum
+        annotations:
+          loom_role: hidden
       sufficiency:
+        description: Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance
+          in empirical ecological literature).
         range: FeatureAssertionEnum
-      causal_direction:
-        description: CAMO 'direction' (renamed).
-        range: DirectionAnnotation
-        inlined: true
-      temporal_ordering:
-        range: FeatureAssertionEnum
-      mediation:
-        range: MediationAnnotation
-        inlined: true
-      moderation:
-        range: ModerationAnnotation
-        inlined: true
-      effect_strength:
-        description: CAMO 'strength' (renamed).
-        range: StrengthAnnotation
-        inlined: true
+        annotations:
+          loom_role: hidden
       specificity:
+        description: Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance
+          in empirical ecological literature).
         range: FeatureAssertionEnum
-      stability:
-        range: FeatureAssertionEnum
+        annotations:
+          loom_role: hidden
       determinism:
+        description: Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance
+          in empirical ecological literature).
         range: DeterminismEnum
+        annotations:
+          loom_role: hidden
       proximate_distal:
+        description: Retained CAMO Layer 2 slot (hidden from default authoring; infer distal vs. proximate
+          from mediation).
         range: ProximateDistalEnum
+        annotations:
+          loom_role: hidden
       contributing_sole:
+        description: Retained CAMO Layer 2 slot (hidden from default authoring; ecological causes are
+          contributing by default).
         range: ContributingSoleEnum
-      reversibility:
-        range: ReversibilityEnum
+        annotations:
+          loom_role: hidden
       proportionality:
+        description: Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance
+          in empirical ecological literature).
         range: FeatureAssertionEnum
+        annotations:
+          loom_role: hidden
+  WarpMediationAnnotation:
+    is_a: MediationAnnotation
+    class_uri: warp:WarpMediationAnnotation
+    description: WARP specialization of CAMO MediationAnnotation constraining mediator_node_ids to CausalNode
+      references (so form generators draw node pickers and check_refs verifies them).
+    slot_usage:
+      mediator_node_ids:
+        slot_uri: warp:mediator_node_ids
+        range: CausalNode
+        inlined: false
+        multivalued: true
+  WarpModerationAnnotation:
+    is_a: ModerationAnnotation
+    class_uri: warp:WarpModerationAnnotation
+    description: WARP specialization of CAMO ModerationAnnotation constraining moderator_node_ids to CausalNode
+      references (preventing ontology quality terms such as PATO duration/mass from being entered as moderators).
+    slot_usage:
+      moderator_node_ids:
+        slot_uri: warp:moderator_node_ids
+        range: CausalNode
+        inlined: false
+        multivalued: true
+  WarpComparatorAnnotation:
+    is_a: ComparatorAnnotation
+    class_uri: warp:WarpComparatorAnnotation
+    description: WARP specialization of CAMO ComparatorAnnotation constraining comparator_node_id to a
+      CausalNode reference.
+    slot_usage:
+      comparator_node_id:
+        slot_uri: warp:comparator_node_id
+        range: CausalNode
+        inlined: false
   SynthesisAssessment:
     is_a: EcoStatement
     class_uri: warp:SynthesisAssessment
@@ -998,7 +1077,9 @@ classes:
   CausalProposition:
     is_a: EcoProposition
     class_uri: warp:CausalProposition
-    description: A proposition put forward by causal statements.
+    description: A proposition put forward by causal statements. A proposition without a dose is the general
+      one; dose-specific statements derive dose-specific propositions and can still support the general
+      proposition as evidence in a synthesis assessment.
     slot_usage:
       subject:
         range: CausalNode
@@ -1006,6 +1087,17 @@ classes:
         range: WarpCausalPredicateEnum
       object:
         range: CausalNode
+    attributes:
+      dose:
+        description: Canonical level or range of the subject intervention or driver when present in proposition
+          identity (without statement verbatim wording).
+        range: QuantityValue
+        inlined: true
+        slot_uri: camo:dose
+      dose_level:
+        description: Reported ordinal level of the subject driver when present in proposition identity.
+        range: DoseLevelEnum
+        slot_uri: camo:dose_level
   NodeDefinition:
     description: Says which node template a node fills and with which terms. The CAMO node stays the annotation
       record; this is its logical definition.

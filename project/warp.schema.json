@@ -1213,7 +1213,7 @@
         },
         "CausalPredicateQualifiers": {
             "additionalProperties": false,
-            "description": "The predicate layer of a causal statement: the philosophical account invoked and the causal features of the asserted relation. A simple predicate (warp:decreases) plus these qualifiers, following the Biolink pattern, because an RDF predicate is a single IRI. Fields mirror CAMO CausalEdge Layers 2-3; 'direction' and 'strength' are renamed to avoid colliding with SEPIO's evidential direction and strength.",
+            "description": "The predicate layer of a causal statement: core empirical qualifiers (effect_strength, causal_direction, mediation, moderation) plus optional explicit-only features (temporal_ordering, stability, reversibility, philosophical_accounts). A simple predicate (warp:decreases) plus these qualifiers follows the Biolink pattern, because an RDF predicate is a single IRI. Seven low-variance CAMO Layer 2-3 slots (necessity, sufficiency, specificity, determinism, proximate_distal, contributing_sole, proportionality) are retained for compatibility but marked loom_role: hidden so authoring tools and LLM fit digests omit them by default. 'direction' and 'strength' are renamed to avoid colliding with SEPIO's evidential direction and strength.",
             "properties": {
                 "causal_direction": {
                     "anyOf": [
@@ -1224,13 +1224,15 @@
                             "type": "null"
                         }
                     ],
-                    "description": "CAMO 'direction' (renamed)."
+                    "description": "CAMO 'direction' (renamed). Whether causal direction is asserted, uncertain or bidirectional, and what establishes it."
                 },
                 "contributing_sole": {
-                    "$ref": "#/$defs/ContributingSoleEnum"
+                    "$ref": "#/$defs/ContributingSoleEnum",
+                    "description": "Retained CAMO Layer 2 slot (hidden from default authoring; ecological causes are contributing by default)."
                 },
                 "determinism": {
-                    "$ref": "#/$defs/DeterminismEnum"
+                    "$ref": "#/$defs/DeterminismEnum",
+                    "description": "Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance in empirical ecological literature)."
                 },
                 "effect_strength": {
                     "anyOf": [
@@ -1241,32 +1243,36 @@
                             "type": "null"
                         }
                     ],
-                    "description": "CAMO 'strength' (renamed)."
+                    "description": "CAMO 'strength' (renamed). Quantitative/qualitative effect size, statistical significance, p-value, analysis method and dose-response."
                 },
                 "mediation": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/MediationAnnotation"
+                            "$ref": "#/$defs/WarpMediationAnnotation"
                         },
                         {
                             "type": "null"
                         }
-                    ]
+                    ],
+                    "description": "Intermediate mechanism/pathway nodes between subject and object; mediator_node_ids must reference CausalNode records in the statement set."
                 },
                 "moderation": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/ModerationAnnotation"
+                            "$ref": "#/$defs/WarpModerationAnnotation"
                         },
                         {
                             "type": "null"
                         }
-                    ]
+                    ],
+                    "description": "Third-variable effect modification (not treatment dose or observation time); moderator_node_ids must reference CausalNode records in the statement set."
                 },
                 "necessity": {
-                    "$ref": "#/$defs/FeatureAssertionEnum"
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance in empirical ecological literature)."
                 },
                 "philosophical_accounts": {
+                    "description": "Philosophical account(s) of causation invoked (Illari & Russo). Omit unless explicitly needed; authoring tools may leave empty or derive defaults from study design and mechanism.",
                     "items": {
                         "$ref": "#/$defs/PhilosophicalAccountEnum"
                     },
@@ -1276,25 +1282,32 @@
                     ]
                 },
                 "proportionality": {
-                    "$ref": "#/$defs/FeatureAssertionEnum"
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance in empirical ecological literature)."
                 },
                 "proximate_distal": {
-                    "$ref": "#/$defs/ProximateDistalEnum"
+                    "$ref": "#/$defs/ProximateDistalEnum",
+                    "description": "Retained CAMO Layer 2 slot (hidden from default authoring; infer distal vs. proximate from mediation)."
                 },
                 "reversibility": {
-                    "$ref": "#/$defs/ReversibilityEnum"
+                    "$ref": "#/$defs/ReversibilityEnum",
+                    "description": "Whether removing the cause reverses the effect (including hysteresis). Omit unless explicitly discussed by the source."
                 },
                 "specificity": {
-                    "$ref": "#/$defs/FeatureAssertionEnum"
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance in empirical ecological literature)."
                 },
                 "stability": {
-                    "$ref": "#/$defs/FeatureAssertionEnum"
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Whether the effect persists or fades over time/conditions. Omit unless explicitly discussed by the source (e.g., transient treatment effects that disappear in later years)."
                 },
                 "sufficiency": {
-                    "$ref": "#/$defs/FeatureAssertionEnum"
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Retained CAMO Layer 2 slot (hidden from default authoring due to near-zero variance in empirical ecological literature)."
                 },
                 "temporal_ordering": {
-                    "$ref": "#/$defs/FeatureAssertionEnum"
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Whether temporal precedence of subject before object is addressed. Omit unless explicitly discussed by the source."
                 }
             },
             "title": "CausalPredicateQualifiers",
@@ -1302,7 +1315,7 @@
         },
         "CausalProposition": {
             "additionalProperties": false,
-            "description": "A proposition put forward by causal statements.",
+            "description": "A proposition put forward by causal statements. A proposition without a dose is the general one; dose-specific statements derive dose-specific propositions and can still support the general proposition as evidence in a synthesis assessment.",
             "properties": {
                 "alternativeLabels": {
                     "description": "Alternative name(s) for the Entity.",
@@ -1330,6 +1343,21 @@
                         "string",
                         "null"
                     ]
+                },
+                "dose": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/QuantityValue"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Canonical level or range of the subject intervention or driver when present in proposition identity (without statement verbatim wording)."
+                },
+                "dose_level": {
+                    "$ref": "#/$defs/DoseLevelEnum",
+                    "description": "Reported ordinal level of the subject driver when present in proposition identity."
                 },
                 "extensions": {
                     "description": "A list of extensions to the Entity, that allow for capture of information not directly supported by elements defined in the model.",
@@ -1486,7 +1514,7 @@
                 "comparator": {
                     "description": "What the effect was assessed relative to.",
                     "items": {
-                        "$ref": "#/$defs/ComparatorAnnotation"
+                        "$ref": "#/$defs/WarpComparatorAnnotation"
                     },
                     "type": [
                         "array",
@@ -1551,11 +1579,11 @@
                             "type": "null"
                         }
                     ],
-                    "description": "The reported level or range of the subject intervention or driver, using CAMO's quantity type. A condition of this statement, not a node definition or part of proposition identity."
+                    "description": "The reported level or range of the subject intervention or driver, using CAMO's quantity type. Part of proposition identity when present (canonicalized without verbatim wording), not a node definition. A proposition without a dose is the general one; dose-specific statements can support it as evidence in a synthesis assessment."
                 },
                 "dose_level": {
                     "$ref": "#/$defs/DoseLevelEnum",
-                    "description": "The subject driver's reported ordinal level. Use alone for a named level without a number, or with dose when the source supplies both. A condition of this statement, not part of proposition identity."
+                    "description": "The subject driver's reported ordinal level. Use alone for a named level without a number, or with dose when the source supplies both. Part of proposition identity when present."
                 },
                 "ecosystem_context": {
                     "$ref": "#/$defs/EcosystemFunctionalGroupEnum",
@@ -10785,6 +10813,51 @@
             "title": "WarpCausalPredicateEnum",
             "type": "string"
         },
+        "WarpComparatorAnnotation": {
+            "additionalProperties": false,
+            "description": "WARP specialization of CAMO ComparatorAnnotation constraining comparator_node_id to a CausalNode reference.",
+            "properties": {
+                "comparator_description": {
+                    "description": "The comparison arm as the source names it, verbatim or near-verbatim. E.g. \"natural (disturbed, unseeded)\", \"no treatment (control)\".",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "comparator_dose": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/QuantityValue"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "The level or range of the subject driver in this comparison arm, so that both ends of the contrast are recoverable. Pairs with CausalEdge.dose, which gives this edge's own level: the two together are what lets a dose-response curve be fitted and an effect size be recomputed. Expected when comparator_type is alternative_dose_level."
+                },
+                "comparator_dose_level": {
+                    "$ref": "#/$defs/DoseLevelEnum",
+                    "description": "The arm's level on the ordinal scale, for sources that name it without a number, e.g. \"relative to lower initial densities\". Use alongside comparator_dose where the source gives both."
+                },
+                "comparator_node_id": {
+                    "description": "Node ID of the comparison arm, where that arm is itself annotated as a node. Expected when comparator_type is passive_management_arm or alternative_treatment; normally empty otherwise.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "comparator_type": {
+                    "$ref": "#/$defs/ComparatorTypeEnum",
+                    "description": "The basis against which the effect was assessed."
+                },
+                "status": {
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Assertion status for the comparator annotation."
+                }
+            },
+            "title": "WarpComparatorAnnotation",
+            "type": "object"
+        },
         "WarpEvidenceTypeEnum": {
             "description": "Kind of study or reasoning behind an evidence line. Every value of CAMO's EvidenceTypeEnum, with the same descriptions and mappings, plus not_stated. Kept as a profile enum (decision D3) so CAMO is not edited; tests/test_evidence_types.py fails if CAMO gains a value this enum lacks, so re-vendoring cannot silently drop one.",
             "enum": [
@@ -10807,6 +10880,61 @@
             ],
             "title": "WarpEvidenceTypeEnum",
             "type": "string"
+        },
+        "WarpMediationAnnotation": {
+            "additionalProperties": false,
+            "description": "WARP specialization of CAMO MediationAnnotation constraining mediator_node_ids to CausalNode references (so form generators draw node pickers and check_refs verifies them).",
+            "properties": {
+                "mediator_node_ids": {
+                    "description": "Node IDs of mediating entities. These should also appear as separate nodes in the graph with their own edges.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "pathway_description": {
+                    "description": "Free-text description of the mediating pathway.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Assertion status for the mediation annotation."
+                }
+            },
+            "title": "WarpMediationAnnotation",
+            "type": "object"
+        },
+        "WarpModerationAnnotation": {
+            "additionalProperties": false,
+            "description": "WARP specialization of CAMO ModerationAnnotation constraining moderator_node_ids to CausalNode references (preventing ontology quality terms such as PATO duration/mass from being entered as moderators).",
+            "properties": {
+                "interaction_type": {
+                    "$ref": "#/$defs/InteractionTypeEnum",
+                    "description": "Type of interaction or effect modification described."
+                },
+                "moderator_node_ids": {
+                    "description": "Node IDs of moderating entities.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/FeatureAssertionEnum",
+                    "description": "Assertion status for the moderation annotation."
+                }
+            },
+            "title": "WarpModerationAnnotation",
+            "type": "object"
         },
         "YesNoUnclearEnum": {
             "description": "The answer to a study design fact (Level 0 appraisal).",

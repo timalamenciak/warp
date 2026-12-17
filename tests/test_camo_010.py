@@ -63,11 +63,46 @@ def test_new_causal_fields_validate_and_render(annotated, validator):
     assert result["aside"]["dose.verbatim"] == ("quoted", "9 ramets/m2")
 
 
-def test_new_conditions_preserve_proposition_identity(annotated):
+def test_dose_changes_identity_while_other_conditions_preserve_it(annotated, validator):
     before = load_yaml(EXAMPLES / "kramer1995_statements.yaml")
     dp.derive_all(before, SCHEMA)
+    base_prop_id = before["causal_statements"][0]["proposition"]
+
+    # Comparator, temporal_extent and effect_strength statistics do NOT change identity.
+    without_dose = copy.deepcopy(annotated)
+    del without_dose["causal_statements"][0]["dose"]
+    del without_dose["causal_statements"][0]["dose_level"]
+    dp.derive_all(without_dose, SCHEMA)
+    assert without_dose["causal_statements"][0]["proposition"] == base_prop_id
+
+    # dose alone changes identity and stores canonical dose without verbatim.
+    dose_only = copy.deepcopy(annotated)
+    del dose_only["causal_statements"][0]["dose_level"]
+    dp.derive_all(dose_only, SCHEMA)
+    assert dose_only["causal_statements"][0]["proposition"] != base_prop_id
+    dosed_prop = next(
+        p for p in dose_only["causal_propositions"]
+        if p["id"] == dose_only["causal_statements"][0]["proposition"]
+    )
+    assert dosed_prop["dose"]["numeric_value"] == 9.0
+    assert "verbatim" not in dosed_prop["dose"]
+    assert "dose_level" not in dosed_prop
+
+    # dose_level alone changes identity too.
+    level_only = copy.deepcopy(annotated)
+    del level_only["causal_statements"][0]["dose"]
+    dp.derive_all(level_only, SCHEMA)
+    assert level_only["causal_statements"][0]["proposition"] != base_prop_id
+    assert level_only["causal_statements"][0]["proposition"] != dose_only["causal_statements"][0]["proposition"]
+
+    # Both dose and dose_level change identity, validate cleanly, and re-derive idempotently.
     dp.derive_all(annotated, SCHEMA)
-    assert annotated["causal_statements"][0]["proposition"] == before["causal_statements"][0]["proposition"]
+    assert annotated["causal_statements"][0]["proposition"] not in {
+        base_prop_id,
+        dose_only["causal_statements"][0]["proposition"],
+        level_only["causal_statements"][0]["proposition"],
+    }
+    assert not validator.validate(annotated, "StatementSet").results
     first = copy.deepcopy(annotated)
     dp.derive_all(annotated, SCHEMA)
     assert annotated == first
